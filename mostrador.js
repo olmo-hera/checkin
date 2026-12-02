@@ -214,7 +214,8 @@
     if (!cambioDia && Number(resp.total) > ls.length) {
       var hay = {};
       for (i = 0; i < ls.length; i++) hay[ls[i].id] = 1;
-      for (i = 0; i < e.tarjetas.length; i++) { var q = e.tarjetas[i]; if (!hay[q.id] && !q.market && porConfirmarMarket(q)) tarjetas.push(q); }
+      // `conservada` (revisión 2-dic): no vino en esta lista; si al confirmarla el servidor dice que ya no es llegada, se quita.
+      for (i = 0; i < e.tarjetas.length; i++) { var q = e.tarjetas[i]; if (!hay[q.id] && !q.market && porConfirmarMarket(q)) { if (!q.conservada) { var c2 = {}; for (var k2 in q) if (Object.prototype.hasOwnProperty.call(q, k2)) c2[k2] = q[k2]; c2.conservada = true; q = c2; } tarjetas.push(q); } }
     }
     nuevas.sort(function (a, b) { return a.prioridad - b.prioridad; });
     var siguenTodas = tarjetas.filter(function (t) { return previas[t.id]; }).length;
@@ -1619,11 +1620,21 @@
       api('marketOk', { id: id, ok: ok }).then(function (x) {
         if (x.s === 401) { sesionPerdida(); return; }            // un 403 (servidor aún sin publicar) NO saca a la pantalla
         if (x.s === 409) { if (boton) boton.textContent = 'No es de marketplace'; return; }
+        // Revisión 2-dic (#8): el servidor ya no la tiene como llegada de hoy (le quitaron el check-in en Wix). Con más de 80
+        // llegadas la lista no la trae y la pantalla la conservaba para siempre («fantasma»): se quita aquí.
+        // Solo la que ya no venía en la lista (la que se conservaba): una recién llegada con un 404 de una instancia con su
+        // lectura del día atrasada (10 s) se queda y el botón ofrece reintentar.
+        if (x.s === 404 && x.j && x.j.error === 'sin-llegada' && esConservada(id)) { quitarTarjeta(id); return; }
         if (x.s !== 200 || !x.j || !x.j.ok) { if (boton) { boton.disabled = false; boton.textContent = (x.s === 403 || x.s === 503 ? 'No disponible' : 'No se guardó') + ' · reintentar'; } return; }
         marketLocales[id] = { ok: ok, ms: Date.parse((x.j && x.j.marcadoEn) || '') || horaServidor() }; delete editandoMarket[id]; repintar();
       }, function () { if (boton) { boton.disabled = false; boton.textContent = 'Sin conexión · reintentar'; } });
     };
     alEditarMarket = function () { repintar(); };
+    function esConservada(id) { return !!(estado && (estado.tarjetas || []).some(function (t) { return t.id === id && t.conservada; })); }
+    function quitarTarjeta(id) {
+      if (estado && Array.isArray(estado.tarjetas)) estado.tarjetas = estado.tarjetas.filter(function (t) { return t.id !== id; });
+      delete provisionales[id]; delete editandoMarket[id]; quitarRecuadro(id); repintar();
+    }
     function listaProv() { var out = [], id; for (id in provisionales) if (Object.prototype.hasOwnProperty.call(provisionales, id)) out.push(provisionales[id]); return out; }
     function listaRecientes() { var out = [], id; for (id in deLaSenal) if (Object.prototype.hasOwnProperty.call(deLaSenal, id)) out.push({ id: id, hora: deLaSenal[id].hora }); return out; }
     function repintar() { if (estado && !$('vistaLista').hidden) pintar(doc, estado, ahoraMs(), listaProv(), listaRecientes()); }

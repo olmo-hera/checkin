@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ib5psjxkcvedddh5sI9w7Ih+GLAk7vn+U9qoZpH++Cw=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qscyOrT7DUMTpNgFE+y8unLhroerxhhuD7TaYdUXDMM=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1122,7 +1122,7 @@ const ISO_H = '<svg class="iso-h" aria-hidden="true" focusable="false"><use href
 /* Protector de racha (Olmo 24-nov): se gana 1 a los 30, 60, 90… días (máx. 2) y perdona una falta o 14 días más sin venir. */
 function txtProtector(pr) {
   if (!pr) return '';
-  const n = Number(pr.tiene) || 0, f = Number(pr.proximo) || 0, h = pr.salvadaHace;
+  const n = Number(pr.tiene) || 0, f = Math.max(0, Number(pr.proximo) || 0), h = pr.salvadaHace;   // nunca «en −60 días» (revisión 2-dic #7)
   const dd = x => `${x} día${x === 1 ? '' : 's'}`;
   // Hueco de hoy abierto: el protector ya la está cuidando («ven antes del sábado 5 de diciembre»).
   if (Number(pr.usando) > 0 && /^\d{4}-\d{2}-\d{2}$/.test(pr.vence || '')) {
@@ -1697,7 +1697,8 @@ function pintarCuenta(u, opc = {}){
   // Tu progreso: próximo hito, este mes contra el anterior y (Olmo 24-nov) días de racha con su lugar en el ranking; si vino
   // de «¿En qué lugar voy?», la racha va primero y destacada.
   const pg = u.progresoHera;
-  if (pg && pg.total) {
+  // Revisión 2-dic (#6): también con racha solo de videos (Hera Conmigo) aunque aún no tenga clases tomadas.
+  if (pg && (pg.total || pg.racha >= 1 || pg.ultima >= 1)) {
     const d2 = [], lug = pg.lugar && pg.lugar.lugar >= 1 ? pg.lugar : null;
     // Olmo 24-nov: «que te diga de cuánto fue tu última racha» (la más reciente que ya se cortó).
     const ult = Number.isInteger(pg.ultima) && pg.ultima >= 1 ? pg.ultima : null;
@@ -1713,7 +1714,7 @@ function pintarCuenta(u, opc = {}){
     d2.push(`<div class="dato"><div><div class="num">${pg.mes.este}</div><span>clase${pg.mes.este === 1 ? '' : 's'} este mes · ${pg.mes.pasado} el anterior${dif > 0 ? ' ↑' : ''}</span></div></div>`);
     if (racha && !opc.lugar) d2.push(racha);
     if (!racha && opc.lugar) d2.unshift(datoSinLugar('🔥 Tu racha empieza con tu próxima clase', 'una falta o 14 días sin venir la reinician'));
-    html += `<div class="tarjeta"><h3>Tu progreso · ${pg.total} clase${pg.total === 1 ? '' : 's'} en Hera</h3><div class="datos" style="max-width:none;justify-content:flex-start">${d2.join('')}</div></div>`;
+    html += `<div class="tarjeta"><h3>Tu progreso${pg.total ? ` · ${pg.total} clase${pg.total === 1 ? '' : 's'} en Hera` : ''}</h3><div class="datos" style="max-width:none;justify-content:flex-start">${d2.join('')}</div></div>`;
   } else if (opc.lugar) {
     // Revisión 1: vino a preguntar su lugar y no hay progreso (sin clases o el historial falló): igual se le contesta.
     html += `<div class="tarjeta"><h3>Tu racha</h3><div class="datos" style="max-width:none;justify-content:flex-start">${
@@ -2275,7 +2276,7 @@ function demoDatos(){
           vigencia: el ? { fecha: new Date(ahora.getTime() + (aviso === 'vence' ? 3 : 15) * 864e5).toISOString(), tipo: miembro ? 'renueva' : 'vence' } : null,
           aviso: aviso ? { tipo: aviso, texto: textos[aviso] } : null,
           qr: ['ultima','pocas','vence'].includes(aviso) ? { url:'https://www.herazenter.com/pricing-plans/plans-pricing', texto:'Escanea para renovar desde tu celular' } : null,
-          racha: visitas >= 2 ? { dias: visitas, lugar: 1 + (visitas % 9), de: 42, protector: visitas >= 30 ? { tiene: 1, proximo: 60 - visitas, salvadaHace: visitas % 2 ? 3 : null } : { tiene: 0, proximo: 30 - visitas, salvadaHace: null } } : null };
+          racha: visitas >= 2 ? { dias: visitas, lugar: 1 + (visitas % 9), de: 42, protector: visitas >= 30 ? { tiene: visitas >= 60 ? 2 : 1, proximo: visitas >= 60 ? 0 : 60 - visitas, salvadaHace: visitas % 2 ? 3 : null } : { tiene: 0, proximo: 30 - visitas, salvadaHace: null } } : null };
       return { id, nombre, ult4: market ? '' : String(1000 + (i + 1) * (j + 3) * 137 % 9000).slice(-4), llego: min < 0 && j === 0,
         ins: market ? null : { elemento: el, miembro, estrella: visitas >= 100 ? 100 : visitas >= 50 ? 50 : visitas >= 25 ? 25 : null, anios: visitas >= 100 ? 2 : visitas >= 40 ? 1 : null } };
     });
