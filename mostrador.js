@@ -120,7 +120,7 @@
   var prioridadDe = function (det) {
     if (!det) return 3;
     if (det.pendientes && det.pendientes.length) return 1;
-    if ((det.insignias || []).some(function (x) { return x.tipo === 'primera'; })) return 2;
+    if ((det.insignias || []).some(function (x) { return x.tipo === 'primera'; }) || det.agendo) return 2;   // Olmo 4-dic: 💳 como la 🌱
     return 3;
   };
   /** «Daniela Salcido Pérez» → «Daniela Salcido» (Olmo 23-nov: el primer apellido completo, ya no la inicial). */
@@ -137,6 +137,7 @@
     // Por la señal: se sabe que trae y (v3.1) CUÁL, con los códigos que calculó el 🛎️ en el check-in.
     if (!det && t.senal && t.senal.p) return detallado && (t.senal.temas || []).length ? t.senal.temas.map(etiquetaAviso).join(' · ') : '⚠ trae pendiente';
     if (det && (det.insignias || []).some(function (x) { return x.tipo === 'primera'; })) return '🌱 primera clase';
+    if (det && det.agendo) return '💳 quedó en pagar su plan hoy';
     if (det && (det.insignias || []).some(function (x) { return x.tipo === 'cumple'; })) return '🎂 cumple hoy';
     return '';
   }
@@ -185,7 +186,10 @@
       var l = ls[i], p = previas[l.id], t = {};
       for (var k in l) if (Object.prototype.hasOwnProperty.call(l, k)) t[k] = l[k];
       if (t.detalle === undefined) t.detalle = p ? p.detalle : undefined;   // el servidor solo manda el detalle de las nuevas
-      if (t.muestra === undefined && p) { t.muestra = p.muestra; t.muestraEn = p.muestraEn; }   // la lectura por la señal no trae las marcas
+      if (t.muestra === undefined && p) {                        // la lectura por la señal no trae las marcas
+        t.muestra = p.muestra; t.muestraEn = p.muestraEn;
+        t.muestraRazon = p.muestraRazon; t.muestraNota = p.muestraNota; t.muestraDescartada = p.muestraDescartada; t.muestraProxima = p.muestraProxima;   // Olmo 4-dic
+      }
       // Olmo 24-nov: sin dato del check-in en su app (lectura por la señal, o null = no se pudo leer), se conserva el anterior.
       if (t.marketOk == null && p && typeof p.marketOk === 'boolean') { t.marketOk = p.marketOk; t.marketOkEn = p.marketOkEn; }
       // Revisión 3: un «sin tocar» (false sin hora = no hay documento) nunca es más nuevo que una marca CON hora (esos documentos
@@ -340,6 +344,10 @@
     equipoDe(t).forEach(function (x) { out.push({ icono: '', tema: textoEquipo(x), accion: 'no se cobra', color: 'equipo', texto: TEXTO_EQUIPO }); });
     var ins = det.insignias || [];
     if (ins.some(function (x) { return x.tipo === 'primera'; })) out.push({ icono: '🌱', tema: 'Primera clase', accion: '', color: 'primera', texto: 'Es su primera clase en Hera: recibirla' });
+    // Olmo 4-dic: «Reservó otra clase» en su muestra y hoy vino sin plan de clases activo. Revisión 3 (4-dic): ya marcada
+    // (y sin corregir) no sigue pidiendo cobrar: su marca sale aparte (renglón: marcaMuestraNodo; sin renglón: el chip).
+    if (det.agendo && !det.market && !t.market && porMarcarMuestra(t)) out.push({ icono: '💳', tema: 'Quedó en pagar su plan hoy', accion: 'su muestra: ' + fechaSemana(Date.parse(det.agendo.muestra)),
+      color: 'pago', texto: 'En su clase muestra no compró pero dejó agendada otra clase para pagar ahí su plan o membresía: es hoy' });
     if (ins.some(function (x) { return x.tipo === 'cumple'; })) out.push({ icono: '🎂', tema: 'Cumple', accion: '', color: 'cumple', texto: 'Cumple años hoy: felicitarla' });
     if (det.market || t.market) out.push({ icono: '🎟️', tema: String(det.plan || t.nombre || 'Marketplace'), accion: 'hacer su check-in en su plataforma', color: 'neutro', texto: (det.avisos || [])[0] });
     else if (det.sinFicha) out.push({ icono: '', tema: 'Sin ficha en Wix', accion: 'revisar', color: 'neutro', texto: (det.avisos || [])[0] });
@@ -454,19 +462,160 @@
    *  un marketplace SIN confirmar su check-in en su plataforma (Olmo 24-nov; del 23-nov solo iba en el recuadro). 🌱 primera
    *  clase y los avisos de renovar (🔚 ⏳) NO: solo van en su recuadro y en Slack (decisión pendiente de Olmo, docs/MOSTRADOR.md P3). */
   function conTema(t) { return !!t.detalle && (t.prioridad === 1 || !!t.detalle.sinDetalle || porMarcarMuestra(t) || porConfirmarMarket(t)); }
-  /** Olmo 23-nov: la de PRIMERA clase es pendiente hasta que recepción marque «Compró», «No compró» o «Lo piensa». */
+  /** Olmo 23-nov: la de PRIMERA clase es pendiente hasta que recepción marque «Compró», «No compró» o «Lo piensa». Olmo 4-dic:
+   *  también la del aviso de cobro (💳, `detalle.agendo`: en su muestra «Reservó otra clase» y hoy vino sin plan activo); y
+   *  mientras su submenú de «No compró» esté abierto en ESTA pantalla, aunque otra compu ya la haya marcado. */
   function esPrimera(t) { return !!(t && t.detalle && (t.detalle.insignias || []).some(function (x) { return x && x.tipo === 'primera'; })); }
-  function porMarcarMuestra(t) { return esPrimera(t) && !t.market && (!resultadoMuestra(t) || !!editandoMuestra[t.id]); }
-  var MUESTRA = { compro: 'Compró', 'no-compro': 'No compró', 'lo-piensa': 'Lo piensa' };
-  // id → { r, ms } de lo marcado en ESTA pantalla: gana a un «sin marca» atrasado (otra instancia) o a una marca más vieja;
-  // una marca más nueva de la otra compu gana a la local. `editando` = ids con los botones abiertos otra vez (corregir).
-  var muestrasLocales = {}, editandoMuestra = {};
-  function resultadoMuestra(t) {
+  function esAgendo(t) { return !!(t && !t.market && t.detalle && !t.detalle.market && t.detalle.agendo); }
+  function esMuestra(t) { return esPrimera(t) || esAgendo(t); }
+  function porMarcarMuestra(t) { return esMuestra(t) && !t.market && (!resultadoMuestra(t) || !!editandoMuestra[t.id] || submenuAbierto(t)); }
+  var MUESTRA = { compro: 'Compró', 'no-compro': 'No compró', 'lo-piensa': 'Lo piensa', agendo: 'Reservó otra clase' };
+  // Olmo 4-dic: por qué no compró (UNA, obligatoria para Guardar; claves estables que lee OS.hera). «Otra» pide nota.
+  var RAZONES = [['precio', 'Precio'], ['horarios', 'Horarios no le acomodan'], ['consulta', 'Lo consulta (pareja/agenda)'], ['lejos', 'Le queda lejos'],
+    ['no-convencio', 'No le convenció la clase'], ['otro-lugar', 'Ya va a otro lugar'], ['salud', 'Salud o lesión'], ['otra', 'Otra']];
+  var RAZON_TXT = {};
+  RAZONES.forEach(function (x) { RAZON_TXT[x[0]] = x[1]; });
+  var TOPE_NOTA = 200;
+  // id → { r, ms, razon, nota, descartada, proxima } de lo marcado en ESTA pantalla: gana a un «sin marca» atrasado (otra
+  // instancia) o a una marca más vieja; una marca más nueva de la otra compu gana a la local. `editando` = ids con los botones
+  // abiertos otra vez (corregir). Olmo 4-dic: `submenuMuestra` = id → { razon, nota, foco, ini, fin } del submenú de «No
+  // compró» abierto: vive aquí (no en el DOM) porque la lista se repinta entera en cada sondeo; `notasVivas` = id → su
+  // textarea del último pintado (para devolverle el foco y el cursor).
+  var muestrasLocales = {}, editandoMuestra = {}, submenuMuestra = {}, notasVivas = {};
+  function submenuAbierto(t) { return !!t && tiene(submenuMuestra, t.id); }
+  // Revisión 4-dic: el envío de la marca de cada tarjeta (id → { cual, enCurso, texto, bloqueado }; `cual` = el botón:
+  // compro | lo-piensa | agendo | guardar | descartar). «Guardando…» y el error vivían solo en el nodo del botón: el
+  // repintado (cada sondeo) rearmaba los botones activos con su texto normal —se podía mandar dos veces— y el error de
+  // una respuesta lenta se escribía en un nodo que ya no estaba en la página.
+  var envioMuestra = {};
+  function enviandoMuestra(id) { return tiene(envioMuestra, id) && !!envioMuestra[id].enCurso; }
+  /** Aplica a un botón recién pintado el estado del envío de su tarjeta: todos quietos mientras viaja; el suyo, con su texto. */
+  function conEnvio(b, id, cual) {
+    if (!tiene(envioMuestra, id)) return b;
+    var e = envioMuestra[id];
+    if (e.enCurso) b.disabled = true;
+    if (e.cual === cual) { b.textContent = e.texto; if (e.bloqueado) b.disabled = true; }
+    return b;
+  }
+  /** La marca que manda (la local si es más nueva que la del servidor): { r, razon, nota, descartada, proxima } o null.
+   *  `proxima` undefined = no se sabe (servidor viejo); null = 'agendo' sin su reserva en Wix. */
+  function infoMuestra(t) {
     if (!t) return null;
     var l = tiene(muestrasLocales, t.id) ? muestrasLocales[t.id] : null, srv = tiene(MUESTRA, t.muestra) ? t.muestra : null;
     var en = Date.parse(t.muestraEn || '');
-    var r = l && (!srv || !isFinite(en) || en <= l.ms) ? l.r : srv;
-    return tiene(MUESTRA, r) ? r : null;
+    if (l && (!srv || !isFinite(en) || en <= l.ms)) {
+      if (!tiene(MUESTRA, l.r)) return null;
+      // Revisión 2 (4-dic): la MISMA marca y el servidor ya encontró su reserva (la vuelve a buscar): gana su fecha.
+      if (l.r === 'agendo' && srv === 'agendo' && en === l.ms && typeof t.muestraProxima === 'string') {
+        return { r: l.r, ms: l.ms, razon: l.razon, nota: l.nota, descartada: l.descartada, proxima: t.muestraProxima };
+      }
+      return l;
+    }
+    if (!srv) return null;
+    return { r: srv, razon: typeof t.muestraRazon === 'string' ? t.muestraRazon : null, nota: typeof t.muestraNota === 'string' ? t.muestraNota : '',
+      descartada: t.muestraDescartada === true, proxima: t.muestraProxima };
+  }
+  function resultadoMuestra(t) { var i = infoMuestra(t); return i ? i.r : null; }
+  /** «vie 12-dic» (día de la semana y fecha en hora de México). */
+  var DIAS_SEM = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], MESES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  function fechaSemana(ms) {
+    if (!isFinite(ms)) return '';
+    var p = diaDe(ms).split('-'), y = Number(p[0]), m = Number(p[1]), d = Number(p[2]);
+    if (!y || !m || !d) return '';
+    return DIAS_SEM[new Date(Date.UTC(y, m - 1, d)).getUTCDay()] + ' ' + d + '-' + MESES_C[m - 1];
+  }
+  /** Texto del chip ya marcada (Olmo 4-dic): «No compró (Precio)», «Descartada», «Reservó otra clase · vie 12-dic» (o «· ⚠ no
+   *  veo su reserva en Wix»: recepción debe agendarla). */
+  function textoChipMuestra(t) {
+    var i = infoMuestra(t);
+    if (!i) return '';
+    if (i.r === 'no-compro' && i.descartada) return 'Descartada';
+    if (i.r === 'no-compro' && i.razon && tiene(RAZON_TXT, i.razon)) return 'No compró (' + RAZON_TXT[i.razon] + ')';
+    if (i.r === 'agendo') {
+      var f = typeof i.proxima === 'string' ? fechaSemana(Date.parse(i.proxima)) : '';
+      return MUESTRA.agendo + (f ? ' · ' + f : i.proxima === null ? ' · ⚠ no veo su reserva en Wix' : '');
+    }
+    return MUESTRA[i.r];
+  }
+  /** Revisión 2 (4-dic): el marcadoEn (ISO) de la marca que manda ahora ('' = sin marca). Viaja como `antes` al guardar
+   *  desde el submenú: si la otra compu la marcó mientras tanto, el servidor no la pisa sin avisar (409 ya-marcada). */
+  function marcaEn(t) {
+    var l = tiene(muestrasLocales, t.id) ? muestrasLocales[t.id] : null, srv = tiene(MUESTRA, t.muestra) ? t.muestra : null, en = Date.parse(t.muestraEn || '');
+    if (l && (!srv || !isFinite(en) || en <= l.ms)) return isFinite(l.ms) ? new Date(l.ms).toISOString() : '';
+    return srv && typeof t.muestraEn === 'string' ? t.muestraEn : '';
+  }
+  /** ¿Se puede guardar el «No compró»? Con razón, y con «Otra», con nota. */
+  function listoNoCompro(sub) { return !!(sub && sub.razon && (sub.razon !== 'otra' || String(sub.nota || '').trim())); }
+  /** Abre el submenú de «No compró» sin guardar nada. Al corregir (✎) trae la razón y la nota anteriores. */
+  function abrirNoCompro(t) {
+    if (!tiene(submenuMuestra, t.id)) {
+      var i = infoMuestra(t), antes = i && i.r === 'no-compro';
+      // `antes` = la marca que veía al abrirlo; `otra` = la marca de la otra compu de la que ya se avisó ({ en, r }).
+      submenuMuestra[t.id] = { razon: antes && i.razon && tiene(RAZON_TXT, i.razon) ? i.razon : null, nota: antes ? String(i.nota || '').slice(0, TOPE_NOTA) : '', foco: false, ini: 0, fin: 0,
+        antes: marcaEn(t), otra: null, tecleo: 0, componiendo: 0 };
+    }
+    if (alEditarMuestra) alEditarMuestra();
+  }
+  function cerrarNoCompro(id) { delete submenuMuestra[id]; delete notasVivas[id]; if (!enviandoMuestra(id)) delete envioMuestra[id]; }
+  /** Antes de repintar: lo escrito, el foco y el cursor de la nota que se está escribiendo (el repintado tira los nodos). */
+  function guardarFocoNota(doc) {
+    var a = doc && doc.activeElement, id = a && a.notaId, k;
+    for (k in submenuMuestra) if (tiene(submenuMuestra, k)) submenuMuestra[k].foco = false;
+    if (!id || !tiene(submenuMuestra, id)) return;
+    var sub = submenuMuestra[id];
+    if (typeof a.value === 'string') sub.nota = a.value.slice(0, TOPE_NOTA);
+    sub.foco = true;
+    sub.ini = typeof a.selectionStart === 'number' ? a.selectionStart : sub.nota.length;
+    sub.fin = typeof a.selectionEnd === 'number' ? a.selectionEnd : sub.ini;
+  }
+  function notaConFoco() { for (var id in submenuMuestra) if (tiene(submenuMuestra, id) && submenuMuestra[id].foco && notasVivas[id]) return true; return false; }
+  /** Después de repintar: le devuelve el foco y el cursor a la nota que lo tenía (si sigue en la lista). */
+  var restaurandoNota = false;   // revisión 4 (5-dic): el foco que devuelve el repintado no es tecleo de recepción
+  function restaurarFocoNota() {
+    for (var id in submenuMuestra) {
+      if (!tiene(submenuMuestra, id) || !submenuMuestra[id].foco || !notasVivas[id]) continue;
+      var ta = notasVivas[id], sub = submenuMuestra[id], n = String(ta.value || '').length;
+      try {
+        restaurandoNota = true;
+        if (ta.focus) ta.focus({ preventScroll: true });
+        restaurandoNota = false;
+        if (ta.setSelectionRange) ta.setSelectionRange(Math.min(sub.ini, n), Math.min(sub.fin, n));
+      } catch (_) { /* un navegador viejo sin selección: queda el foco */ }
+      restaurandoNota = false;
+    }
+  }
+  // Revisión 2 (4-dic): mientras recepción ESCRIBE la nota (tecleó hace < 30 s, o compone un acento con tecla muerta «´» +
+  // «e»), los repintados de fondo (cada 15 s, cada sondeo, la lectura fresca tras la señal) NO tocan la lista: el textarea
+  // es el mismo nodo, así no se cierra el teclado del iPhone, no se rompe la «é» ni se pierde el Cmd+Z. Lo que hace
+  // recepción (elegir razón, Guardar, Cancelar…) sí repinta (`forzar`). Quieta 30 s con el foco en la nota, se repinta
+  // como antes (rearma el nodo y le devuelve el foco y el cursor): una nota olvidada no congela la lista para siempre.
+  // Revisión 4 (5-dic): la composición también tiene tope: `componiendo` = cuándo empezó (0 = no compone). Una tecla muerta
+  // que nunca termina (la interrumpieron; Gboard a media palabra) congela como mucho 30 s, no toda la mañana.
+  var CONGELA_MS = 30000;
+  /** → el id de la tarjeta cuya nota se está escribiendo, o null. */
+  function notaEnUso(doc) {
+    var a = doc && doc.activeElement, id = a && a.notaId;
+    if (!id || !tiene(submenuMuestra, id) || notasVivas[id] !== a) return null;
+    var sub = submenuMuestra[id];
+    return Date.now() - Math.max(sub.tecleo || 0, sub.componiendo || 0) < CONGELA_MS ? id : null;
+  }
+  // Revisión 2 (4-dic), accesibilidad: el repintado tira los botones; el que tenía el foco del teclado (razón, «Compró»,
+  // Guardar, ✎…) se busca por su clave (id de tarjeta | cuál) en el pintado nuevo y recupera el foco. Si ya no está (se
+  // guardó y la tarjeta pasó a chip), el foco va a otro control de la MISMA tarjeta (su ✎); no se cae al <body>.
+  var focables = {};
+  function focable(n, id, cual) { n.focoClave = String(id) + '|' + cual; focables[n.focoClave] = n; return n; }
+  function claveFoco(doc) { var a = doc && doc.activeElement; return a && a.focoClave ? String(a.focoClave) : null; }
+  // Revisión 3 (4-dic): a dónde va el foco si su botón ya no está. «Cancelar» del submenú vuelve a «No compró» (de donde
+  // vino) o, si era una corrección (✎), a su ✎; nunca cae en «Compró», que guarda con una sola pulsación.
+  var FOCO_ALTERNO = { cancelar: ['m:no-compro', 'chip'], guardar: ['chip'], descartar: ['chip'] };
+  function restaurarFoco(k) {
+    if (!k) return;
+    var n = tiene(focables, k) ? focables[k] : null, p = k.split('|')[0] + '|', j, alt = FOCO_ALTERNO[k.slice(p.length)] || [];
+    for (j = 0; !n && j < alt.length; j++) if (tiene(focables, p + alt[j])) n = focables[p + alt[j]];
+    if (!n && tiene(focables, p + 'chip')) n = focables[p + 'chip'];
+    if (!n) for (j in focables) if (tiene(focables, j) && j.indexOf(p) === 0) { n = focables[j]; break; }
+    if (!n || !n.focus) return;
+    try { n.focus({ preventScroll: true }); } catch (_) { /* sin foco: nada que hacer */ }
   }
   var alMarcarMuestra = null, alEditarMuestra = null;          // la página los fija: guardar en el servidor y repintar
   // ---- Olmo 24-nov: marketplace (Fitpass, TotalPass, Wellhub) = pendiente hasta «✓ Ya hice su check-in en <su app>» ----
@@ -504,12 +653,12 @@
       a.href = FITPASS_ASISTENCIAS; a.target = '_blank'; a.rel = 'noopener noreferrer';
       g.appendChild(a);
     }
-    var b = el(doc, 'button', 'b-muestra m-compro', '✓ Ya hice su check-in ' + dondeMarket(t));
+    var b = focable(el(doc, 'button', 'b-muestra m-compro', '✓ Ya hice su check-in ' + dondeMarket(t)), t.id, 'mk:si');
     b.type = 'button'; b.setAttribute('title', 'Ya quedó registrada su visita ' + dondeMarket(t) + ': sale de «Por resolver»');
     if (b.addEventListener) b.addEventListener('click', function () { if (alMarcarMarket) alMarcarMarket(t.id, true, b); });
     g.appendChild(b);
     if (editandoMarket[t.id]) {
-      var n = el(doc, 'button', 'b-muestra m-no-compro', 'Aún no');
+      var n = focable(el(doc, 'button', 'b-muestra m-no-compro', 'Aún no'), t.id, 'mk:no');
       n.type = 'button'; n.setAttribute('title', 'Deshacer: todavía no se hizo su check-in ' + dondeMarket(t) + ' (sigue pendiente)');
       if (n.addEventListener) n.addEventListener('click', function () { if (alMarcarMarket) alMarcarMarket(t.id, false, n); });
       g.appendChild(n);
@@ -526,6 +675,7 @@
   function chipsDe(t) {
     var ins = (t.detalle && t.detalle.insignias) || [], out = [];
     if (ins.some(function (x) { return x && x.tipo === 'primera'; }) && !porMarcarMuestra(t)) out.push('🌱');
+    else if (esAgendo(t) && !porMarcarMuestra(t)) out.push('💳');   // Olmo 4-dic: el aviso de cobro ya marcado
     if (ins.some(function (x) { return x && x.tipo === 'cumple'; })) out.push('🎂');
     return out;
   }
@@ -547,6 +697,7 @@
       if (aVan) van.push(t);
       else if (aYendo) yendo.push(t);
       else if (porConfirmarMarket(t)) market.push(t);   // Olmo 24-nov: el marketplace sin confirmar no se va (bloque aparte, revisión 1)
+      else if (submenuAbierto(t)) yendo.push(t);        // Olmo 4-dic: con el «No compró» a medio escribir no se va de «Por resolver»
       else fuera++;
     });
     var porHora = function (a, b) { return String(b.hora || '').localeCompare(String(a.hora || '')); };
@@ -738,6 +889,7 @@
     else if (!det && sn && sn.p) { extra = cual(sn.temas); tipo = 'pendiente'; }   // v3: lo dijo la señal
     else if (eq.length) { extra = textoEquipo(eq[0]); tipo = 'equipo'; }      // informativo: no se cobra
     else if (det && (det.insignias || []).some(function (x) { return x.tipo === 'primera'; })) { extra = '🌱 primera clase'; tipo = 'primera'; }
+    else if (det && det.agendo) { extra = '💳 quedó en pagar su plan hoy'; tipo = 'primera'; }   // Olmo 4-dic
     else if (det && (det.insignias || []).some(function (x) { return x.tipo === 'cumple'; })) { extra = '🎂 cumple hoy'; tipo = 'cumple'; }
     else if ((det && det.market) || (!det && t && t.market)) { extra = dondeMarket(t) === 'en Fitpass' ? '🎟️ hacer su check-in en Fitpass' : '🎟️ registrar su visita ' + dondeMarket(t); tipo = 'market'; }   // revisión 3: la marca de su detalle (TotalPass con contacto propio), no su nombre
     var o = { id: t && t.id, nombre: ps[0] || 'Alumna', inicial: ps.length > 1 ? ps[1] : '',   // Olmo 23-nov: el primer apellido completo
@@ -907,29 +1059,128 @@
     conGlobo(doc, li, dg);
     return li;
   }
-  /** «¿Compró?»: tres botones (Olmo 23-nov); lo que se marca va a OS.hera (bandeja KioscoMuestras). */
+  /** «¿Compró?»: Compró / No compró / Lo piensa (Olmo 23-nov) y Reservó otra clase (Olmo 4-dic); lo que se marca va a OS.hera
+   *  (bandeja KioscoMuestras). «No compró» NO guarda: abre su submenú en la misma tarjeta (razón, nota, Guardar, Descartar,
+   *  Cancelar). Los demás guardan con un clic. */
   function botonesMuestra(doc, t) {
-    var g = el(doc, 'div', 'f-muestra');
+    var g = el(doc, 'div', 'f-muestra'), sub = submenuAbierto(t) ? submenuMuestra[t.id] : null;
     g.appendChild(el(doc, 'span', 'f-muestra-q', '¿Compró?'));
-    ['compro', 'no-compro', 'lo-piensa'].forEach(function (r) {
-      var b = el(doc, 'button', 'b-muestra m-' + r, MUESTRA[r]);
+    ['compro', 'no-compro', 'lo-piensa', 'agendo'].forEach(function (r) {
+      var b = focable(el(doc, 'button', 'b-muestra m-' + r + (r === 'no-compro' && sub ? ' abierto' : ''), MUESTRA[r]), t.id, 'm:' + r);
       b.type = 'button';
-      b.setAttribute('title', 'Guardar «' + MUESTRA[r] + '» en el registro de primeras clases (OS.hera)');
-      if (b.addEventListener) b.addEventListener('click', function () { if (alMarcarMuestra) alMarcarMuestra(t.id, r, b); });
+      if (r === 'no-compro') {
+        b.setAttribute('title', 'Elegir por qué no compró (y una nota) antes de guardar');
+        b.setAttribute('aria-expanded', sub ? 'true' : 'false');
+        if (b.addEventListener) b.addEventListener('click', function () { abrirNoCompro(t); });
+      } else {
+        b.setAttribute('title', r === 'agendo' ? 'No compró hoy pero dejó agendada otra clase y ahí paga su plan: se guarda y ese día sale «💳 Quedó en pagar su plan hoy»'
+          : 'Guardar «' + MUESTRA[r] + '» en el registro de primeras clases (OS.hera)');
+        if (b.addEventListener) b.addEventListener('click', function () { if (alMarcarMuestra) alMarcarMuestra(t.id, r, b); });
+        conEnvio(b, t.id, r);
+      }
       g.appendChild(b);
     });
+    if (sub) g.appendChild(submenuNoCompro(doc, t, sub));
     return g;
+  }
+  /** Submenú de «No compró» (Olmo 4-dic): la razón (una), una nota opcional (200; con «Otra», obligatoria), «Guardar», «🚫
+   *  Descartar · solo vino por la clase gratis» (no compró y sin seguimiento de venta nunca más) y «Cancelar». Su estado vive
+   *  en `submenuMuestra`: el repintado de cada sondeo lo vuelve a armar igual, con lo escrito, el foco y el cursor. */
+  function submenuNoCompro(doc, t, sub) {
+    var box = el(doc, 'div', 'f-nocompro');
+    box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Por qué no compró');
+    var rz = el(doc, 'div', 'f-razones');
+    RAZONES.forEach(function (x) {
+      var on = sub.razon === x[0], b = focable(el(doc, 'button', 'b-razon' + (on ? ' activo' : ''), x[1]), t.id, 'r:' + x[0]);
+      b.type = 'button'; b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (b.addEventListener) b.addEventListener('click', function () { sub.razon = x[0]; if (alEditarMuestra) alEditarMuestra(); });
+      rz.appendChild(b);
+    });
+    box.appendChild(rz);
+    // Revisión 2 (4-dic): la otra compu la marcó mientras este submenú estaba abierto: se avisa aquí y «Guardar» la cambia
+    // a sabiendas (manda `antes` = esa marca; si cambió otra vez, el servidor vuelve a avisar).
+    var enAhora = marcaEn(t);
+    // Revisión 3 (4-dic): sin role="alert" (es un nodo nuevo en cada repintado y el lector de pantalla lo repetía cada 15 s):
+    // se anuncia UNA vez, al detectarlo, en la región viva #vivoMuestra (que no se repinta).
+    var nueva = enAhora !== sub.antes && (!sub.otra || sub.otra.en !== enAhora);
+    if (nueva) sub.otra = { en: enAhora, r: resultadoMuestra(t) };
+    if (sub.otra) {
+      var txAv = '⚠ Mientras tanto la marcaron ' + (tiene(MUESTRA, sub.otra.r) ? '«' + MUESTRA[sub.otra.r] + '»' : 'distinto') + ' en otra compu: si guardas, la cambias.';
+      box.appendChild(el(doc, 'div', 'f-nocompro-aviso', txAv));
+      var vivo = nueva && doc.getElementById ? doc.getElementById('vivoMuestra') : null;
+      if (vivo) vivo.textContent = String(t.nombre || 'Clienta') + ': ' + txAv;
+    }
+    var ta = el(doc, 'textarea', 'f-nota-texto');
+    ta.value = String(sub.nota || '').slice(0, TOPE_NOTA); ta.maxLength = TOPE_NOTA; ta.rows = 2; ta.notaId = t.id;
+    ta.setAttribute('placeholder', sub.razon === 'otra' ? 'Escribe por qué (obligatoria con «Otra»)' : 'Nota (opcional) · sin teléfonos ni correos');
+    ta.setAttribute('aria-label', 'Nota de por qué no compró');
+    notasVivas[t.id] = ta;
+    box.appendChild(ta);
+    var pie = el(doc, 'div', 'f-nocompro-pie');
+    var cuenta = el(doc, 'span', 'm-cuenta', ta.value.length + '/' + TOPE_NOTA);
+    var guardar = focable(el(doc, 'button', 'b-muestra m-guardar', 'Guardar'), t.id, 'guardar');
+    guardar.type = 'button'; guardar.disabled = !listoNoCompro(sub);
+    conEnvio(guardar, t.id, 'guardar');
+    guardar.setAttribute('title', 'Guardar «No compró» con la razón y la nota');
+    var desc = focable(el(doc, 'button', 'b-muestra m-descartar', '🚫 Descartar · solo vino por la clase gratis'), t.id, 'descartar');
+    desc.type = 'button'; desc.setAttribute('title', 'No compró y no se le da seguimiento de venta nunca más (vino solo por la clase gratis, sin intención de compra)');
+    conEnvio(desc, t.id, 'descartar');
+    var canc = focable(el(doc, 'button', 'b-muestra m-cancelar', 'Cancelar'), t.id, 'cancelar');
+    canc.type = 'button'; canc.setAttribute('title', 'Cerrar sin guardar');
+    if (ta.addEventListener) {
+      ta.addEventListener('focus', function () { if (!restaurandoNota) sub.tecleo = Date.now(); });
+      ta.addEventListener('compositionstart', function () { sub.componiendo = Date.now(); sub.tecleo = Date.now(); });
+      ta.addEventListener('compositionend', function () { sub.componiendo = 0; sub.tecleo = Date.now(); });
+    }
+    if (ta.addEventListener) ta.addEventListener('input', function () {
+      sub.tecleo = Date.now();
+      if (String(ta.value).length > TOPE_NOTA) ta.value = String(ta.value).slice(0, TOPE_NOTA);
+      sub.nota = String(ta.value);
+      cuenta.textContent = sub.nota.length + '/' + TOPE_NOTA;
+      guardar.disabled = !listoNoCompro(sub);
+      conEnvio(guardar, t.id, 'guardar');                        // revisión 4-dic: teclear no rearma un «Guardando…»
+    });
+    if (guardar.addEventListener) guardar.addEventListener('click', function () {
+      if (listoNoCompro(sub) && alMarcarMuestra) alMarcarMuestra(t.id, 'no-compro', guardar, { razon: sub.razon, nota: sub.nota, antes: sub.otra ? sub.otra.en : sub.antes });
+    });
+    if (desc.addEventListener) desc.addEventListener('click', function () {
+      if (alMarcarMuestra) alMarcarMuestra(t.id, 'no-compro', desc, { razon: 'aprovecho', nota: sub.nota, descartada: true, antes: sub.otra ? sub.otra.en : sub.antes });
+    });
+    if (canc.addEventListener) canc.addEventListener('click', function () { cerrarNoCompro(t.id); delete editandoMuestra[t.id]; if (alEditarMuestra) alEditarMuestra(); });
+    pie.appendChild(cuenta); pie.appendChild(guardar); pie.appendChild(desc); pie.appendChild(canc);
+    box.appendChild(pie);
+    return box;
+  }
+  /** El ✎ de una marca de muestra ya guardada: reabre los botones (y, si fue «No compró», su submenú con razón y nota). */
+  function botonMarcaMuestra(doc, t, texto) {
+    var cm = focable(el(doc, 'button', 'chip-muestra', texto), t.id, 'chip');
+    cm.type = 'button'; cm.setAttribute('title', 'Cambiar la marca');
+    if (cm.addEventListener) cm.addEventListener('click', function () {
+      editandoMuestra[t.id] = 1;
+      if (resultadoMuestra(t) === 'no-compro') abrirNoCompro(t); else if (alEditarMuestra) alEditarMuestra();
+    });
+    return cm;
+  }
+  /** Revisión 3 (4-dic): la marca ya guardada de quien ocupa renglón por OTRO pendiente (💳 con su 🛍️ «2ª clase sin plan»
+   *  o su cobro; 🌱 con su 💵): el chip del subtítulo solo sale sin renglón, así que aquí iba sin marca ni ✎ («Compró» y
+   *  seguía «Quedó en pagar su plan hoy»; el «⚠ no veo su reserva en Wix» no se veía en ningún lado). */
+  function marcaMuestraNodo(doc, t) {
+    var x = el(doc, 'span', 'chip chip-primera f-marca-muestra');
+    x.appendChild(el(doc, 'span', null, (esPrimera(t) ? '🌱' : '💳') + ' '));
+    x.appendChild(botonMarcaMuestra(doc, t, textoChipMuestra(t) + ' ✎'));
+    return x;
   }
   function fila(doc, t, ahoraMs, animar, agrupada) {
     var det = t.detalle || null, ps = pastillasDe(t);
     var li = el(doc, 'li', 'fila');
     if (t.prioridad === 1) li.className += ' con-pendiente c-' + (ps.length ? ps[0].color : 'neutro');   // ps[0] = su pendiente más urgente
-    else if (porMarcarMuestra(t)) li.className += ' con-pendiente c-primera';
+    else if (porMarcarMuestra(t)) li.className += ' con-pendiente ' + (esPrimera(t) ? 'c-primera' : 'c-pago');   // Olmo 4-dic: 💳 aviso de cobro
     else if (porConfirmarMarket(t)) li.className += ' con-pendiente c-market';   // 🎟️ sin confirmar su check-in en su app
     else if (ps.length && ps[0].color === 'primera') li.className += ' c-primera';
     else if (det && det.market) li.className += ' c-neutro';      // 🎟️ marketplace
     else if (!ps.length && det) li.className += ' tenue';          // tenue = «se sabe que no trae nada»; sin detalle, no
     if (ahoraMs - (t.desde || 0) < MARCA_NUEVA_MS && t.nueva) li.className += ' nueva' + (animar ? ' entra' : '');
+    if (submenuAbierto(t)) li.className += ' con-submenu';        // revisión 3 (4-dic): en celular, el submenú baja a su línea
     if (t.provisional) { li.className += ' provisional'; li.setAttribute('title', 'Lo dijo el check-in de la tablet; Wix todavía no lo muestra (se confirma solo)'); }
     var h = el(doc, 'div', 'f-hora', t.hora ? hora(t.hora) : '—');
     var origen = t.origen === 'panel' ? 'panel aprox.' : t.origen === 'panel-tarde' ? 'sin hora' : '';
@@ -962,6 +1213,7 @@
       var temas = el(doc, 'div', 'f-temas');
       ps.forEach(function (x) { temas.appendChild(pastilla(doc, x, t)); });
       if (porMarcarMuestra(t)) temas.appendChild(botonesMuestra(doc, t));
+      else if (esMuestra(t) && !t.market && resultadoMuestra(t)) temas.appendChild(marcaMuestraNodo(doc, t));
       if (porConfirmarMarket(t)) temas.appendChild(botonesMarket(doc, t));
       li.appendChild(temas);
     } else if (det && !det.sinDetalle) {
@@ -995,25 +1247,25 @@
       var ch = el(doc, 'span', 'sub-chips');
       g.chips.forEach(function (t) {
         if (chipsDe(t).length) {
-          var x = el(doc, 'span', 'chip ' + (chipsDe(t)[0] === '🌱' ? 'chip-primera' : 'chip-cumple'));
+          var esChipMuestra = chipsDe(t)[0] === '🌱' || chipsDe(t)[0] === '💳';
+          var x = el(doc, 'span', 'chip ' + (esChipMuestra ? 'chip-primera' : 'chip-cumple'));
           x.appendChild(el(doc, 'span', null, chipsDe(t).join('') + ' '));
           x.appendChild(nombreNodo(doc, nombreCorto(t.nombre), t.detalle && t.detalle.ficha, null));
-          if (chipsDe(t)[0] === '🌱' && resultadoMuestra(t)) {
-            // Revisión 23-nov: se puede corregir (clic equivocado, o «Lo piensa» que después compró): reabre los tres botones.
-            var cm = el(doc, 'button', 'chip-muestra', ' · ' + MUESTRA[resultadoMuestra(t)] + ' ✎');
-            cm.type = 'button'; cm.setAttribute('title', 'Cambiar la marca');
-            if (cm.addEventListener) cm.addEventListener('click', function () { editandoMuestra[t.id] = 1; if (alEditarMuestra) alEditarMuestra(); });
-            x.appendChild(cm);
+          if (esChipMuestra && resultadoMuestra(t)) {
+            // Revisión 23-nov: se puede corregir (clic equivocado, o «Lo piensa» que después compró): reabre los botones.
+            // Olmo 4-dic: «No compró (Precio)», «Descartada», «Reservó otra clase · vie 12-dic»; si fue «No compró», el ✎
+            // abre también su submenú con la razón y la nota de antes.
+            x.appendChild(botonMarcaMuestra(doc, t, ' · ' + textoChipMuestra(t) + ' ✎'));
           }
           if (conDetalleGlobo(t)) conGlobo(doc, x, datosGlobo({ nombre: t.nombre, lugares: t.lugares, u: t.u }, marcasDeDetalle(t.detalle), 'llego', ahora));
-          else x.setAttribute('title', chipsDe(t)[0] === '🌱' ? 'Primera clase en Hera: recibirla' : 'Cumple años hoy: felicitarla');
+          else x.setAttribute('title', chipsDe(t)[0] === '🌱' ? 'Primera clase en Hera: recibirla' : chipsDe(t)[0] === '💳' ? 'Quedó en pagar su plan hoy (su muestra fue «Reservó otra clase»)' : 'Cumple años hoy: felicitarla');
           ch.appendChild(x);
         }
         // Olmo 24-nov: marketplace con su check-in ya hecho en su app: «🎟️ Fitpass · check-in hecho ✎» (tocar = corregir).
         if (chipMarket(t)) {
           var mk = el(doc, 'span', 'chip chip-market');
           mk.appendChild(el(doc, 'span', null, '🎟️ ' + (t.market ? '' : nombreCorto(t.nombre) + ' · ') + marcaMarket(t) + ' '));
-          var me = el(doc, 'button', 'chip-muestra', '· check-in hecho ✎');
+          var me = focable(el(doc, 'button', 'chip-muestra', '· check-in hecho ✎'), t.id, 'chip-mk');
           me.type = 'button'; me.setAttribute('title', 'Corregir: todavía no se hizo su check-in ' + dondeMarket(t));
           if (me.addEventListener) me.addEventListener('click', function () { editandoMarket[t.id] = 1; if (alEditarMarket) alEditarMarket(); });
           mk.appendChild(me);
@@ -1043,10 +1295,14 @@
     }
     return n;
   }
+  /** Los renglones que se pintan de un grupo: los `n` más nuevos y (revisión 4-dic) SIEMPRE el que tiene abierto el
+   *  submenú de «No compró», aunque el tope lo deje fuera (si no, su nota dejaba de pintarse a media escritura y lo tecleado
+   *  ya no iba a ningún lado). */
+  function filasVisibles(g, n) { return g.filas.filter(function (t, k) { return k < n || submenuAbierto(t); }); }
   /** Ids de los renglones que se ven en un bloque (los más nuevos de cada clase). */
   function visibles(ts, yendo) {
     var gs = agrupar(ts, [], yendo), n = reparto(gs, TOPE_BLOQUE), out = {};
-    gs.forEach(function (g, i) { g.filas.slice(0, n[i]).forEach(function (t) { out[t.id] = 1; }); });
+    gs.forEach(function (g, i) { filasVisibles(g, n[i]).forEach(function (t) { out[t.id] = 1; }); });
     return out;
   }
   /** Un bloque de la lista, agrupado por clase (v3): subtítulo y sus renglones (tope 12 por bloque, repartido entre clases;
@@ -1056,8 +1312,9 @@
     var gs = agrupar(ts, chips, conFin, porLlegar), n = reparto(gs, TOPE_BLOQUE);
     gs.forEach(function (g, i) {
       ul.appendChild(subtitulo(doc, g, resumen, ahora, conFin));
-      g.filas.slice(0, n[i]).forEach(function (t) { ul.appendChild(fila(doc, t, ahora, !animadas[t.id], true)); });
-      var resto = g.filas.length - n[i];
+      var vs = filasVisibles(g, n[i]);
+      vs.forEach(function (t) { ul.appendChild(fila(doc, t, ahora, !animadas[t.id], true)); });
+      var resto = g.filas.length - vs.length;
       if (resto > 0) ul.appendChild(el(doc, 'li', 'sub-mas', 'y ' + resto + ' más de esta clase'));
       // Abajo y en gris: las que aún no llegan y traen pendiente (al hacer check-in suben arriba como renglón normal).
       if (g.faltan.length) {
@@ -1067,15 +1324,24 @@
     });
     ul.hidden = !ts.length && !(chips || []).length && !(porLlegar || []).length;
   }
-  function pintar(doc, estado, ahoraMs, provs, recientes) {
+  function pintar(doc, estado, ahoraMs, provs, recientes, forzar) {
+    // Revisión 2 (4-dic): escribiendo la nota, un repintado de fondo no toca la lista (notaEnUso); uno de recepción, sí.
+    // Revisión 3 (4-dic): `forzar` = true (un clic de recepción) o el id de la tarjeta cuya respuesta llegó (guardado,
+    // error, check-in del marketplace): esa respuesta solo repinta si la nota que se escribe es de ESA tarjeta; la
+    // respuesta lenta de otra tarjeta ya no tira el textarea a media palabra (se ve en el siguiente repintado).
+    var enUso = notaEnUso(doc), congelada = enUso != null && forzar !== true && !(typeof forzar === 'string' && forzar === String(enUso));
+    var focoAntes = congelada ? null : claveFoco(doc);
+    if (!congelada) { guardarFocoNota(doc); notasVivas = {}; focables = {}; }   // Olmo 4-dic: la nota sobrevive al repintado
     var ts = conProvisionales((estado && estado.tarjetas) || [], provs), ahora = ahoraMs || Date.now();
     var b = bloques(ts, ahora), tx = textosLista(b, estado && estado.total), hay = b.van.length + b.yendo.length + b.market.length;
     var resumen = (estado && estado.clases) || [];
     PUNTOS = puntosLlegada(ts, recientes, ahora);
     var pl = porLlegarConTema((estado && estado.proximas) || [], [].concat(ts, recientes || [])), npl = pl.length;
-    pintarBloque(doc, doc.getElementById('van'), b.van, b.chipsVan, resumen, ahora, false, pl);
-    pintarBloque(doc, doc.getElementById('yendo'), b.yendo, b.chipsYendo, resumen, ahora, true);
-    ts.forEach(function (t) { if (t.nueva) animadas[t.id] = 1; });
+    if (!congelada) {
+      pintarBloque(doc, doc.getElementById('van'), b.van, b.chipsVan, resumen, ahora, false, pl);
+      pintarBloque(doc, doc.getElementById('yendo'), b.yendo, b.chipsYendo, resumen, ahora, true);
+      ts.forEach(function (t) { if (t.nueva) animadas[t.id] = 1; });
+    }
     // Los dos bloques con su separador salen siempre que haya alguien en la lista (el vacío dice «nadie»); un 🌱/🎂 solo
     // (sin pendiente) también los abre: su chip va en el subtítulo de su clase.
     var conChips = !!(b.chipsVan.length + b.chipsYendo.length + npl);
@@ -1088,7 +1354,7 @@
     // Olmo 24-nov (revisión 1): el marketplace sin confirmar de clases que terminaron hace más de 45 min, en su propio bloque
     // (con su propio tope): no le quita lugar en «Se van yendo» a los pendientes de la clase que acaba de terminar.
     var um = doc.getElementById('market'), bm = doc.getElementById('bloqueMarket');
-    if (um) pintarBloque(doc, um, b.market, b.chipsMarket, resumen, ahora, true);
+    if (um && !congelada) pintarBloque(doc, um, b.market, b.chipsMarket, resumen, ahora, true);
     if (bm) bm.hidden = !b.market.length && !b.chipsMarket.length;
     var cm = doc.getElementById('cuentaMarket');
     if (cm) cm.textContent = b.market.length ? '(' + b.market.length + ')' : '';
@@ -1103,6 +1369,7 @@
     pintarProximas(doc, (estado && estado.proximas) || [], ahora);
     var at = doc.getElementById('avisoTablet');
     if (at) { at.textContent = avisoTablet(estado && estado.tablet, ahora, !!(estado && estado.activo)); at.hidden = !at.textContent; }
+    if (!congelada) { restaurarFocoNota(); if (!notaConFoco()) restaurarFoco(focoAntes); }
     return b;
   }
 
@@ -1604,16 +1871,49 @@
     var horaServidor = function () { return Date.now() + (relojPag ? relojPag.off : desfase); };
     relojRecuadros = horaServidor;
     // Primera clase (Olmo 23-nov): «Compró / No compró / Lo piensa» se guarda en el servidor; mientras, el renglón se va.
-    alMarcarMuestra = function (id, resultado, boton) {
-      if (boton) { boton.disabled = true; boton.textContent = 'Guardando…'; }
-      api('muestra', { id: id, resultado: resultado }).then(function (x) {
+    // Olmo 4-dic: + «Reservó otra clase» y el «No compró» del submenú con su razón, su nota y «descartada».
+    alMarcarMuestra = function (id, resultado, boton, extra) {
+      if (enviandoMuestra(id)) return;                           // revisión 4-dic: uno a la vez por tarjeta
+      var cual = extra ? (extra.descartada === true ? 'descartar' : 'guardar') : resultado;
+      // El estado va en `envioMuestra` (sobrevive al repintado); el nodo se toca también por si no hay repintado de por medio.
+      var fijar = function (texto, enCurso, bloqueado) {
+        envioMuestra[id] = { cual: cual, enCurso: !!enCurso, texto: texto, bloqueado: !!bloqueado };
+        if (boton) { boton.disabled = !!enCurso || !!bloqueado; boton.textContent = texto; }
+        vivoMuestra(id, texto);                                  // revisión 2 (4-dic): también para el lector de pantalla
+        if (!enCurso) repintar(String(id));                    // revisión 3: respuesta (no clic): no tira la nota de OTRA tarjeta
+      };
+      fijar('Guardando…', true);
+      var cuerpo = { id: id, resultado: resultado, ver: 2 };    // revisión 4 (5-dic): ver 2 = conoce agendo, razón y descarte
+      if (extra && extra.razon) cuerpo.razon = extra.razon;
+      if (extra && extra.nota) cuerpo.nota = String(extra.nota).slice(0, TOPE_NOTA);
+      if (extra && extra.descartada === true) cuerpo.descartada = true;
+      if (extra && typeof extra.antes === 'string') cuerpo.antes = extra.antes;   // revisión 2: no pisar la marca de la otra compu
+      api('muestra', cuerpo).then(function (x) {
+        delete envioMuestra[id];                                 // ya volvió: lo que siga lo vuelve a fijar (error) o es la marca
         if (x.s === 401) { sesionPerdida(); return; }            // revisión 23-nov: un 403 (servidor aún sin publicar) NO saca a la pantalla
-        if (x.s === 409) { if (boton) { boton.textContent = 'No es su primera clase'; } return; }
-        if (x.s !== 200 || !x.j || !x.j.ok) { if (boton) { boton.disabled = false; boton.textContent = (x.s === 403 || x.s === 503 ? 'No disponible' : 'No se guardó') + ' · reintentar'; } return; }
-        muestrasLocales[id] = { r: resultado, ms: Date.parse((x.j && x.j.marcadoEn) || '') || horaServidor() }; delete editandoMuestra[id]; repintar();
-      }, function () { if (boton) { boton.disabled = false; boton.textContent = 'Sin conexión · reintentar'; } });
+        // Revisión 2 (4-dic): la otra compu la marcó mientras el submenú estaba abierto: no se pisó. El submenú lo avisa y
+        // el siguiente «Guardar» la cambia a sabiendas (manda esa marca como `antes`).
+        if (x.s === 409 && x.j && x.j.error === 'ya-marcada') {
+          if (tiene(submenuMuestra, id)) submenuMuestra[id].otra = { en: typeof x.j.marcadoEn === 'string' ? x.j.marcadoEn : '', r: x.j.resultado || null };
+          fijar('Ya la marcaron en otra compu · revisa y guarda otra vez', false);
+          return;
+        }
+        if (x.s === 409) { fijar('No es su primera clase', false, true); return; }
+        // Olmo 4-dic: con «Otra», una nota que solo traía un teléfono o un correo queda vacía al limpiarla en el servidor.
+        if (x.s === 400 && x.j && x.j.error === 'nota-otra') { fijar('Falta la nota (sin teléfonos ni correos) · reintentar', false); return; }
+        if (x.s !== 200 || !x.j || !x.j.ok) { fijar((x.s === 403 || x.s === 503 ? 'No disponible' : 'No se guardó') + ' · reintentar', false); return; }
+        muestrasLocales[id] = { r: resultado, ms: Date.parse((x.j && x.j.marcadoEn) || '') || horaServidor(), razon: x.j.razon || null, nota: typeof x.j.nota === 'string' ? x.j.nota : '',
+          descartada: x.j.descartada === true, proxima: resultado === 'agendo' ? (typeof x.j.proximaClase === 'string' ? x.j.proximaClase : null) : undefined };
+        vivoMuestra(id, 'guardado «' + MUESTRA[resultado] + '»');
+        delete editandoMuestra[id]; cerrarNoCompro(id); repintar(String(id));
+      }, function () { fijar('Sin conexión · reintentar', false); });
     };
-    alEditarMuestra = function () { repintar(); };
+    alEditarMuestra = function () { repintar(true); };
+    /** Revisión 2 (4-dic): «Guardando…», el error o «guardado» de una tarjeta, en una región aria-live que NO se repinta. */
+    function vivoMuestra(id, texto) {
+      var v = $('vivoMuestra'), t = estado && (estado.tarjetas || []).filter(function (y) { return y.id === id; })[0];
+      if (v) v.textContent = (t && t.nombre ? t.nombre + ': ' : '') + texto;
+    }
     // Olmo 24-nov: «✓ Ya hice su check-in en Fitpass» (o «Aún no», al corregir) se guarda en el servidor (la otra compu lo ve).
     alMarcarMarket = function (id, ok, boton) {
       if (boton) { boton.disabled = true; boton.textContent = 'Guardando…'; }
@@ -1626,10 +1926,10 @@
         // lectura del día atrasada (10 s) se queda y el botón ofrece reintentar.
         if (x.s === 404 && x.j && x.j.error === 'sin-llegada' && esConservada(id)) { quitarTarjeta(id); return; }
         if (x.s !== 200 || !x.j || !x.j.ok) { if (boton) { boton.disabled = false; boton.textContent = (x.s === 403 || x.s === 503 ? 'No disponible' : 'No se guardó') + ' · reintentar'; } return; }
-        marketLocales[id] = { ok: ok, ms: Date.parse((x.j && x.j.marcadoEn) || '') || horaServidor() }; delete editandoMarket[id]; repintar();
+        marketLocales[id] = { ok: ok, ms: Date.parse((x.j && x.j.marcadoEn) || '') || horaServidor() }; delete editandoMarket[id]; repintar(String(id));
       }, function () { if (boton) { boton.disabled = false; boton.textContent = 'Sin conexión · reintentar'; } });
     };
-    alEditarMarket = function () { repintar(); };
+    alEditarMarket = function () { repintar(true); };
     function esConservada(id) { return !!(estado && (estado.tarjetas || []).some(function (t) { return t.id === id && t.conservada; })); }
     function quitarTarjeta(id) {
       if (estado && Array.isArray(estado.tarjetas)) estado.tarjetas = estado.tarjetas.filter(function (t) { return t.id !== id; });
@@ -1637,7 +1937,9 @@
     }
     function listaProv() { var out = [], id; for (id in provisionales) if (Object.prototype.hasOwnProperty.call(provisionales, id)) out.push(provisionales[id]); return out; }
     function listaRecientes() { var out = [], id; for (id in deLaSenal) if (Object.prototype.hasOwnProperty.call(deLaSenal, id)) out.push({ id: id, hora: deLaSenal[id].hora }); return out; }
-    function repintar() { if (estado && !$('vistaLista').hidden) pintar(doc, estado, ahoraMs(), listaProv(), listaRecientes()); }
+    /** `forzar` (revisión 2, 4-dic): lo pide recepción (un clic, true): repinta aunque esté escribiendo la nota. Revisión 3: un
+     *  id = la respuesta de esa tarjeta: repinta salvo que se esté escribiendo la nota de OTRA. */
+    function repintar(forzar) { if (estado && !$('vistaLista').hidden) pintar(doc, estado, ahoraMs(), listaProv(), listaRecientes(), typeof forzar === 'string' ? forzar : !!forzar); }
     /** Renglón provisional de una llegada de la señal que ya trae sus pendientes (o lo callado del equipo). */
     function ponerProvisional(e, sn) {
       if (conDetalle(e.id) || (!sn.p && !sn.eq)) return false;
@@ -2070,7 +2372,8 @@
       // v3.1: las que tiene SIN detalle (si Bookings las mostró tarde, el cursor ya pasó y el servidor no las calculaba) y,
       // una vez, el catálogo para traducir los temas de la señal.
       if (estado && typeof datos.fresco !== 'string') {
-        var sd = estado.tarjetas.filter(function (t) { return t.id && !t.detalle; }).map(function (t) { return t.id; }).slice(0, 24);
+        // Revisión 2 (4-dic): también las que traen `agendoPend` (su 💳 no se pudo leer: el servidor reintenta el aviso).
+        var sd = estado.tarjetas.filter(function (t) { return t.id && (!t.detalle || !!t.detalle.agendoPend); }).map(function (t) { return t.id; }).slice(0, 24);
         if (sd.length) datos.detalle = sd;
       }
       if (!catalogo) datos.catalogo = 1;
@@ -2223,6 +2526,7 @@
     etiquetaAviso: etiquetaAviso, recuadroDe: recuadroDe, vaRecuadro: vaRecuadro, pintarRecuadros: pintarRecuadros,
     recetaCuenco: recetaCuenco, muestrasCuenco: muestrasCuenco, VOLUMENES: VOLUMENES, CUENCO: CUENCO,
     puntosLlegada: puntosLlegada, marcasDeDetalle: marcasDeDetalle, datosGlobo: datosGlobo, textoGlobo: textoGlobo, histDe: histDe, resumenHist: resumenHist, conMarcasPrevias: conMarcasPrevias, pintarGlobo: pintarGlobo, cuandoClase: cuandoClase, marcasDe: marcasDe, textoSaldo: textoSaldo, esPrimera: esPrimera, porMarcarMuestra: porMarcarMuestra, botonesMuestra: botonesMuestra,
+    esAgendo: esAgendo, infoMuestra: infoMuestra, textoChipMuestra: textoChipMuestra, fechaSemana: fechaSemana, RAZONES: RAZONES, submenuMuestra: function () { return submenuMuestra; },
     porConfirmarMarket: porConfirmarMarket, marketHecho: marketHecho, botonesMarket: botonesMarket, dondeMarket: dondeMarket,
     marketLocales: marketLocales, editandoMarket: editandoMarket, fijarAlMarcarMarket: function (f) { alMarcarMarket = f; }, esFitpass: esFitpass, FITPASS_ASISTENCIAS: FITPASS_ASISTENCIAS, ligaGHL: ligaGHL, ordenProximas: ordenProximas, porLlegarConTema: porLlegarConTema, ordenRecuadros: ordenRecuadros, RECUADRO_MS: RECUADRO_MS, RECUADROS_VISIBLES: RECUADROS_VISIBLES,
     apiUrl: apiUrl, hora: hora, claseCorta: claseCorta, TEXTOS: TEXTOS, TOKEN_KEY: TOKEN_KEY, TAG_PENDIENTE: TAG_PENDIENTE, TAG_AVISO: TAG_AVISO };

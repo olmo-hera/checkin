@@ -244,6 +244,26 @@ a.pill-boton:focus-visible{outline:2px solid var(--terracota);outline-offset:2px
 .b-muestra.m-no-compro{background:#fff;border-color:#C9B8A6;color:#5A4A3A}
 .b-muestra.m-lo-piensa{background:#FFF7E6;border-color:#E3C27A;color:#6A4A0A}
 .b-muestra.m-fitpass{background:#E2007A;border-color:#E2007A;color:#fff;text-decoration:none}
+.b-muestra.m-agendo{background:#EEF4FB;border-color:#9DB8D8;color:#24446A}
+.b-muestra.m-no-compro.abierto{background:#5A4A3A;border-color:#5A4A3A;color:#fff}
+.f-nocompro{flex-basis:100%;display:flex;flex-direction:column;gap:6px;margin-top:4px;padding:8px 10px;border:1px solid #E4D8CA;border-radius:10px;background:#FBF8F4}
+.f-razones{display:flex;flex-wrap:wrap;gap:5px}
+.b-razon{font-size:12px;border-radius:999px;padding:3px 9px;border:1px solid #D8C9B8;background:#fff;color:#5A4A3A;cursor:pointer}
+.b-razon.activo{background:#5A4A3A;border-color:#5A4A3A;color:#fff}
+/* Revisión 2 (4-dic): la nota se llama .f-nota-texto (.m-nota ya era la muestra 📝 de la leyenda y le ganaba con su lavanda);
+   en pantallas táctiles, 16px: con menos, iPhone/iPad hacen zoom a la página al enfocarla. */
+.f-nota-texto{font:inherit;font-size:13px;width:100%;box-sizing:border-box;resize:vertical;border:1px solid #D8C9B8;border-radius:8px;padding:5px 7px;min-height:40px;background:#fff;color:#3A2E24}
+@media (pointer:coarse){.f-nota-texto{font-size:16px}}
+.f-nocompro-aviso{font-size:12px;color:#9A2F18;font-weight:600}
+.solo-lector{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.f-nocompro-pie{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+/* Revisión 3 (4-dic): en celular el submenú de «No compró» quedaba en una columna de ~125 px (.f-temas = 40 %): con el
+   submenú abierto, la columna de temas baja a su propia línea a todo lo ancho (y el nombre ya no se trunca). */
+@media (max-width:640px){.fila.con-submenu{flex-wrap:wrap}.fila.con-submenu .f-temas{flex:1 1 100%}}
+.m-cuenta{font-size:11px;color:#8A7A6A;margin-right:auto}
+.b-muestra.m-guardar{background:#5A4A3A;border-color:#5A4A3A;color:#fff}
+.b-muestra.m-descartar{background:#fff;border-color:#C2452A;color:#9A2F18}
+.b-muestra.m-cancelar{background:none;border-color:transparent;color:#5A4A3A;text-decoration:underline}
 .b-muestra:disabled{opacity:.6;cursor:default}
 .chip-muestra{font-weight:600;background:none;border:0;padding:0;color:inherit;cursor:pointer;font:inherit}
 .chip-muestra:hover{text-decoration:underline}
@@ -490,6 +510,8 @@ a.px-clase:hover{border-bottom-style:solid}
 </div>
 <div class="globo" id="globo" role="tooltip" hidden></div>
 <div class="recuadros" id="recuadros" role="status" aria-live="polite" aria-label="Llegadas de la tablet"></div>
+<!-- Revisión 2 (4-dic): «Guardando…» y los errores de «¿Compró?» para lectores de pantalla (los botones se repintan). -->
+<div class="solo-lector" id="vivoMuestra" role="status" aria-live="polite"></div>
 <script src="mostrador.js"></script>
 </body>
 </html>
