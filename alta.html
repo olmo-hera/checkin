@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cTGz/P9+r7WvWzasPMDZVa1bbhE+D+o4OImRI6YidWs=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bHrjAMVIO/2r8gh5JPb7PTN+gtUuL64rgKgaPmWDASI=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -247,7 +247,11 @@ main{flex:1;padding:12px 24px 28px;display:flex;flex-direction:column;width:100%
 .met-el > *{position:relative}
 .met-el h2{font-size:26px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .met-el > div:last-child{flex:1;display:flex;flex-direction:column;align-self:stretch}
-.met-el .el-disc{margin-bottom:14px}
+.met-dps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.met-dp{display:inline-flex;align-items:center;gap:9px;padding:8px 15px 8px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 15%,#fff);border:1.5px solid color-mix(in srgb,var(--c) 50%,#fff);box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.met-dp i{width:26px;height:26px;border-radius:50%;background:var(--c);flex:none;display:grid;place-items:center;color:#fff;font-style:normal;font-family:Jost;font-weight:600;font-size:13px}
+.met-dp b{font-family:Poppins;font-weight:600;font-size:20px;color:var(--carbon);line-height:1}
+.met-dp small{font-family:Jost;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--c) 75%,#000);line-height:1}
 .met-el .ver-ag{margin-top:auto}
 .met-lema{font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris);margin:2px 0 8px}
 .met-estrella{font-family:Jost;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;background:var(--terracota);color:#fff;border-radius:999px;padding:4px 10px}
@@ -1009,7 +1013,7 @@ const TEXTOS_ALTA = {
       puntos: ['Compras tus clases cuando las necesitas', 'Sin cargos automáticos'],
       ideal: '*Ideal si…* tu semana cambia mucho, viajas seguido o vienes por temporadas.' },
     membresia: { nombre: 'Membresía', lema: 'Se renueva sola. Tú solo vienes.', sello: 'La más elegida',
-      puntos: ['Mejor precio por clase', 'Cargo automático cada mes, sin gestiones', 'Beneficios exclusivos de miembro'],
+      puntos: ['Mejor precio por clase', 'Cargo automático cada mes, sin gestiones', 'Clases en línea en *Hera Conmigo* (conmigo.herazenter.com)', 'Beneficios exclusivos de miembro'],
       ideal: '*Ideal si…* vas a venir cada semana: pagas menos por clase.' },
     ritmo: '¿Cuántas veces a la semana quieres venir? Para ver cambios en fuerza y composición corporal, el ritmo ideal es *3 veces por semana = 12 clases al mes*.',
     regaloNotas: ['Las clases de regalo se suman a tu plan y se usan en los próximos 2 meses.',
@@ -1060,6 +1064,10 @@ const TEXTOS_ALTA = {
       // Olmo 9-nov: {precio} sale de CONFIG_ALTA.precioClaseExtra.
       claseExtra: 'Clases extra a *{precio}*',
       claseExtraNota: 'precio de clase de prueba, si un mes quieres más de las de tu plan (ej.: la 5ª en una de 4)',
+      // Olmo 5-dic: las clases en línea de Hera Conmigo (videos privados para membresías activas).
+      conmigo: 'Clases en línea en *Hera Conmigo*',
+      conmigoNota: 'conmigo.herazenter.com · entrena en casa cuando quieras, con tu correo',
+      conmigoLinea: 'Clases en línea en Hera Conmigo (conmigo.herazenter.com), mientras tu membresía esté activa.',
       claseExtraLinea: 'Clases extra (más de las de tu plan, ej.: la 5ª en una de 4): {precio} cada una, a precio de clase de prueba.',
       masLargo: '+{n} beneficios en trimestral y semestral',
       // {pct}: el mayor ahorro por clase de una membresía contra el paquete de las MISMAS clases (centavos de Wix, redondeado
@@ -2126,6 +2134,7 @@ const ICO = {
   taza: '<path d="M5 9h11v4.5a4.5 4.5 0 0 1-4.5 4.5h-2A4.5 4.5 0 0 1 5 13.5Z"/><path d="M16 10.5h1.2a2.3 2.3 0 0 1 0 4.6H16M8 3.5c-.7.9.7 1.6 0 2.5M11.5 3.5c-.7.9.7 1.6 0 2.5"/>',
   invitada: '<circle cx="9.5" cy="8.5" r="3.5"/><path d="M3.5 19.5a6 6 0 0 1 12 0M18 8.5v6M15 11.5h6"/>',
   ahorro: '<path d="M4 16.5 9.5 11l3.5 3.5L20 7.5"/><path d="M15 7.5h5v5"/>',
+  play: '<circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.8v6.4l5-3.2Z"/>',
   regalo: '<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-1.5-3.5-5.5-4.5-5.5-2S10 9 12 9Zm0 0c1.5-3.5 5.5-4.5 5.5-2S14 9 12 9Z"/>'
 };
 /** v9: icono de un beneficio según lo que dice (los textos vienen de Wix; si ninguno cuadra, el destello de siempre). */
@@ -2204,12 +2213,12 @@ function pasosMetodo(){
   const els = ORDEN_EL.filter(el => CAT.planes.some(p => p.elemento === el)).map(el => {
     const E = (M.elementos || {})[el] || {}, ds = disciplinasDeElemento(el), lista = ds.length ? ds : (E.disciplinas || []);
     return `<div class="met-el" style="--c:${EL[el][0]}">${svgEl(el, 46)}<div><h2>${EL[el][1]}${E.estrella ? `<span class="met-estrella">${esc(E.estrella)}</span>` : ''}</h2>
-      <div class="met-lema">${esc(E.lema || '')}</div><ul class="el-disc">${lista.map(x => `<li><i style="background:${colorDe(x)[0]}" aria-hidden="true"></i>${esc(x)}</li>`).join('')}</ul>
+      <div class="met-lema">${esc(E.lema || '')}</div><div class="met-dps">${lista.map(x => { const d = (M.disciplinas || []).find(y => claveDisc(y.nombre) && claveDisc(y.nombre) === claveDisc(x)); return `<span class="met-dp" style="--c:${colorDe(x)[0]}"><i aria-hidden="true">✓</i><b>${esc(x)}</b>${d && d.pieza ? `<small>${esc(d.pieza)}</small>` : ''}</span>`; }).join('')}</div>
       ${conHorarios(ds).length ? `<button type="button" class="ver-ag" data-agenda="${el}">${ico('vigencia', 22)}${T('elemento.verHorarios')}</button>` : ''}</div></div>`;
   }).join('');
   const forma = k => `<div class="met-forma${k === 'membresia' ? ' reco' : ''}">${k === 'membresia' ? `<span class="sello">${T('metodo.membresia.sello')}</span>` : ''}
     <div class="cab">${k === 'membresia' ? svgLaurel(44) : ico('paquete', 42)}<div><h2>${T('metodo.' + k + '.nombre')}</h2><div class="lema">${T('metodo.' + k + '.lema')}</div></div></div>
-    ${puntos2(((M[k] || {}).puntos || []).map((_, i) => T('metodo.' + k + '.puntos.' + i)), k === 'membresia' ? ['ahorro', 'tarjeta', 'perk'] : ['unaVez', 'vigencia'])}
+    ${puntos2(((M[k] || {}).puntos || []).map((_, i) => T('metodo.' + k + '.puntos.' + i)), k === 'membresia' ? ['ahorro', 'tarjeta', 'play', 'perk'] : ['unaVez', 'vigencia'])}
     <p class="met-ideal">${T('metodo.' + k + '.ideal')}</p></div>`;
   const pasos = [
     { k: 'disciplinas', cuerpo: disc },
@@ -2273,6 +2282,7 @@ function irTipo(){
       porClase: pesos(ej.equivalente.porClaseMembresia), porClasePaquete: pesos(ej.equivalente.porClasePaquete) }) : '';   // pesos cerrados (los centavos, solo en el empuje)
     const items = [pct > 0 ? `<li class="ben-ahorro">${ico('ahorro', 22)}<span><b>${T('tipo.membresia.ahorro', { pct })}</b><small>${T('tipo.membresia.ahorroNota')}${ejTxt ? ` · ${ejTxt}` : ''}</small></span></li>` : '',
       CFG.precioClaseExtra > 0 ? `<li>${ico('precio', 22)}<span><b>${T('tipo.membresia.claseExtra', { precio: pesos(CFG.precioClaseExtra) })}</b><small>${T('tipo.membresia.claseExtraNota')}</small></span></li>` : '',
+      `<li class="ben-conmigo">${ico('play', 22)}<span><b>${T('tipo.membresia.conmigo')}</b><small>${T('tipo.membresia.conmigoNota')}</small></span></li>`,
       ...perksFicha.map(x => `<li>${ico(icoPerk(x), 22)}<span>${esc(x)}</span></li>`)].filter(Boolean);
     const bloqueBen = items.length ? `<div class="ben"><div class="ben-tit">${svgLaurel(26)}<span>${T('tipo.membresia.beneficiosTit')}</span></div><ul>${items.join('')}</ul></div>` : '';
     // v9: el precio grande, con el plan de 12 clases (ver doceDe).
@@ -2746,7 +2756,7 @@ function irResumen(){
   // El correo es lo único que no se corrige después de pagar (es su cuenta de la app): en grande, para que recepción lo
   // revise. Una nueva puede cambiarlo (vuelve al correo; su contacto con el correo malo queda anotado para recepción).
   $('resCorreo').textContent = A.email; $('resCambiar').hidden = A.existe;
-  const perksRes = [...(p.perks || []), ...(p.tipo === 'membresia' && CFG.precioClaseExtra > 0 ? [Tt('tipo.membresia.claseExtraLinea', { precio: pesos(CFG.precioClaseExtra) })] : [])];
+  const perksRes = [...(p.perks || []), ...(p.tipo === 'membresia' ? [Tt('tipo.membresia.conmigoLinea')] : []), ...(p.tipo === 'membresia' && CFG.precioClaseExtra > 0 ? [Tt('tipo.membresia.claseExtraLinea', { precio: pesos(CFG.precioClaseExtra) })] : [])];
   $('resLetra').innerHTML = [perksRes.length ? `<b>${T('resumen.beneficios')}</b>${ul(perksRes.map(esc))}` : '',
     (p.letraChica || []).length ? `<b>${T('resumen.letraChica')}</b>${ul(p.letraChica.map(esc))}` : '',
     p.largo && p.largo.compromiso ? `<p class="chica">${T('largo.compromiso', { meses: p.largo.compromiso })}</p>` : ''].join('');   // trimestral / semestral
