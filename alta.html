@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-leP6l5e9WwMhDEQo+OXSa0FL3JyLUfzNwRezYa7qBiM=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cTGz/P9+r7WvWzasPMDZVa1bbhE+D+o4OImRI6YidWs=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -185,9 +185,92 @@ main{flex:1;padding:12px 24px 28px;display:flex;flex-direction:column;width:100%
 .franja .flecha{font-size:34px;color:var(--terracota);flex:none;line-height:1}
 /* elementos */
 .el-carta{padding:0;overflow:hidden;gap:0}
+.el-carta.el-tuyo{position:relative;box-shadow:0 0 0 3px var(--c),var(--sombra)}
+.el-tuyo .el-cuerpo{position:relative}
+.el-tuyo-cinta{position:absolute;top:14px;right:16px;z-index:1;background:var(--c);color:#fff;font-size:15px;font-weight:600;border-radius:999px;padding:5px 12px;box-shadow:var(--sombra)}
 .el-cab{position:relative;display:flex;align-items:center;gap:14px;padding:18px 20px;border-top:6px solid var(--c)}
 .el-cab::before{content:'';position:absolute;inset:0;background:var(--c);opacity:.13}
 .el-cab > *{position:relative}
+/* Método Hera (Olmo, 4-dic): un paso a la vez, sin precios */
+.met-avance{display:flex;gap:8px;margin-top:1vh}
+.met-avance i{width:44px;height:6px;border-radius:3px;background:var(--crema)}
+.met-avance i.hecho{background:var(--pizarra)}
+.met-avance i.ahora{background:var(--terracota)}
+.met-num{font-family:Poppins;font-weight:600;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--terracota);margin-top:-6px}
+.vista#vMetodo h1{margin-top:0}
+.met-cuerpo{width:100%;display:flex;flex-direction:column;align-items:center;gap:16px;animation:entra .25s ease-out}
+.met-disc{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;width:100%;max-width:900px;text-align:left}
+@media (min-width:1150px){.met-disc{grid-template-columns:repeat(4,1fr);max-width:none}}
+@media (max-width:520px){.met-disc{grid-template-columns:1fr}}
+.met-d{position:relative;background:#fff;border-radius:var(--radio);box-shadow:var(--sombra);padding:20px 22px 18px;border-top:6px solid var(--c);display:flex;flex-direction:column;gap:6px;
+  animation:met-sube .45s ease-out both;animation-delay:calc(var(--i) * 90ms)}
+.met-rol{align-self:flex-start;font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--carbon);background:var(--arena-suave);background:color-mix(in srgb,var(--c) 18%,#fff);border-radius:999px;padding:5px 12px}
+.met-d h2{font-size:27px;margin-top:4px}
+.met-ayuda{font-size:15px;color:var(--gris);margin-top:2px}
+.met-d ul{list-style:none;display:flex;flex-direction:column;gap:6px}
+.met-d li{position:relative;padding-left:22px;font-size:19px;line-height:1.3;color:var(--texto)}
+.met-d li::before{content:'';position:absolute;left:2px;top:.5em;width:9px;height:9px;border-radius:50%;background:var(--c)}
+@keyframes met-sube{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.met-regalo{width:100%;margin-top:26px;padding-top:22px;border-top:1.5px dashed var(--crema);text-align:center}
+.met-regalo h3{font-family:Poppins;font-size:24px;margin:0 0 4px}
+.met-regalo .met-reg{padding:16px 20px}
+.met-regalo .met-reg h2{font-size:22px;margin-bottom:4px}
+.met-regalo .met-reg li{padding:7px 0;font-size:18px}
+.met-regalo>ul{text-align:left;max-width:680px;margin:14px auto 0}
+.met-regalo>p{margin:0 0 14px;color:var(--gris);font-size:18px}
+.met-pista{font-size:17px;color:var(--gris)}
+.met-filtro{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.met-chip{display:flex;align-items:center;gap:8px;padding:8px 18px 8px 8px;border-radius:999px;background:#fff;border:2px solid var(--crema);box-shadow:var(--sombra);font-family:Poppins;font-weight:600;font-size:19px;color:var(--carbon);transition:background .2s,color .2s,border-color .2s,transform .2s}
+.met-chip:active{transform:scale(.97)}
+.met-chip.on{background:var(--e);border-color:var(--e);color:#fff;transform:translateY(-2px)}
+.met-chip.on .el circle{fill:#fff;fill-opacity:.25}
+.met-d,.met-suma .pieza{transition:filter .25s,translate .25s,box-shadow .25s}
+.met-incl{display:none;position:absolute;top:14px;right:14px;font-size:14px;font-weight:600;color:#fff;background:var(--e);border-radius:999px;padding:4px 10px}
+.con-filtro .met-d.dentro{box-shadow:0 0 0 3px var(--e),var(--sombra);translate:0 -3px}
+.con-filtro .met-d.dentro .met-incl{display:block}
+/* filter y translate, no opacity/transform: la animación de entrada (met-sube) los pisaría */
+.con-filtro .met-d.fuera,.con-filtro .pieza.fuera{filter:grayscale(.9) opacity(.35)}
+.con-filtro .pieza.dentro{box-shadow:0 0 0 2.5px var(--e);translate:0 -2px}
+.met-combina{width:100%;max-width:900px;background:#fff;border-radius:var(--radio);box-shadow:var(--sombra);padding:18px 22px;display:flex;flex-direction:column;gap:12px;align-items:center;
+  animation:met-sube .45s ease-out both;animation-delay:420ms}
+.met-combina-tit{font-family:Poppins;font-weight:600;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--terracota)}
+.met-suma{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+.met-suma .pieza{display:flex;flex-direction:column;align-items:center;min-width:120px;padding:10px 14px;border-radius:14px;background:var(--arena-suave);border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 14%,#fff);border-color:color-mix(in srgb,var(--c) 45%,#fff)}
+.met-suma .pieza b{font-family:Poppins;font-weight:600;font-size:19px;color:var(--carbon)}
+.met-suma .pieza small{font-size:14px;color:var(--gris)}
+.met-suma .mas{font-family:Poppins;font-weight:600;font-size:24px;color:var(--gris)}
+.met-combina p{font-size:19px;line-height:1.4;color:var(--carbon);max-width:720px}
+.met-els{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;width:100%;max-width:1000px;text-align:left}
+@media (max-width:620px){.met-els{grid-template-columns:1fr}}
+.met-el{position:relative;overflow:hidden;background:#fff;border-radius:var(--radio);box-shadow:var(--sombra);padding:20px;display:flex;gap:16px;align-items:flex-start;border-top:6px solid var(--c)}
+.met-el::before{content:'';position:absolute;inset:0;background:var(--c);opacity:.08;pointer-events:none}
+.met-el > *{position:relative}
+.met-el h2{font-size:26px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.met-el > div:last-child{flex:1;display:flex;flex-direction:column;align-self:stretch}
+.met-el .el-disc{margin-bottom:14px}
+.met-el .ver-ag{margin-top:auto}
+.met-lema{font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris);margin:2px 0 8px}
+.met-estrella{font-family:Jost;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;background:var(--terracota);color:#fff;border-radius:999px;padding:4px 10px}
+.met-forma{position:relative;background:#fff;border-radius:var(--radio);box-shadow:var(--sombra);padding:24px;display:flex;flex-direction:column;gap:12px;border:2px solid transparent;text-align:left}
+.met-forma.reco{border-color:var(--terracota)}
+.met-forma .cab{display:flex;align-items:center;gap:12px}
+.met-forma h2{font-size:28px}
+.met-forma .lema{font-size:19px;color:var(--terracota);font-weight:500}
+.met-forma .puntos2{list-style:none;display:flex;flex-direction:column;gap:10px}
+.met-forma .puntos2 li{display:flex;align-items:center;gap:12px;font-size:19px;line-height:1.3}
+.met-ideal{font-size:17px;color:var(--gris);background:var(--arena-suave);border-radius:12px;padding:10px 14px;margin-top:auto}
+.met-ritmo{font-size:19px;color:var(--carbon);background:var(--terracota-suave);border-left:4px solid var(--terracota);border-radius:12px;padding:14px 18px;max-width:760px;text-align:left}
+.met-regs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;width:100%;text-align:left}
+.met-reg{background:#fff;border-radius:var(--radio);box-shadow:var(--sombra);padding:22px 24px}
+.met-reg.reco{background:var(--terracota-suave);border:2px solid var(--terracota)}
+.met-reg h2{font-size:26px;margin-bottom:10px}
+.met-reg ul{list-style:none;display:flex;flex-direction:column}
+.met-reg li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--crema);font-size:20px}
+.met-reg li b{font-family:Poppins;font-weight:600;color:var(--terracota)}
+.met-cuerpo > ul{list-style:none;display:flex;flex-direction:column;gap:6px;font-size:17px;color:var(--gris);max-width:680px}
+.met-cuerpo > ul li::before{content:'· ';color:var(--terracota)}
+.met-botones{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;width:100%}
+.met-saltar{font-size:17px;color:var(--gris);text-decoration:underline;text-underline-offset:3px;padding:6px}
 .el-cab h2{font-size:28px;flex:1}
 .el-precio{text-align:right;color:var(--carbon);line-height:1.1}
 .el-precio small{display:block;font-size:15px}
@@ -446,6 +529,10 @@ body.sin-scroll{overflow:hidden}
 /* Promos fase 1 (9-nov): Oferta de Bienvenida y Dúo/Tribu. Discretas: no compiten con las dos fichas ni con la franja de
    pago por adelantado (cálidas, una línea; las condiciones en la hoja de siempre). Nunca tocan el precio grande. */
 .promos{display:flex;flex-wrap:wrap;gap:10px;width:100%}
+.bien-fija{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:14px;width:100%;background:var(--terracota-suave);border:0;border-bottom:1.5px solid #E8C9B4;padding:12px 24px;min-height:56px;text-align:center}
+.bien-fija .t{font-size:19px;font-weight:500;color:var(--carbon);line-height:1.3}
+.bien-fija .v{font-size:16px;color:var(--terracota);white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.bien-fija:active{background:var(--arena-suave)}
 .bien-franja{flex:3 1 380px;display:flex;align-items:center;gap:12px;text-align:left;background:var(--terracota-suave);border:1.5px solid #E8C9B4;border-radius:14px;padding:12px 16px;min-height:56px}
 .bien-franja .t{flex:1;font-size:18px;font-weight:500;color:var(--carbon);line-height:1.3}
 .bien-franja .v{font-size:16px;color:var(--terracota);white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
@@ -575,6 +662,9 @@ body.sin-scroll{overflow:hidden}
   <div class="titulo">Alta en mostrador<small id="paso"></small></div>
   <button class="cancelar" id="cancelar" hidden>Cancelar</button>
 </header>
+<!-- Olmo 5-dic: el regalo de bienvenida a la vista desde «Conoce Hera» hasta antes de los datos (solo enseña; el derecho lo
+     decide el servidor en el resumen). Abre la hoja de condiciones. -->
+<button type="button" class="bien-fija" id="bienFija" data-hoja="bienvenida" hidden></button>
 
 <main>
   <!-- CONTRASEÑA DE LA TABLET (la misma del kiosco: comparte su token) -->
@@ -672,6 +762,21 @@ body.sin-scroll{overflow:hidden}
     </div>
     <div class="error" id="regError"></div>
     <button class="btn pri" id="regOk" data-tx="registro.boton"></button>
+  </section>
+
+  <!-- 2·0. MÉTODO HERA (Olmo, 4-dic): primero cómo nos organizamos (disciplinas, elementos, paquete o membresía y el regalo
+       de bienvenida), sin precios; luego los precios. Un paso a la vez, como la hoja «El Método Hera & tu Oferta de Bienvenida». -->
+  <section class="vista" id="vMetodo">
+    <div class="met-avance" id="metAvance" aria-hidden="true"></div>
+    <div class="met-num" id="metNum"></div>
+    <h1 id="metTitulo"></h1>
+    <p id="metSub"></p>
+    <div class="met-cuerpo" id="metCuerpo"></div>
+    <div class="met-botones">
+      <button class="btn sec" id="metAnterior" type="button"></button>
+      <button class="btn pri" id="metSiguiente" type="button"></button>
+    </div>
+    <button class="met-saltar" id="metSaltar" type="button"></button>
   </section>
 
   <!-- 2a. MEMBRESÍA O PAQUETE (qué es cada uno, beneficios reales y letra chica) -->
@@ -866,10 +971,51 @@ const ANUALES_ALTA = {
 
 const TEXTOS_ALTA = {
   // Orden (v3): primero el plan (sin dar datos), luego el correo (y los 4 dígitos o el registro), luego pagar.
-  pasos: { vPin: 'Recepción', vTipo: 'Paso 1 de 4 · tu plan', vElemento: 'Paso 1 de 4 · elemento', vClases: 'Paso 1 de 4 · clases', vDuracion: 'Paso 1 de 4 · cada cuánto',
+  pasos: { vPin: 'Recepción', vMetodo: 'Antes de elegir · cómo funciona Hera', vTipo: 'Paso 1 de 4 · tu plan', vElemento: 'Paso 1 de 4 · elemento', vClases: 'Paso 1 de 4 · clases', vDuracion: 'Paso 1 de 4 · cada cuánto',
     vEmpuje: 'Paso 1 de 4 · tu plan', vLargo: 'Paso 1 de 4 · tu plan', vCorreo: 'Paso 2 de 4 · tu correo', vConfirma: 'Paso 2 de 4 · tu correo', vCel: 'Paso 2 de 4 · tu cuenta', vRegistro: 'Paso 2 de 4 · tus datos', vHola: 'Paso 2 de 4 · tu cuenta',
     vResumen: 'Paso 3 de 4 · revisar y pagar', vMuestra: 'Paso 3 de 4 · revisar y pagar', vApp: 'Paso 4 de 4 · la app' },
   venta: 'Venta de {vendedora}',
+  // Método Hera (Olmo, 4-dic): antes de los precios, cómo nos organizamos. Textos de la hoja «El Método Hera & tu Oferta de
+  // Bienvenida» (Recepcion/Auxiliares de ventas). Las disciplinas de cada elemento salen del catálogo; estas son el respaldo.
+  metodo: {
+    de: 'Conoce Hera · {i} de {n}',
+    siguiente: 'Siguiente ›', anterior: '‹ Anterior', verPrecios: 'Ver precios ›', saltar: 'Ya conozco Hera: ver precios ›',
+    pasos: {
+      disciplinas: { titulo: 'Cuatro disciplinas, un cuerpo completo', sub: 'Cada una trabaja algo distinto. Juntas se complementan.' },
+      elementos: { titulo: 'Se organizan en 4 elementos', sub: 'Tu *elemento* decide a qué clases entras. Elige según lo que buscas.' },
+      formas: { titulo: '¿Paquete o membresía? Tú decides', sub: 'Con los dos vienes a las mismas clases de tu elemento. Lo que cambia es cómo pagas.' },
+      regalo: { titulo: 'Tu regalo de bienvenida 🎁', sub: 'Si te inscribes *hoy*, el día de tu clase muestra, te regalamos clases.' }
+    },
+    // Olmo 5-dic: qué te da cada una («rol» + «te ayuda a») y cómo se suman. De la hoja del Método Hera.
+    teAyuda: 'Te ayuda a:',
+    // Olmo 5-dic: botones de elemento arriba de las disciplinas.
+    filtro: { pista: 'Toca un elemento para ver qué disciplinas incluye:', incluida: '✓ En {elemento}',
+      gana: 'Con *{elemento}* ganas: *{piezas}*.', todas: 'Todas las disciplinas, para combinarlas como quieras.' },
+    disciplinas: [
+      { nombre: 'Reformer', rol: 'Construye fuerza', pieza: 'Fuerza', ayuda: ['Fuerza profunda y estabilidad', 'Resultados sin castigar tus articulaciones (bajo impacto)'] },
+      { nombre: 'Barre', rol: 'Tonifica y esculpe', pieza: 'Tono', ayuda: ['Tonificación visible', 'Mejor postura'] },
+      { nombre: 'Pilates Mat', rol: 'Fortalece tu centro', pieza: 'Control', ayuda: ['Un centro (abdomen) fuerte', 'Control y conciencia de tu cuerpo'] },
+      { nombre: 'Yoga', rol: 'Libera y recupera', pieza: 'Movilidad', ayuda: ['Movilidad y flexibilidad', 'Calma mental'] }
+    ],
+    combina: { titulo: 'Juntas se complementan',
+      resultado: 'Lo que una construye, la otra lo afina: *un cuerpo fuerte, firme, alineado y libre*. Por eso cada elemento combina varias disciplinas.' },
+    elementos: {
+      AIRE: { lema: 'Calma · Movilidad', disciplinas: ['Yoga', 'Pilates Mat'] },
+      TIERRA: { lema: 'Fuerza · Postura', disciplinas: ['Barre', 'Yoga', 'Pilates Mat'] },
+      FUEGO: { lema: 'Tonificación · Cambio', disciplinas: ['Reformer', 'Barre', 'Pilates Mat'], estrella: '★ Programa estrella' },
+      AGUA: { lema: 'Libertad · Variedad', disciplinas: ['Todas las disciplinas'] }
+    },
+    paquete: { nombre: 'Paquete', lema: 'Recargas tus clases cuando quieras',
+      puntos: ['Compras tus clases cuando las necesitas', 'Sin cargos automáticos'],
+      ideal: '*Ideal si…* tu semana cambia mucho, viajas seguido o vienes por temporadas.' },
+    membresia: { nombre: 'Membresía', lema: 'Se renueva sola. Tú solo vienes.', sello: 'La más elegida',
+      puntos: ['Mejor precio por clase', 'Cargo automático cada mes, sin gestiones', 'Beneficios exclusivos de miembro'],
+      ideal: '*Ideal si…* vas a venir cada semana: pagas menos por clase.' },
+    ritmo: '¿Cuántas veces a la semana quieres venir? Para ver cambios en fuerza y composición corporal, el ritmo ideal es *3 veces por semana = 12 clases al mes*.',
+    regaloNotas: ['Las clases de regalo se suman a tu plan y se usan en los próximos 2 meses.',
+      'Es una sola vez: en tu primer paquete o en tu primer mes de membresía.',
+      'Solo el día de tu clase muestra. La membresía te regala más.']
+  },
   barra: { cancelar: 'Cancelar', terminar: 'Terminar' },
 
   pin: {
@@ -951,6 +1097,7 @@ const TEXTOS_ALTA = {
     // v6: las disciplinas van en lista (con el color que tienen en la agenda) y los horarios, en su propia pantalla.
     disciplinas: 'Incluye',
     verHorarios: 'Ver horarios de la semana',
+    tuyo: '✓ El que elegiste',   // Olmo 5-dic: el elemento que tocó en «Conoce Hera»
     // v7: el «desde» grande no cuenta trimestral y semestral (igual que la ficha de membresía); esas ya no van en la ficha, sino
     // en el bloque «Si pagas por adelantado» de debajo (adelantado.*).
     elegir: 'Elegir {elemento}',
@@ -1121,6 +1268,8 @@ const TEXTOS_ALTA = {
     // primer mes de membresía o su primer paquete), no cada mes.
     franja: '🎁 Si te inscribes hoy, el día de tu clase muestra, te regalamos clases (una sola vez)',
     franjaVer: 'Ver condiciones ›',
+    // Olmo 5-dic: franja fija arriba desde «Conoce Hera» hasta «¿y si mejor membresía?».
+    fija: '🎁 *Solo hoy*, el día de tu clase muestra: *hasta +{n} clases de regalo* (una sola vez)',
     titulo: '🎁 Oferta de bienvenida',
     intro: 'Si te inscribes el mismo día de tu clase muestra, te regalamos clases *una sola vez*, en tu primera compra:',
     colClases: 'Clases', colPaquete: 'Paquete', colMembresia: 'Membresía mensual (solo el 1er mes)',
@@ -1611,6 +1760,26 @@ async function api(accion, datos = {}) {
 }
 const errDe = e => (e && e.resp && e.resp.error) || 'red';
 
+/* --------------------------------------------------------------- embudo (Olmo 5-dic)
+   Cada venta lleva un id al azar (V-XXXXXXXX) y la lista de pantallas por las que pasó («vMetodo:2», «vClases», «el:FUEGO»…).
+   Se manda entera (la última escritura gana) unos 600 ms después de cada pantalla, sin esperar respuesta ni pedir PIN otra
+   vez: si falla, la venta sigue igual. No lleva nada de la clienta: ni nombre, ni correo, ni teléfono, ni montos. */
+let EMB = null, embTimer = null;
+const ID_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function nuevoEmbudo(){
+  const r = new Uint8Array(8); crypto.getRandomValues(r);
+  EMB = { id: 'V-' + [...r].map(x => ID_ABC[x % ID_ABC.length]).join(''), ruta: [] }; clearTimeout(embTimer);
+}
+function marcarPaso(p){
+  if (!EMB || DEMO || EMB.ruta[EMB.ruta.length - 1] === p || EMB.ruta.length >= 80) return;
+  if (['vClave', 'vCargando', 'vPin', 'vBloqueo'].includes(p)) return;
+  EMB.ruta.push(p); clearTimeout(embTimer);
+  const e = EMB; embTimer = setTimeout(() => {
+    llamar('altaPaso', { embudo: e.id, ruta: e.ruta.slice(), tipo: (A && A.tipo) || '', elemento: (A && A.elemento) || '', clases: A && A.clases != null ? String(A.clases) : '' })
+      .then(j => { if (j && j.venta) venta.poner(j.venta); }).catch(() => {});
+  }, 600);
+}
+
 /* --------------------------------------------------------------- estado (solo en memoria) */
 let CAT = null;              // { planes, elementos, beneficios } — catálogo público, sin datos de nadie
 let HOR = null;              // v6: { 'Pilates Reformer': [{ d: 1, h: '07:00' }, …] } — la semana de cada disciplina (Bookings)
@@ -1636,6 +1805,7 @@ function ir(v, { apilar = true } = {}){
   if (v !== 'vApp') { clearInterval(appTimer); clearTimeout(correoOtraTimer); }
   $('hoja').hidden = true;   // v5: el panel de condiciones nunca se queda abierto al cambiar de pantalla
   cerrarAgenda(false);       // v6: ni la agenda
+  pintarBienFija(v); if (v !== 'vMetodo') marcarPaso(v);
   window.scrollTo(0, 0);
 }
 function atras(){ const actual = (document.querySelector('.vista.activa') || {}).id; let v; do v = pila.pop(); while (v && v === actual); if (!v) return;
@@ -1736,8 +1906,8 @@ async function cargarCatalogo(){
   }
   // La semana de horarios en segundo plano: si Bookings falla, no sale el botón «Ver horarios de la semana».
   HOR = null;
-  api('altaHorarios').then(j => { HOR = {}; for (const d of j.disciplinas || []) if (Array.isArray(d.semana)) HOR[d.nombre] = d.semana; if ($('vElemento').classList.contains('activa')) irElemento(false); }).catch(() => {});
-  pila = []; irTipo();                                  // primero el plan: la clienta indecisa ve todo sin dar sus datos
+  api('altaHorarios').then(j => { HOR = {}; for (const d of j.disciplinas || []) if (Array.isArray(d.semana)) HOR[d.nombre] = d.semana; if ($('vElemento').classList.contains('activa')) irElemento(false); if ($('vMetodo').classList.contains('activa') && metPaso === 1) pintarMetodo(); }).catch(() => {});
+  pila = []; irMetodo();                                // primero cómo funciona Hera (Olmo 4-dic), luego el plan: la clienta indecisa ve todo sin dar sus datos
 }
 // Vistas del correo, los 4 dígitos y el registro: al entrar a ellas o al terminarlas se quitan de «Atrás» (Atrás regresa al plan).
 const VISTAS_CORREO = ['vCorreo', 'vConfirma', 'vCel', 'vRegistro', 'vHola'];
@@ -1992,6 +2162,86 @@ $('hoja').addEventListener('click', e => { if (e.target === $('hoja')) $('hoja')
 const ahorroHasta = ms => Math.max(0, ...ms.map(m => { const e = m.equivalente, c = e && e.cent;
   return e && c && e.clases === m.clases && c.porClasePaquete > 0 && c.ahorroClase > 0 ? Math.floor(c.ahorroClase * 100 / c.porClasePaquete) : 0; }));
 
+/** 2·0. El Método Hera (Olmo, 4-dic: «educar primero sobre cómo nos organizamos y mostrar precios después»). Cuatro pasos sin
+ *  un solo precio: las 4 disciplinas, los 4 elementos (sus disciplinas, del catálogo), paquete o membresía y el regalo de
+ *  bienvenida (la tabla sale del catálogo, la misma de «Condiciones»). «Ver precios» lleva a «¿Cómo quieres venir a Hera?». */
+let metPaso = 0, metEl = null;
+/** 'Pilates Reformer' → 'reformer' (las disciplinas del catálogo y las de la hoja se llaman un poco distinto). */
+const claveDisc = n => (/reformer/i.test(n) ? 'reformer' : /barre/i.test(n) ? 'barre' : /\bmat\b/i.test(n) ? 'mat' : /yoga/i.test(n) ? 'yoga' : '');
+/** Las disciplinas (claves) que incluye un elemento, del catálogo; si no las trae, las de la hoja. «Todas» = las 4. */
+function clavesDeElemento(el){
+  const E = ((TX.metodo || {}).elementos || {})[el] || {}, ds = disciplinasDeElemento(el), xs = ds.length ? ds : (E.disciplinas || []);
+  if (xs.some(x => /todas/i.test(x))) return ['reformer', 'barre', 'mat', 'yoga'];
+  return [...new Set(xs.map(claveDisc).filter(Boolean))];
+}
+/** Pinta el elemento elegido en el paso 1: tarjetas y piezas dentro/fuera y la frase «Con FUEGO ganas…». Toca otra vez = todas. */
+function filtroMetodo(){
+  const c = $('metCuerpo'), M = TX.metodo || {}, ks = metEl ? clavesDeElemento(metEl) : null;
+  c.classList.toggle('con-filtro', !!ks);
+  c.style.setProperty('--e', metEl ? EL[metEl][0] : 'transparent');
+  c.querySelectorAll('.met-chip').forEach(b => { const on = b.dataset.metel === metEl; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  c.querySelectorAll('.met-d, .pieza').forEach(x => { x.classList.toggle('dentro', !!ks && ks.includes(x.dataset.k)); x.classList.toggle('fuera', !!ks && !ks.includes(x.dataset.k)); });
+  c.querySelectorAll('.met-incl').forEach(x => { x.innerHTML = metEl ? T('metodo.filtro.incluida', { elemento: EL[metEl][1] }) : ''; });
+  const piezas = (M.disciplinas || []).filter(d => ks && ks.includes(claveDisc(d.nombre))).map(d => d.pieza);
+  const r = $('metResultado');
+  if (r) r.innerHTML = metEl ? T('metodo.filtro.gana', { elemento: EL[metEl][1], piezas: lista(piezas) }) + (piezas.length === 4 ? ' ' + T('metodo.filtro.todas') : '') : T('metodo.combina.resultado');
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-metel]'); if (!b) return;
+  metEl = metEl === b.dataset.metel ? null : b.dataset.metel; filtroMetodo(); if (metEl) marcarPaso('el:' + metEl); });
+function pasosMetodo(){
+  const M = TX.metodo || {}, regalo = tablaRegalo();
+  // Olmo 5-dic: sin dibujos; que se entienda qué te da cada una y cómo se combinan.
+  // Olmo 5-dic: botones de elemento arriba; al tocar uno se iluminan las disciplinas que incluye y se apagan las demás.
+  const filtro = `<div class="met-pista">${T('metodo.filtro.pista')}</div><div class="met-filtro" role="group" aria-label="${esc(Tt('metodo.filtro.pista'))}">${ORDEN_EL.filter(el => CAT.planes.some(p => p.elemento === el))
+    .map(el => `<button type="button" class="met-chip" data-metel="${el}" aria-pressed="false" style="--e:${EL[el][0]}">${svgEl(el, 30)}<span>${EL[el][1]}</span></button>`).join('')}</div>`;
+  const disc = `${filtro}<div class="met-disc">${(M.disciplinas || []).map((d, i) => `<div class="met-d" data-k="${claveDisc(d.nombre)}" style="--c:${colorDe(d.nombre)[0]};--i:${i}">
+    <span class="met-incl">${T('metodo.filtro.incluida')}</span>
+    <span class="met-rol">${esc(d.rol)}</span><h2>${esc(d.nombre)}</h2>
+    <div class="met-ayuda">${T('metodo.teAyuda')}</div><ul>${(d.ayuda || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>
+    <div class="met-combina"><div class="met-combina-tit">${T('metodo.combina.titulo')}</div>
+    <div class="met-suma">${(M.disciplinas || []).map((d, i) => `${i ? '<span class="mas" aria-hidden="true">+</span>' : ''}<span class="pieza" data-k="${claveDisc(d.nombre)}" style="--c:${colorDe(d.nombre)[0]}"><b>${esc(d.pieza)}</b><small>${esc(d.nombre)}</small></span>`).join('')}</div>
+    <p id="metResultado">${T('metodo.combina.resultado')}</p></div>`;
+  const els = ORDEN_EL.filter(el => CAT.planes.some(p => p.elemento === el)).map(el => {
+    const E = (M.elementos || {})[el] || {}, ds = disciplinasDeElemento(el), lista = ds.length ? ds : (E.disciplinas || []);
+    return `<div class="met-el" style="--c:${EL[el][0]}">${svgEl(el, 46)}<div><h2>${EL[el][1]}${E.estrella ? `<span class="met-estrella">${esc(E.estrella)}</span>` : ''}</h2>
+      <div class="met-lema">${esc(E.lema || '')}</div><ul class="el-disc">${lista.map(x => `<li><i style="background:${colorDe(x)[0]}" aria-hidden="true"></i>${esc(x)}</li>`).join('')}</ul>
+      ${conHorarios(ds).length ? `<button type="button" class="ver-ag" data-agenda="${el}">${ico('vigencia', 22)}${T('elemento.verHorarios')}</button>` : ''}</div></div>`;
+  }).join('');
+  const forma = k => `<div class="met-forma${k === 'membresia' ? ' reco' : ''}">${k === 'membresia' ? `<span class="sello">${T('metodo.membresia.sello')}</span>` : ''}
+    <div class="cab">${k === 'membresia' ? svgLaurel(44) : ico('paquete', 42)}<div><h2>${T('metodo.' + k + '.nombre')}</h2><div class="lema">${T('metodo.' + k + '.lema')}</div></div></div>
+    ${puntos2(((M[k] || {}).puntos || []).map((_, i) => T('metodo.' + k + '.puntos.' + i)), k === 'membresia' ? ['ahorro', 'tarjeta', 'perk'] : ['unaVez', 'vigencia'])}
+    <p class="met-ideal">${T('metodo.' + k + '.ideal')}</p></div>`;
+  const pasos = [
+    { k: 'disciplinas', cuerpo: disc },
+    { k: 'elementos', cuerpo: `<div class="met-els">${els}</div>` },
+    { k: 'formas', cuerpo: `<div class="planes2">${forma('paquete')}${forma('membresia')}</div><p class="met-ritmo">${T('metodo.ritmo')}</p>` }
+  ];
+  if (regalo.length) {
+    const col = k => `<div class="met-reg${k === 'membresia' ? ' reco' : ''}"><h2>${T('metodo.' + k + '.nombre')}</h2>
+      <ul>${regalo.filter(([, f]) => f[k] > 0).map(([c, f]) => `<li><span>${T('bienvenida.filaClases', { clases: c })}</span><b>${T('bienvenida.celda', { n: f[k] })}</b></li>`).join('')}</ul></div>`;
+    // Olmo 5-dic: el regalo va en la misma pantalla que paquete/membresía (3 pantallas, no 4): ahí se ve que la membresía regala más.
+    pasos[2].cuerpo += `<div class="met-regalo"><h3>${T('metodo.pasos.regalo.titulo')}</h3><p>${T('metodo.pasos.regalo.sub')}</p>
+      <div class="met-regs">${col('paquete')}${col('membresia')}</div>${ul((M.regaloNotas || []).map((_, i) => T('metodo.regaloNotas.' + i)))}</div>`;
+  }
+  return pasos;
+}
+function irMetodo(){ metPaso = 0; metEl = null; nuevoEmbudo(); pintarMetodo(); ir('vMetodo'); }
+function pintarMetodo(){
+  const ps = pasosMetodo(), n = ps.length, p = ps[metPaso], ultimo = metPaso === n - 1;
+  $('metAvance').innerHTML = ps.map((_, i) => `<i class="${i < metPaso ? 'hecho' : i === metPaso ? 'ahora' : ''}"></i>`).join('');
+  $('metNum').textContent = Tt('metodo.de', { i: metPaso + 1, n });
+  $('metTitulo').textContent = Tt('metodo.pasos.' + p.k + '.titulo'); $('metSub').innerHTML = T('metodo.pasos.' + p.k + '.sub');
+  marcarPaso('vMetodo:' + (metPaso + 1));
+  $('metCuerpo').innerHTML = p.cuerpo; if (p.k === 'disciplinas') filtroMetodo(); else $('metCuerpo').classList.remove('con-filtro');
+  $('metAnterior').hidden = metPaso === 0; $('metAnterior').textContent = Tt('metodo.anterior');
+  $('metSiguiente').textContent = Tt(ultimo ? 'metodo.verPrecios' : 'metodo.siguiente');
+  $('metSaltar').hidden = ultimo; $('metSaltar').textContent = Tt('metodo.saltar');
+  window.scrollTo(0, 0);
+}
+$('metSiguiente').onclick = () => { if (metPaso >= pasosMetodo().length - 1) irTipo(); else { metPaso++; pintarMetodo(); } };
+$('metAnterior').onclick = () => { if (metPaso > 0) { metPaso--; pintarMetodo(); } };
+$('metSaltar').onclick = () => irTipo();
+
 /** 2a. ¿Membresía o paquete? Qué es cada uno, beneficios (perks reales) y letra chica (términos reales). */
 function irTipo(){
   const B = CAT.beneficios || {}, BM = B.membresia || {}, BP = B.paquete || {};
@@ -2241,7 +2491,8 @@ function disciplinasDeElemento(el){
   return p ? [p.textoDisciplinas] : [];
 }
 function irElemento(navegar = true){
-  const els = ORDEN_EL.filter(el => CAT.planes.some(p => p.tipo === A.tipo && p.elemento === el));
+  // Olmo 5-dic: si en «Conoce Hera» tocó un elemento, ese va primero y marcado (no se elige solo: ella confirma).
+  const els = ORDEN_EL.filter(el => CAT.planes.some(p => p.tipo === A.tipo && p.elemento === el)).sort((a, b) => (b === metEl) - (a === metEl));
   $('elTitulo').textContent = Tt('elemento.titulo'); $('elSub').textContent = Tt('elemento.sub');
   // v5.1: cabecera con el color del elemento y su «desde» (el MISMO criterio que la ficha de membresía: sin trimestral ni
   // semestral; v7: esas van en el bloque aparte de debajo de las fichas, no en la ficha). v6: las disciplinas con el color que tienen en la agenda y el botón
@@ -2252,9 +2503,9 @@ function irElemento(navegar = true){
     const doce = doceDe(xs), dd = doce.length ? desde(doce) : d;   // v9: el de 12 clases (el mismo criterio que la primera pantalla)
     const disc = ds.length ? `<div class="el-disc-tit">${T('elemento.disciplinas')}</div><ul class="el-disc">${ds.map(x => `<li><i style="background:${colorDe(x)[0]}" aria-hidden="true"></i>${esc(x)}</li>`).join('')}</ul>` : '';
     const ver = conHorarios(ds).length ? `<button type="button" class="ver-ag" data-agenda="${el}">${ico('vigencia', 22)}${T('elemento.verHorarios')}</button>` : '';
-    return `<div class="carta elegible el-carta" data-e="${el}" role="button" tabindex="0" aria-label="${esc(Tt('elemento.elegir', { elemento: EL[el][1] }) + '. ' + Tt('elemento.incluye', { disciplinas: lista(ds) }))}" style="--c:${EL[el][0]}${el === 'AGUA' ? ';--o:.24' : ''}">
+    return `<div class="carta elegible el-carta${el === metEl ? ' el-tuyo' : ''}" data-e="${el}" role="button" tabindex="0" aria-label="${esc(Tt('elemento.elegir', { elemento: EL[el][1] }) + '. ' + Tt('elemento.incluye', { disciplinas: lista(ds) }))}" style="--c:${EL[el][0]}${el === 'AGUA' ? ';--o:.24' : ''}">
       <div class="el-cab">${svgEl(el, 52)}<h2>${EL[el][1]}</h2>${Number.isFinite(dd) ? `<div class="el-precio"><small>${doce.length ? T('elemento.doce', { clases: CLASES_REF }) : T('heroe.desde')}</small><b>${esc(pesos(dd))}</b><span>${T('heroe.porClase')}</span></div>` : ''}</div>
-      <div class="el-cuerpo">${disc}${ver}
+      <div class="el-cuerpo">${el === metEl ? `<span class="el-tuyo-cinta">${T('elemento.tuyo')}</span>` : ''}${disc}${ver}
       <div class="el-pie">${T('elemento.elegir', { elemento: EL[el][1] })} ›</div></div></div>`;
   }).join('');
   $('elLista').querySelectorAll('[data-e]').forEach(b => b.onclick = () => { A.elemento = b.dataset.e; irClases(); });
@@ -2604,10 +2855,21 @@ function hojasPromos(){
   const d4 = `<ol class="gr-pasos">${(G.pasos || []).map((_, i) => `<li><span class="gr-n" aria-hidden="true">${i + 1}</span><span>${T('grupo.pasos.' + i, { casilla: Tt('grupo.casilla') })}</span></li>`).join('')}</ol>`;
   HOJAS.set('grupo', { titulo: Tt('grupo.titulo'), cuerpo: carrusel([dia(0, d1), ...(d2 ? [dia(1, d2)] : []), dia(2, d3), dia(3, d4)], Tt('grupo.titulo'), '', 'carr-hoja') });
 }
+/** Olmo 5-dic: la franja fija del regalo, en las pantallas de elegir (Conoce Hera → «¿y si mejor membresía?»). No sale en
+ *  datos ni en el resumen: ahí manda lo que diga el servidor. «Hasta +N» = el regalo más grande del catálogo. */
+const VISTAS_BIEN = ['vMetodo', 'vTipo', 'vElemento', 'vClases', 'vLargo', 'vDuracion', 'vEmpuje'];
+function pintarBienFija(v){
+  const b = $('bienFija'); if (!b) return;
+  if (!CAT || !VISTAS_BIEN.includes(v)) { b.hidden = true; return; }
+  if (!HOJAS.has('bienvenida')) hojasPromos();
+  const max = Math.max(0, ...tablaRegalo().map(([, f]) => Math.max(f.paquete || 0, f.membresia || 0)));
+  b.hidden = !(max > 0 && HOJAS.has('bienvenida'));
+  if (!b.hidden) b.innerHTML = `<span class="t">${T('bienvenida.fija', { n: max })}</span><span class="v">${T('bienvenida.franjaVer')}</span>`;
+}
 /** «¿Membresía o paquete?»: la franja de la Oferta de Bienvenida y el botón de Dúo/Tribu (cada uno abre su hoja). */
 function bloquePromos(){
   hojasPromos();
-  const bien = HOJAS.has('bienvenida') ? `<button type="button" class="bien-franja" data-hoja="bienvenida"><span class="t">${T('bienvenida.franja')}</span><span class="v">${T('bienvenida.franjaVer')}</span></button>` : '';
+  const bien = '';   // Olmo 5-dic: la franja del regalo ya está fija arriba (bienFija) desde «Conoce Hera»
   const grupo = CAT.planes.some(esDeGrupo) ? `<button type="button" class="grupo-btn" data-hoja="grupo">${T('grupo.boton')}</button>` : '';
   return bien || grupo ? `<div class="promos">${bien}${grupo}</div>` : '';
 }
