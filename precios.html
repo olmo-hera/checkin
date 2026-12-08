@@ -2,7 +2,7 @@
 <html lang="es-MX">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YiRWACUI2BVKxsGH1OUjiLuwxKthlove99NbEYC/agA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ybVJbI+tCIcnUNo3nyIdc1D03LOxjdj1BIkND23UyXg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
@@ -108,7 +108,8 @@ section{display:flex;flex-direction:column;gap:12px}
 .el .txt{flex:1;display:flex;flex-direction:column;gap:4px;padding:12px 14px 14px}
 .el .rotulo{font-size:22px;display:flex;align-items:center;gap:8px}
 .el .kicker{font-size:10.5px;letter-spacing:.1em;gap:7px;white-space:nowrap;color:var(--gris)}
-.el .sub{font-size:13px}
+.el .disc{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.el .disc span{background:var(--lino);color:var(--carbon);font-size:13px;line-height:1;padding:6px 9px;border-radius:8px;white-space:nowrap}
 .el .precio{font-size:14px;color:var(--gris);margin-top:auto;padding-top:4px}
 .el .precio .num{font-size:19px;font-weight:600;color:var(--carbon)}
 .el:active{transform:scale(.98)}
@@ -410,7 +411,7 @@ function pintarFijo() {
       h('span', { class: 'txt' },
         x.estrella ? h('span', { class: 'kicker' }, h('i'), String(x.estrella).replace(/^programa\s+/i, '')) : null,
         h('span', { class: 'rotulo' }, x.nombre, h('span', { class: 'marca-el' }, icono(PALOMITA))),
-        h('span', { class: 'sub' }, x.disciplinas.map(corta).join('\u00a0· ')),
+        h('span', { class: 'disc' }, x.disciplinas.map(d => h('span', null, corta(d)))),
         x.doceMembresia ? h('span', { class: 'precio' }, h('span', { class: 'num' }, pesos(x.doceMembresia)), ' por clase') : null));
     b.addEventListener('click', () => { if (S.el !== e) elegir({ el: e }); });
     return b; }));
