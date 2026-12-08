@@ -1,0 +1,37 @@
+# Hera Zenter
+
+> Estudio boutique de Pilates en Chapalita, Guadalajara: Pilates Reformer, Barre, Pilates Mat y Yoga en grupos de 6 a 7 personas, con coaches certificadas. Precios al 7 de diciembre de 2026, en pesos mexicanos (MXN).
+
+Datos clave:
+
+- Tu primera clase: $180 (una clase de cualquier disciplina, vigencia 2 semanas).
+- Esencia · Prueba Hera: $510 (una clase de cada disciplina, vigencia 21 días).
+- Membresía más económica: Aire · Membresía 4 clases, $620 al mes.
+- Precio por clase más bajo: $76, con Aire · Plan anual 18 clases al mes.
+- Aire (Yoga y Pilates Mat): membresía de 12 clases $1,350 al mes ($113 por clase); paquete de 12 clases $1,600 ($133 por clase, vigencia 1 mes).
+- Tierra (Barre, Yoga y Pilates Mat): membresía de 12 clases $1,680 al mes ($140 por clase); paquete de 12 clases $1,940 ($162 por clase, vigencia 1 mes).
+- Fuego (Pilates Reformer, Barre y Pilates Mat): membresía de 12 clases $2,390 al mes ($199 por clase); paquete de 12 clases $2,720 ($227 por clase, vigencia 1 mes).
+- Agua (Pilates Reformer, Barre, Yoga y Pilates Mat): membresía de 12 clases $2,590 al mes ($216 por clase); paquete de 12 clases $2,970 ($248 por clase, vigencia 1 mes).
+- Plan anual de 12 clases al mes (se pide por WhatsApp; un pago, o hasta 3 meses sin intereses): Aire $12,150, Tierra $15,120, Fuego $21,510, Agua $23,310.
+- Opciones flexibles: Agua Serena · Paquete 25 clases $4,700 (vigencia 6 meses); Agua Serena · Paquete 50 clases $8,900 (vigencia 1 año).
+- Inscripción: Sin costo hasta el 31 de diciembre de 2026. Desde el 1 de enero de 2027: $300.
+- Cómo se compra: Pagas con tarjeta o PayPal sin crear cuenta, solo con tu correo. Ahí te llega cómo crear tu contraseña para reservar en la app o la web. El plan anual se pide por WhatsApp al +52 33 3806 3361.
+- Dirección: Av. de las Rosas 2921, Chapalita, Guadalajara, Jalisco, CP 44510. WhatsApp: +52 33 3806 3361.
+
+## Precios
+
+- [Membresías y precios](https://checkin.herazenter.com/membresias): la página con la lista completa (tablas por elemento, en la sección «Todos los precios»)
+- [Lista de precios en Markdown](https://checkin.herazenter.com/membresias.md): la misma lista en texto, con la liga de compra de cada plan
+
+## Sitio de Hera Zenter
+
+- [Inicio](https://www.herazenter.com): el sitio del estudio
+- [Clases](https://www.herazenter.com/classes): qué es cada disciplina y cada clase
+- [Horarios](https://www.herazenter.com/booking-calendar): el calendario de clases para reservar
+- [Políticas](https://www.herazenter.com/politica): reservas, cancelaciones y vigencias
+- [Preguntas](https://www.herazenter.com/info): preguntas frecuentes del estudio
+
+## Optional
+
+- [Instagram](https://www.instagram.com/hera.zenter/)
+- [Facebook](https://www.facebook.com/herazenter)

@@ -1,0 +1,27 @@
+# checkin.herazenter.com: la página pública es /membresias (también en /membresias.md y /llms.txt).
+# Buscadores e IA son bienvenidos; las pantallas del equipo (kiosco, alta, mostrador) no son contenido.
+User-agent: *
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Applebot
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /$
+Disallow: /index.html
+Disallow: /alta
+Disallow: /mostrador
+Disallow: /clase
+Disallow: /app
+Disallow: /promo.json
+Disallow: /manifest.json
+
+Sitemap: https://checkin.herazenter.com/sitemap.xml
