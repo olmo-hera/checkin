@@ -2,7 +2,7 @@
 <html lang="es-MX">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-K8odp1U47NxyVbH6p3iXHqNoYo1wIdIcsiYX+DgLhS4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9ThFGmkChKh+0gMirX6O45u9lWFfg8STFqoXclp/wDU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
@@ -58,6 +58,7 @@ h2.kicker{font-weight:400}
 section{display:flex;flex-direction:column;gap:12px}
 .cabeza{display:flex;flex-direction:column;gap:4px;margin-top:14px}
 .cabeza p{font-size:15px;line-height:1.45}
+.cabeza .h2 em{white-space:nowrap}
 .sub{font-size:14px;color:var(--gris);line-height:1.4}
 
 .protagonista{position:relative;overflow:hidden;border-radius:var(--radio);background:var(--protagonista);color:var(--carbon);box-shadow:var(--sombra-prota);text-decoration:none;display:flex;flex-direction:column;gap:6px}
@@ -104,6 +105,13 @@ section{display:flex;flex-direction:column;gap:12px}
 .datos .nota{font-size:12px;line-height:1.3;color:var(--gris)}
 .datos .nota .num{font-family:var(--num);font-weight:500}
 
+.discs{list-style:none;display:grid;grid-template-columns:1fr;background:var(--blanco);border-radius:var(--radio);box-shadow:var(--sombra);padding:2px 18px}
+.dsc{--c:var(--carbon);display:grid;grid-template-columns:4px auto 1fr;align-items:center;column-gap:12px;min-height:48px;padding:7px 0;min-width:0}
+.dsc+.dsc{border-top:1px solid var(--lino)}
+.dsc::before{content:'';width:4px;height:24px;border-radius:2px;background:var(--c)}
+.dsc .rotulo{font-size:21px;line-height:1.1}
+.dsc .rol{font-size:14.5px;line-height:1.3;color:var(--carbon);text-align:right}
+
 .elementos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .el{background:var(--blanco);border-radius:var(--radio);box-shadow:var(--sombra);overflow:hidden;display:flex;flex-direction:column;text-align:left;transition:box-shadow .2s var(--suave),transform .14s var(--suave)}
 .el-elegir{flex:1;display:flex;flex-direction:column;width:100%;text-align:left;border-radius:var(--radio)}
@@ -111,11 +119,12 @@ section{display:flex;flex-direction:column;gap:12px}
 .el img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:var(--crema)}
 .el .txt{flex:1;display:flex;flex-direction:column;gap:4px;padding:12px 14px 14px}
 .el .rotulo{font-size:22px;display:flex;align-items:center;gap:8px}
-.el .kicker{font-size:10.5px;letter-spacing:.1em;gap:7px;white-space:nowrap;color:var(--gris)}
 .el .disc{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
 .el .disc span{display:inline-flex;align-items:center;gap:5px;background:var(--lino);color:var(--carbon);font-size:13px;line-height:1;padding:6px 9px 6px 7px;border-radius:8px;white-space:nowrap}
 .el .disc i{width:8px;height:8px;border-radius:50%;flex:none;background:var(--bg)}
 .el .precio{font-size:14px;color:var(--gris);margin-top:auto;padding-top:4px}
+.el .est{margin-top:auto;padding-top:6px;font:italic 16px/1.2 var(--serif);color:var(--carbon)}
+.el .est+.precio{margin-top:0;padding-top:2px}
 .el .precio .num{font-size:19px;font-weight:600;color:var(--carbon)}
 .el:has(.el-elegir:active){transform:scale(.98)}
 .el.si{box-shadow:0 0 0 2px var(--carbon),var(--sombra)}
@@ -190,7 +199,13 @@ html:has(.agenda[open]){overflow:hidden}
 .celda[aria-pressed="true"] small{color:var(--carbon)}
 .celda:active{background:var(--lino)}
 .vacio{display:block;text-align:center;color:var(--gris);font-size:14px}
+.solo{display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid var(--lino)}
+.solo .rotulo{font-size:18px}
+.palomas{list-style:none;display:flex;flex-direction:column;gap:5px}
+.palomas li{display:flex;align-items:flex-start;gap:8px;font-size:14.5px;line-height:1.35;color:var(--carbon)}
+.palomas svg{width:16px;height:16px;flex:none;margin-top:1px;fill:none;stroke:var(--salvia-texto);stroke-width:2}
 .ideal{font-size:14px;color:var(--gris);line-height:1.45}
+.plan h4.rotulo{font-size:17px;margin-top:4px}
 
 .plan{padding:20px;gap:10px;scroll-margin-top:16px;scroll-margin-bottom:16px}
 .plan>.loto{position:absolute;right:-18px;top:-6px;width:58%;height:auto;fill:rgba(66,73,73,.07);pointer-events:none}
@@ -218,6 +233,8 @@ html:has(.agenda[open]){overflow:hidden}
 .tiempos .pc>span{font-size:14px;color:var(--carbon)}
 .tiempos .pc>span .num{font-size:21px;font-weight:600}
 .tiempos .pc small{font-size:14px;color:var(--gris);line-height:1.35}
+.tiempos .pc .mas{display:flex;align-items:flex-start;gap:6px;margin-top:4px;font-size:14px;color:var(--carbon);line-height:1.35}
+.tiempos .pc .mas svg{width:15px;height:15px;flex:none;margin-top:1px;stroke:var(--salvia-texto);stroke-width:2}
 .tiempos svg{width:20px;height:20px;fill:none;stroke:var(--carbon);stroke-width:1.5}
 
 details{border-top:1px solid var(--lino)}
@@ -261,6 +278,11 @@ details>div p{font-size:15px;line-height:1.5}
   .portada img{aspect-ratio:16/7}
   .portada .titulo{font-size:48px}
   .elementos{grid-template-columns:repeat(4,1fr)}
+  .discs{grid-template-columns:repeat(4,1fr);padding:0}
+  .dsc{grid-template-columns:1fr;align-content:start;row-gap:7px;padding:16px 18px 18px}
+  .dsc+.dsc{border-top:0;border-left:1px solid var(--lino)}
+  .dsc::before{width:28px;height:3px}
+  .dsc .rol{text-align:left}
   .dos{grid-template-columns:1fr 1fr;align-items:stretch}
   .dos.eleccion{grid-template-columns:1.08fr 1fr;align-items:start}
   .dos.eleccion #elige{position:sticky;top:16px;align-self:start}
@@ -311,6 +333,11 @@ details>div p{font-size:15px;line-height:1.5}
     <div><small>Coaches</small><b>Certificadas</b></div>
   </section>
 
+  <section id="disciplinas" aria-labelledby="t-disciplinas">
+    <div class="cabeza"><h2 class="h2" id="t-disciplinas">Cuatro disciplinas, <em>un cuerpo completo</em></h2><p id="combina" hidden></p></div>
+    <ul class="discs" id="discLista" role="list"></ul>
+  </section>
+
   <section id="metodo" aria-labelledby="t-metodo">
     <div class="cabeza">
       <h2 class="h2" id="t-metodo">Elige tu <em>elemento</em></h2>
@@ -328,6 +355,7 @@ details>div p{font-size:15px;line-height:1.5}
         <tbody id="tabla"></tbody>
       </table>
       <p class="ideal">Lo ideal para ver cambios: <b>3 veces por semana</b>, o sea 12 clases al mes.</p>
+      <div class="solo" id="solo" hidden><h3 class="rotulo">Solo con membresía</h3><ul class="palomas" id="soloLista" role="list"></ul></div>
     </section>
     <section id="elige" aria-label="Tu plan">
       <div class="protagonista plan" id="elegido"></div>
@@ -341,7 +369,7 @@ details>div p{font-size:15px;line-height:1.5}
       <p id="largoTit"></p>
     </div>
     <div class="tarjeta">
-      <ul class="tiempos" id="largoLista"></ul>
+      <ul class="tiempos" id="largoLista" role="list"></ul>
       <details>
         <summary>Cómo calculamos el ahorro</summary>
         <div id="largoLetra"></div>
@@ -354,9 +382,8 @@ details>div p{font-size:15px;line-height:1.5}
     <div class="preguntas">
       <details><summary>¿Necesito experiencia?</summary><div><p>No. Las coaches adaptan cada ejercicio a tu nivel. Trae ropa cómoda y calcetines; hay regaderas si vienes entre el trabajo.</p></div></details>
       <details><summary>¿Hasta cuándo reservo o cancelo?</summary><div><p>Reservas hasta 31 días antes. Cancelas o cambias tu clase sin costo hasta 8 horas antes. La tolerancia de llegada es de 10 minutos.</p></div></details>
-      <details><summary>¿Puedo pausar mi membresía?</summary><div><p>Sí, puedes pausarla o cambiar de plan. Cancelar antes de 2 ciclos de pago tiene un cargo (está en la letra chica).</p></div></details>
+      <details><summary>¿Puedo pausar mi membresía?</summary><div><p id="pausaResp">Sí, puedes pausarla o cambiar de plan.</p><p>Cancelar antes de 2 ciclos de pago tiene un cargo (está en la letra chica).</p></div></details>
       <details id="dudaExtra" hidden><summary>¿Y si quiero más clases de las de mi plan?</summary><div><p id="claseExtra"></p></div></details>
-      <details><summary>¿Qué hace cada disciplina?</summary><div><ul class="puntos" id="disciplinas"></ul><p id="combina"></p></div></details>
     </div>
     <a class="btn sec" href="https://www.herazenter.com/politica" rel="noopener">Políticas generales</a>
   </section>
@@ -372,7 +399,7 @@ details>div p{font-size:15px;line-height:1.5}
       <div id="whats"></div>
       <details>
         <summary>Letra chica</summary>
-        <div><ul class="puntos" id="letraChica"></ul></div>
+        <div><ul class="puntos" id="letraChica" role="list"></ul></div>
       </details>
     </div>
   </section>
@@ -427,7 +454,7 @@ function rico(s, datos = {}) {
   return f;
 }
 const liga = (url, ok) => (typeof url === 'string' && url.startsWith(ok) ? url : null);
-const lista = (xs, cls = 'puntos') => h('ul', { class: cls }, (xs || []).map(x => h('li', null, rico(x))));
+const lista = (xs, cls = 'puntos') => h('ul', { class: cls, role: 'list' }, (xs || []).map(x => h('li', null, rico(x))));
 const comprar = (url, clase, texto, etiqueta) => { const u = liga(url, COMPRA_OK); return u ? h('a', { class: clase, href: u, rel: 'noopener', 'aria-label': etiqueta }, texto) : null; };
 const llenar = (id, ...hijos) => { const e = typeof id === 'string' ? $(id) : id; e.replaceChildren(...hijos.flat().filter(Boolean)); return e; };
 const unico = xs => [...new Set(xs.filter(Boolean))];
@@ -490,9 +517,9 @@ function pintarFijo() {
     const b = h('button', { type: 'button', class: 'el-elegir', 'aria-pressed': 'false' },
       f ? h('img', { src: foto(f, 600, 450), width: '600', height: '450', loading: 'lazy', alt: '' }) : null,
       h('span', { class: 'txt' },
-        x.estrella ? h('span', { class: 'kicker' }, h('i'), String(x.estrella).replace(/^programa\s+/i, '')) : null,
         h('span', { class: 'rotulo' }, x.nombre, h('span', { class: 'pista', 'aria-hidden': 'true' }, 'Elegir ›'), h('span', { class: 'marca-el' }, icono(PALOMITA))),
         h('span', { class: 'disc' }, x.disciplinas.map(d => { const i = h('i', { 'aria-hidden': 'true' }); i.style.setProperty('--bg', colorDe(d)[0]); return h('span', null, i, corta(d)); })),
+        x.estrella ? h('span', { class: 'est' }, x.estrella) : null,
         x.doceMembresia ? h('span', { class: 'precio' }, h('span', { class: 'num' }, pesos(x.doceMembresia)), ' por clase') : null));
     b.addEventListener('click', () => { if (S.el !== e) elegir({ el: e }); });
     const ds = conHorarios(x.disciplinas);
@@ -500,17 +527,23 @@ function pintarFijo() {
       icono(CALENDARIO), 'Ver horarios ›') : null;
     if (ver) ver.addEventListener('click', () => abrirAgenda(e, ver));
     return h('div', { class: 'el', 'data-el': e }, b, ver); }));
-  llenar('disciplinas', T.disciplinas.map(d => h('li', null, h('b', null, `${d.nombre}: `), `${d.rol.toLowerCase()}. ${(d.ayuda || []).join(' · ')}.`)));
-  llenar('combina', rico(T.combina && T.combina.resultado));
+  pintarDisciplinas();
   const anualEj = (D.anual.filas || [])[0];
   llenar('largoLetra',
     h('p', null, rico(T.flexible)),
     h('p', null, T.largoLetra, ' Cancelar antes de 2 ciclos de pago tiene cargo: en trimestral son 6 meses; en semestral, 12.'),
     anualEj ? h('p', null, T.anualLetra, ' ', D.anual.msi ? rico(T.anualMsi, { meses: D.anual.msi.meses, desde: pesos(D.anual.msi.desde) }) : '') : null,
-    (D.anual.beneficios || []).length ? h('p', null, h('b', null, 'El plan anual incluye: '), D.anual.beneficios.join(' · '), '.') : null);
+    (D.anual.beneficios || []).length ? h('p', null, h('b', null, 'El plan anual incluye: '), D.anual.beneficios.map(b => enMedio(enFrase(b))).join(' · '), '.') : null);
+  const PZ = ((D.beneficios || {}).membresia || {}).pausa;
+  if (PZ && PZ.mensual) {
+    const largos = [['trimestral', 'la trimestral, '], ['semestral', 'la semestral, hasta '], ['anual', 'y la anual, hasta ']].filter(([f]) => PZ[f]);
+    llenar('pausaResp', `Sí, si surge un imprevisto: la mensual, ${PZ.mensual.tope}` + (PZ.mensual.cadaMeses ? ` una vez cada ${PZ.mensual.cadaMeses} meses` : '') +
+      (largos.length ? `; ${largos.map(([f, t]) => t + PZ[f].tope).join('; ')} (una vez en cada periodo)` : '') +
+      `. ${(D.beneficios.paquete || {}).pausa ? '' : 'Los paquetes no se pausan. '}También puedes cambiar de plan.`);
+  }
   if (D.resumen && D.resumen.claseExtra) {
     const primera = D.primeraVez.find(p => p.tipo === 'primera-vez') || {};
-    llenar('claseExtra', `Cada clase extra cuesta ${pesos(D.resumen.claseExtra)}` + (primera.precio === D.resumen.claseExtra ? ', igual que la primera clase.' : '.'));
+    llenar('claseExtra', `Con membresía, cada clase extra cuesta ${pesos(D.resumen.claseExtra)}` + (primera.precio === D.resumen.claseExtra ? ', igual que la primera clase.' : '.'));
     $('dudaExtra').hidden = false;
   }
   const wa = liga(`https://wa.me/${D.whatsapp.numero}?text=${encodeURIComponent('Hola, tengo una duda sobre las membresías.')}`, WA_OK);
@@ -519,7 +552,7 @@ function pintarFijo() {
   const FAM = { mensual: 'mensual', trimestral: 'trimestral', semestral: 'semestral', anual: 'anual' };
   llenar('letraChica', sinRepetir([
     ...[...D.primeraVez, ...D.planes].flatMap(p => p.condiciones || []),
-    ...(BM.grupos || []).flatMap(g => g.perks.map(x => `${x} (membresía ${g.familias.map(f => FAM[f] || f).join(' y ')}).`.replace(/^Sin gestión.*$/, ''))),
+    ...(BM.grupos || []).flatMap(g => g.perks.map(x => `${enFrase(x)} (membresía ${g.familias.map(f => FAM[f] || f).join(' y ')}).`.replace(/^Sin gestión.*$/, ''))),
     ...(BM.todas || []).map(x => `${x} (membresías).`),
     ...(BP.todas || []).map(x => `${x} (paquetes).`),
     'Los planes en línea no tienen meses sin intereses; el plan anual sí, y se pide por WhatsApp.'
@@ -527,6 +560,41 @@ function pintarFijo() {
   const hoy = liga(D.compra.paginaHoy, 'https://www.herazenter.com/');
   llenar('pie', `Prototipo para comparar · foto de precios del ${D.fotoTexto}. `, hoy ? h('a', { href: hoy, rel: 'noopener' }, 'Ver la página actual') : null);
 }
+
+function pintarDisciplinas() {
+  const T = D.textos, ds = T.disciplinas || [];
+  llenar('discLista', ds.map(d => {
+    const li = h('li', { class: 'dsc' },
+      h('h3', { class: 'rotulo' }, corta(d.nombre)),
+      d.rol ? h('p', { class: 'rol' }, d.rol) : null);
+    li.style.setProperty('--c', colorDe(d.nombre)[0]);
+    return li;
+  }));
+  $('disciplinas').hidden = ds.length !== 4;
+  const C = T.combina || {};
+  if (C.resultado) { llenar('combina', rico(C.resultado)); $('combina').hidden = false; }
+}
+
+function beneficiosDe(p) {
+  const T = D.textos, wix = p.beneficios || [];
+  if (p.tipo === 'paquete') return wix.filter(b => !/pago único|cargo autom/i.test(b)).map(b => ({ t: b, l: b }));
+  const fam = p.tipo === 'membresia' ? 'mensual' : p.tipo;
+  const pz = ((((D.beneficios || {}).membresia || {}).pausa) || {})[fam], extra = (D.resumen || {}).claseExtra;
+  return [
+    T.conmigo ? { t: T.conmigo, l: T.conmigoLinea || T.conmigo } : null,
+    pz && pz.cadaMeses ? { t: `Pausa de ${pz.tope} ${pz.cadaMeses === 12 ? 'al año' : `cada ${pz.cadaMeses} meses`}`, l: `Puedes pausarla ${pz.tope}, una vez cada ${pz.cadaMeses} meses, si surge un imprevisto.` } : null,
+    extra && T.claseExtraCorta ? { t: String(T.claseExtraCorta).replace('{precio}', pesos(extra)), l: String(T.claseExtra || T.claseExtraCorta).replace('{precio}', pesos(extra)) } : null,
+    ...[...wix].sort((a, b) => /%/.test(b) - /%/.test(a)).map(b => ({ t: enFrase(b), l: enFrase(b) }))
+  ].filter(Boolean);
+}
+const enFrase = t => String(t)
+  .replace(/^(\d+) (semanas?|mes(?:es)?) de gracia(?: para imprevistos)?(?=$|\s)/iu, (_, n, u) => `Pausa de ${n} ${u.toLowerCase()}`)
+  .replace(/\b(pases?) invitado\b/iu, (_, p) => `${p} de invitado`)
+  .replace(/^(\d+ )(\p{Lu})(\p{Ll})/u, (_, n, a, b) => n + a.toLowerCase() + b);
+const enMedio = t => String(t).replace(/^(Pausa|Paquete) /, m => m.toLowerCase());
+const valorDe = b => (/^\+/.test(b) ? 0 : /pase/i.test(b) ? 1 : /gracia|pausa/i.test(b) ? 2 : 3);
+const porValor = (a, b) => valorDe(a) - valorDe(b);
+const sinMas = t => String(t).replace(/^\+\s*/, '');
 
 function marcarElementos() {
   for (const c of $('elementos').children) {
@@ -638,10 +706,15 @@ function pintarTabla() {
     return h('tr', null, h('th', { scope: 'row' }, h('b', null, c), h('small', null, cuando), c === 12 ? h('small', null, 'lo ideal') : null),
       celda(m), celda(p));
   }));
+  const m = planDe('membresia', S.el, 12) || (filas(S.el).find(f => f.m) || {}).m, pq = m && planDe('paquete', S.el, m.clases);
+  const delPaquete = new Set((pq ? beneficiosDe(pq) : []).map(b => b.l));
+  const solo = m ? beneficiosDe(m).filter(b => !delPaquete.has(b.l) && !/barato por clase|cargo autom/i.test(b.l)) : [];
+  llenar('soloLista', solo.map(b => h('li', null, icono(PALOMITA), h('span', null, rico(b.t)))));
   marcarTabla();
 }
 function marcarTabla() {
   for (const b of $('tabla').querySelectorAll('.celda')) b.setAttribute('aria-pressed', String(b.dataset.tipo === S.tipo && Number(b.dataset.clases) === S.clases));
+  $('solo').hidden = !$('soloLista').children.length || S.tipo !== 'paquete';
 }
 
 function pintarPlan() {
@@ -651,10 +724,7 @@ function pintarPlan() {
   const otro = planDe(esM ? 'paquete' : 'membresia', S.el, S.clases);
   const cada = cadaCuanto(p);
   const laMas = esM && p.elemento === estrella() && p.clases === 12 && p.cobro === 'cada mes';
-  const conmigo = ((D.textos.membresia || {}).puntos || []).find(x => /Conmigo/.test(x));
-  const puntos = esM
-    ? [conmigo && conmigo.replace(/\s*\([^)]*\)/, ''), (p.beneficios || []).find(b => !/barato|cargo autom|gesti[oó]n/i.test(b))]
-    : (p.beneficios || []).filter(b => !/pago único|cargo autom/i.test(b));
+  const bs = beneficiosDe(p);
   const loto = document.createElementNS(SVG, 'svg'); loto.setAttribute('viewBox', '0 0 277 166'); loto.setAttribute('class', 'loto'); loto.setAttribute('aria-hidden', 'true');
   const uso = document.createElementNS(SVG, 'use'); uso.setAttribute('href', '#loto'); loto.append(uso);
   let cambiar = null;
@@ -670,10 +740,11 @@ function pintarPlan() {
     h('h3', { class: 'h2' }, `${fam} · `, h('em', null, h('span', { class: 'num' }, p.clases), ' clases')),
     h('div', { class: 'cifra' }, h('b', null, pesos(p.precio)), h('span', null, cada)),
     h('p', { class: 'meta' }, datos),
-    lista(puntos.filter(Boolean).slice(0, 2)),
+    lista(bs.slice(0, 4).map(b => b.t)),
     h('div', { class: 'acciones' }, comprar(p.compra, 'btn acento', `Comprar ${esM ? 'membresía' : 'paquete'}`), cambiar),
     h('p', { class: 'como' }, 'Pagas en línea con tarjeta o PayPal y reservas tus clases en la app o en la web.'),
-    h('details', null, h('summary', null, 'Todo lo que incluye'), h('div', null, lista(unico([...(p.beneficios || []), ...(p.condiciones || [])])))));
+    h('details', null, h('summary', null, 'Todo lo que incluye'), h('div', null, lista(unico(bs.map(b => b.l))),
+      (p.condiciones || []).length ? [h('h4', { class: 'rotulo' }, 'Condiciones'), lista(unico(p.condiciones))] : null)));
 }
 
 function pintarLargo() {
@@ -682,19 +753,24 @@ function pintarLargo() {
   const largos = D.planes.filter(p => p.largo && p.elemento === S.el && p.clases === clases).sort((a, b) => a.largo.meses - b.largo.meses);
   const anual = (D.anual.filas || []).find(a => a.elemento === S.el && a.clases === clases);
   $('largoTit').textContent = `${el.nombre} · ${clases} clases al mes. Entre más tiempo pagas, menos cuesta cada clase.`;
+  const deTodas = new Set((((D.beneficios || {}).membresia || {}).todas) || []);
   const xs = [];
   for (const p of largos) { const u = liga(p.compra, COMPRA_OK), v = p.largo.vsMensual; if (!u) continue;
     xs.push({ href: u, tiempo: `${p.largo.meses} meses`, meses: p.largo.meses, porClase: p.precioPorClase,
-      detalle: `Pagas ${pesos(p.precio)} ${p.cobro}` + (v && v.masBarato ? ` · ahorras ${pesos(v.ahorroPeriodo)}` : ''), etiqueta: `Comprar ${p.nombre}` }); }
+      detalle: `Pagas ${pesos(p.precio)} ${p.cobro}` + (v && v.masBarato ? ` · ahorras ${pesos(v.ahorroPeriodo)}` : ''), etiqueta: `Comprar ${p.nombre}`,
+      mas: (p.beneficios || []).filter(b => !deTodas.has(b)).sort(porValor).map(enFrase) }); }
   const ua = anual && liga(anual.whatsapp, WA_OK);
   if (ua) xs.push({ href: ua, tiempo: '1 año', meses: 12, porClase: anual.porClase,
-    detalle: `${pesos(anual.total)} en un pago · ahorras ${pesos(anual.ahorro)} · se pide por WhatsApp`, etiqueta: `Pedir el plan anual ${el.nombre} de ${clases} clases por WhatsApp` });
+    detalle: `${pesos(anual.total)} en un pago · ahorras ${pesos(anual.ahorro)} · se pide por WhatsApp`, etiqueta: `Pedir el plan anual ${el.nombre} de ${clases} clases por WhatsApp`,
+    mas: (D.anual.beneficios || []).filter(b => !/^Todos los beneficios/i.test(b)).sort(porValor).map(enFrase).map(sinMas) });
   xs.sort((a, b) => a.meses - b.meses);
   const mejor = xs.reduce((a, x) => (!a || x.porClase < a.porClase ? x : a), null);
-  llenar('largoLista', xs.map(x => h('li', null, h('a', { href: x.href, rel: 'noopener', 'aria-label': x.etiqueta + (x === mejor ? ' (el que más ahorra)' : '') },
+  const mas = x => (x.mas.length ? `Incluye ${x.mas.map(enMedio).join(' · ')}` : '');
+  llenar('largoLista', xs.map(x => h('li', null, h('a', { href: x.href, rel: 'noopener', 'aria-label': [x.etiqueta + (x === mejor ? ' (el que más ahorra)' : ''), mas(x)].filter(Boolean).join('. ') },
     h('time', null, x.tiempo),
     h('span', { class: 'pc' }, x === mejor && xs.length > 1 ? h('span', { class: 'kicker' }, h('i'), 'El que más ahorra') : null,
-      h('span', null, h('span', { class: 'num' }, pesos(x.porClase)), ' por clase'), h('small', null, x.detalle)), icono(FLECHA)))));
+      h('span', null, h('span', { class: 'num' }, pesos(x.porClase)), ' por clase'), h('small', null, x.detalle),
+      x.mas.length ? h('span', { class: 'mas' }, icono(PALOMITA), h('span', null, mas(x))) : null), icono(FLECHA)))));
   $('largo').hidden = !xs.length;
 }
 
