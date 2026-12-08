@@ -2,7 +2,7 @@
 <html lang="es-MX">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9ThFGmkChKh+0gMirX6O45u9lWFfg8STFqoXclp/wDU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tVg5VrIZ+ZQjuXq4OPaPeadevY4ZpWWuUUMw1h2eSek='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
@@ -57,7 +57,7 @@ h2.kicker{font-weight:400}
 .h2 .num,.titulo .num{font-size:.72em;font-weight:500;font-style:normal;letter-spacing:-.01em}
 section{display:flex;flex-direction:column;gap:12px}
 .cabeza{display:flex;flex-direction:column;gap:4px;margin-top:14px}
-.cabeza p{font-size:15px;line-height:1.45}
+.cabeza p{font-size:15px;line-height:1.45;text-wrap:pretty}
 .cabeza .h2 em{white-space:nowrap}
 .sub{font-size:14px;color:var(--gris);line-height:1.4}
 
@@ -233,9 +233,12 @@ html:has(.agenda[open]){overflow:hidden}
 .tiempos .pc>span{font-size:14px;color:var(--carbon)}
 .tiempos .pc>span .num{font-size:21px;font-weight:600}
 .tiempos .pc small{font-size:14px;color:var(--gris);line-height:1.35}
-.tiempos .pc .mas{display:flex;align-items:flex-start;gap:6px;margin-top:4px;font-size:14px;color:var(--carbon);line-height:1.35}
+.tiempos .pc .mas{display:flex;align-items:flex-start;gap:6px;margin-top:4px;font-size:14px;color:var(--carbon);line-height:1.35;text-wrap:pretty}
 .tiempos .pc .mas svg{width:15px;height:15px;flex:none;margin-top:1px;stroke:var(--salvia-texto);stroke-width:2}
 .tiempos svg{width:20px;height:20px;fill:none;stroke:var(--carbon);stroke-width:1.5}
+.tiempos.flex a{grid-template-columns:58px 1fr;row-gap:10px}
+.tiempos .cl{font:500 14px var(--num);color:var(--gris);white-space:nowrap;align-self:baseline}
+.tiempos .comprar{grid-column:2;justify-self:start;display:flex;align-items:center;min-height:36px;padding:0 14px;border:1px solid var(--linea-fuerte);border-radius:var(--radio-chico);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--carbon);white-space:nowrap}
 
 details{border-top:1px solid var(--lino)}
 details summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font:italic 17px/1.25 var(--serif);color:var(--carbon);list-style:none}
@@ -288,6 +291,8 @@ details>div p{font-size:15px;line-height:1.5}
   .dos.eleccion #elige{position:sticky;top:16px;align-self:start}
   .contacto picture img{aspect-ratio:16/6}
   .h2{font-size:34px}
+  .tiempos.flex a{grid-template-columns:58px 1fr auto}
+  .tiempos.flex .comprar{grid-column:auto}
     .par .btn{width:auto;min-width:160px;align-self:flex-start;padding:0 22px}
   .dudas .btn{width:auto;align-self:flex-start;padding:0 28px}
     .agenda{inset:32px 0 auto 0;margin:0 auto;width:min(820px,calc(100% - 48px));height:fit-content;max-height:calc(100dvh - 64px);border-radius:var(--radio)}
@@ -377,9 +382,20 @@ details>div p{font-size:15px;line-height:1.5}
     </div>
   </section>
 
+  <section id="flexibles" aria-labelledby="t-flexibles" hidden>
+    <div class="cabeza">
+      <h2 class="h2" id="t-flexibles">Opciones <em>flexibles</em></h2>
+      <p id="flexSub"></p>
+    </div>
+    <div class="tarjeta">
+      <span class="kicker"><i></i><span id="flexEl"></span></span>
+      <ul class="tiempos flex" id="flexLista" role="list"></ul>
+    </div>
+  </section>
+
   <section id="dudas" class="dudas" aria-labelledby="t-dudas">
     <div class="cabeza"><h2 class="h2" id="t-dudas">¿Tienes <em>dudas?</em></h2></div>
-    <div class="preguntas">
+    <div class="preguntas" id="preguntas">
       <details><summary>¿Necesito experiencia?</summary><div><p>No. Las coaches adaptan cada ejercicio a tu nivel. Trae ropa cómoda y calcetines; hay regaderas si vienes entre el trabajo.</p></div></details>
       <details><summary>¿Hasta cuándo reservo o cancelo?</summary><div><p>Reservas hasta 31 días antes. Cancelas o cambias tu clase sin costo hasta 8 horas antes. La tolerancia de llegada es de 10 minutos.</p></div></details>
       <details><summary>¿Puedo pausar mi membresía?</summary><div><p id="pausaResp">Sí, puedes pausarla o cambiar de plan.</p><p>Cancelar antes de 2 ciclos de pago tiene un cargo (está en la letra chica).</p></div></details>
@@ -469,8 +485,8 @@ function suave(e) {
 
 let D = null;
 const S = { tipo: 'membresia', el: 'FUEGO', clases: 12 };
-const planDe = (tipo, el, clases) => D.planes.find(p => p.tipo === tipo && p.elemento === el && p.clases === clases);
-const filas = el => unico(D.planes.filter(p => p.elemento === el && (p.tipo === 'membresia' || p.tipo === 'paquete')).map(p => p.clases))
+const planDe = (tipo, el, clases) => D.planes.find(p => p.tipo === tipo && p.elemento === el && p.clases === clases && !p.flexible);
+const filas = el => unico(D.planes.filter(p => p.elemento === el && !p.flexible && (p.tipo === 'membresia' || p.tipo === 'paquete')).map(p => p.clases))
   .sort((a, b) => a - b).map(c => ({ c, m: planDe('membresia', el, c), p: planDe('paquete', el, c) }));
 function ajustar() {
   if (planDe(S.tipo, S.el, S.clases)) return;
@@ -546,6 +562,10 @@ function pintarFijo() {
     llenar('claseExtra', `Con membresía, cada clase extra cuesta ${pesos(D.resumen.claseExtra)}` + (primera.precio === D.resumen.claseExtra ? ', igual que la primera clase.' : '.'));
     $('dudaExtra').hidden = false;
   }
+  const [dCuenta, ...dResto] = (T.dudasCompra || []).map(q => h('details', null, h('summary', null, q.pregunta), h('div', null, (q.respuestas || []).map(r => h('p', null, rico(r))))));
+  if (dCuenta) $('preguntas').firstElementChild.after(dCuenta);
+  $('preguntas').append(...dResto);
+  pintarFlexibles();
   const wa = liga(`https://wa.me/${D.whatsapp.numero}?text=${encodeURIComponent('Hola, tengo una duda sobre las membresías.')}`, WA_OK);
   llenar('whats', wa ? h('a', { class: 'btn pri', href: wa, rel: 'noopener' }, 'Escríbenos por WhatsApp') : null);
   const BM = (D.beneficios || {}).membresia || {}, BP = (D.beneficios || {}).paquete || {};
@@ -742,7 +762,7 @@ function pintarPlan() {
     h('p', { class: 'meta' }, datos),
     lista(bs.slice(0, 4).map(b => b.t)),
     h('div', { class: 'acciones' }, comprar(p.compra, 'btn acento', `Comprar ${esM ? 'membresía' : 'paquete'}`), cambiar),
-    h('p', { class: 'como' }, 'Pagas en línea con tarjeta o PayPal y reservas tus clases en la app o en la web.'),
+    D.textos.comoCompra ? h('p', { class: 'como' }, rico(D.textos.comoCompra)) : null,
     h('details', null, h('summary', null, 'Todo lo que incluye'), h('div', null, lista(unico(bs.map(b => b.l))),
       (p.condiciones || []).length ? [h('h4', { class: 'rotulo' }, 'Condiciones'), lista(unico(p.condiciones))] : null)));
 }
@@ -772,6 +792,24 @@ function pintarLargo() {
       h('span', null, h('span', { class: 'num' }, pesos(x.porClase)), ' por clase'), h('small', null, x.detalle),
       x.mas.length ? h('span', { class: 'mas' }, icono(PALOMITA), h('span', null, mas(x))) : null), icono(FLECHA)))));
   $('largo').hidden = !xs.length;
+}
+
+function pintarFlexibles() {
+  const xs = D.planes.filter(p => p.flexible && liga(p.compra, COMPRA_OK)).sort((a, b) => a.clases - b.clases);
+  llenar('flexSub', rico((D.textos.flexibles || {}).sub));
+  const y = ds => (ds.length > 1 ? `${ds.slice(0, -1).join(', ')} y ${ds[ds.length - 1]}` : ds.join(''));
+  const els = unico(xs.map(p => p.elemento)), nd = unico(xs.flatMap(p => p.disciplinas || [])).length;
+  $('flexEl').textContent = y(els.map(e => (D.elementos[e] || {}).nombre || e)) + (els.length === 1 && nd ? ` · ${nd} disciplinas` : '');
+  llenar('flexLista', xs.map(p => {
+    const fam = p.nombre.split(' · ')[0], ds = (p.disciplinas || []).map(corta);
+    const detalle = `${fam} · pagas ${pesos(p.precio)} una vez` + (p.vigencia ? ` · para usar en ${p.vigencia}` : '');
+    return h('li', null, h('a', { href: liga(p.compra, COMPRA_OK), rel: 'noopener', 'aria-label': `Comprar ${p.nombre}: ${pesos(p.precio)}, ${pesos(p.precioPorClase)} por clase` + (p.vigencia ? `, para usar en ${p.vigencia}` : '') + (ds.length ? `. Entras a ${y(ds)}` : '') },
+      h('span', { class: 'cl' }, h('span', { class: 'num' }, p.clases), ' clases'),
+      h('span', { class: 'pc' }, h('span', null, h('span', { class: 'num' }, pesos(p.precioPorClase)), ' por clase'), h('small', null, detalle),
+        ds.length ? h('span', { class: 'mas' }, icono(PALOMITA), h('span', null, `Entras a ${y(ds)}`)) : null),
+      h('span', { class: 'comprar', 'aria-hidden': 'true' }, 'Comprar')));
+  }));
+  $('flexibles').hidden = !xs.length;
 }
 
 fetch('precios.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => {
