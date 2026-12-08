@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dArUWrIt8qd4fkTcqqlg2l5rgUDmGamxt7V1S3gIfPo='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F6F1EA">
+<link rel="icon" type="image/png" sizes="32x32" href="https://static.wixstatic.com/media/9d6afa_e930e021d3564d24bc04bdc3e4c172f3~mv2.png/v1/fill/w_32,h_32/favicon.png">
+<title>Membresías y paquetes · Hera Zenter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@500;600&family=Questrial&display=swap" rel="stylesheet">
+<style>
+/* Página pública de precios (prototipo para comparar con /pricing-plans/plans-pricing, Olmo 7-dic). Estilo «Calma activa»
+   clara (skill hera-calma-activa, references/calma-activa.css: tokens, base, marca, rótulo, tarjeta, cifra, botones).
+   Todos los precios salen de precios.json (scripts/precios-snapshot.mjs); aquí no hay ningún precio escrito. Ojo: el anual
+   NO está en Wix; su tabla sale de ANUALES_ALTA (web/textos-alta.js, la misma de la tablet). */
+:root{
+  --marfil:#F6F1EA; --lino:#EFE6DA; --crema:#E4D6C6; --blanco:#FFFFFF; --protagonista:#EFE6DA;
+  --carbon:#424949; --pizarra:#788991; --gris:#5E6E75; --salvia-texto:#5F6754; --terracota:#9A4215;
+  --linea:rgba(66,73,73,.16); --linea-fuerte:rgba(66,73,73,.32); --linea-control:rgba(66,73,73,.6);
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif; --sans:Questrial,'Helvetica Neue',Helvetica,Arial,sans-serif; --num:Jost,Questrial,'Helvetica Neue',Arial,sans-serif;
+  --radio:18px; --radio-chico:12px; --radio-mini:8px;
+  --sombra:0 1px 2px rgba(66,73,73,.06),0 8px 24px rgba(66,73,73,.07); --sombra-prota:0 1px 2px rgba(66,73,73,.06),0 10px 28px rgba(66,73,73,.10);
+  --margen:20px; --separacion:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--marfil);color:var(--carbon);font-family:var(--sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+main{max-width:820px;margin:0 auto;padding:4px var(--margen) 64px;display:flex;flex-direction:column;gap:var(--separacion)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+p,.texto{font-size:16px;line-height:1.55;color:var(--gris)}
+b{font-weight:600;color:var(--carbon)}
+.marca{display:flex;align-items:center;gap:12px;color:var(--carbon);padding:22px var(--margen) 10px;max-width:820px;margin:0 auto}
+.marca a{display:flex;color:inherit}
+.marca svg{height:40px;width:auto;fill:currentColor}
+.marca em{font:italic 25px var(--serif);padding-left:14px;border-left:1px solid var(--linea-fuerte);line-height:1}
+.aviso{max-width:820px;margin:0 auto;padding:0 var(--margen);font-size:12px;letter-spacing:.04em;color:var(--gris)}
+.kicker{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gris)}
+.kicker i{width:8px;height:8px;border-radius:50%;background:var(--terracota);flex:none}
+.titulo{font-family:var(--serif);font-weight:400;color:var(--carbon);font-size:38px;line-height:1.05;letter-spacing:-.01em}
+.titulo em,.h2 em,.rotulo em{font-style:italic}
+.h2{font-family:var(--serif);font-weight:400;color:var(--carbon);font-size:30px;line-height:1.1;margin-top:18px}
+.rotulo{font-family:var(--serif);font-style:italic;font-size:21px;color:var(--carbon);line-height:1.2}
+.sub{font-size:13px;color:var(--gris);line-height:1.4}
+section{display:flex;flex-direction:column;gap:12px}
+.tarjeta{background:var(--blanco);border-radius:var(--radio);box-shadow:var(--sombra);padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.lino{background:var(--protagonista);box-shadow:var(--sombra-prota)}
+.lino p,.lino .sub,.lino .kicker,.lino li,.lino .puntos li{color:var(--carbon)}
+.cifra{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.cifra b{font-family:var(--num);font-weight:600;font-size:44px;line-height:.95;letter-spacing:-.03em;color:var(--terracota);font-variant-numeric:tabular-nums lining-nums}
+.cifra span{font:italic 17px var(--serif);color:var(--carbon)}
+.cifra.carbon b{color:var(--carbon)}
+.cifra.chica b{font-size:30px}
+.num{font-family:var(--num);font-weight:500;font-variant-numeric:tabular-nums}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;padding:0 20px;border-radius:var(--radio-chico);font-size:13px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;transition:opacity .2s,transform .14s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--carbon);color:var(--marfil)}
+.btn.acento{background:var(--terracota);color:var(--marfil)}
+.btn.sec{border:1px solid var(--linea-fuerte);color:var(--carbon)}
+.btn.mini{min-height:44px;font-size:12px;letter-spacing:.14em;width:auto}
+.puntos{list-style:none;display:flex;flex-direction:column;gap:7px}
+.puntos li{font-size:15px;line-height:1.45;color:var(--gris);padding-left:18px;position:relative}
+.puntos li::before{content:'';position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--pizarra)}
+.lino .puntos li::before{background:var(--carbon)}
+.lista{list-style:none}
+.lista>li{display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid var(--lino)}
+.lista>li:last-child{border-bottom:0}
+.fila{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.fila .rotulo{font-size:19px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;letter-spacing:.06em;color:var(--carbon);border:1px solid var(--linea-fuerte);border-radius:var(--radio-mini);padding:4px 8px}
+/* selector: botones con contorno; el elegido en carbón */
+.selector{display:flex;flex-direction:column;gap:12px}
+.grupo{display:flex;flex-direction:column;gap:6px}
+.grupo>span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gris)}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px}
+.seg button{min-height:46px;border:1px solid var(--linea-control);border-radius:var(--radio-chico);color:var(--carbon);font-size:15px;padding:6px 8px;line-height:1.15}
+.seg button small{display:block;font-size:11px;color:var(--gris);letter-spacing:.04em}
+.seg button[aria-pressed="true"]{background:var(--carbon);border-color:var(--carbon);color:var(--marfil)}
+.seg button[aria-pressed="true"] small{color:rgba(246,241,234,.85)}
+.seg .num{font-size:17px}
+#segClases{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+#segClases button{padding:6px 2px}
+#segClases.vig{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
+details{border-top:1px solid var(--linea-fuerte);padding-top:10px}
+details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--carbon);list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:'+';margin-left:6px}
+details[open] summary::after{content:'–'}
+details .puntos{margin-top:4px}
+.dudas{display:flex;flex-direction:column;gap:10px}
+.dudas dt{font-family:var(--serif);font-style:italic;font-size:19px;color:var(--carbon);line-height:1.25}
+.dudas dd{font-size:15px;line-height:1.5;color:var(--gris);margin-bottom:6px}
+.pasos{list-style:none;counter-reset:p;display:flex;flex-direction:column;gap:10px}
+.pasos li{counter-increment:p;display:grid;grid-template-columns:28px 1fr;gap:10px;font-size:15px;line-height:1.45;color:var(--gris)}
+.pasos li::before{content:counter(p);font-family:var(--num);font-weight:600;font-size:15px;color:var(--carbon);width:26px;height:26px;border-radius:50%;border:1px solid var(--linea-fuerte);display:grid;place-items:center}
+.lino .pasos li{color:var(--carbon)}
+.lino .pasos li::before{border-color:var(--carbon)}
+.dos,.par{display:grid;grid-template-columns:1fr;gap:12px}
+.pie{font-size:12px;color:var(--gris);line-height:1.5;text-align:center;margin-top:12px}
+.pie a{color:var(--carbon)}
+.error{padding:24px;text-align:center}
+@media (min-width:640px){
+  .dos{grid-template-columns:1fr 1fr;align-items:stretch}
+  .titulo{font-size:46px}
+  .seg{grid-template-columns:repeat(auto-fit,minmax(84px,1fr))}
+  #segClases,#segClases.vig{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logoHera" viewBox="89 167 322 166"><g><g><path d="M192.6,296.9h-25.5c1.6-0.9,2.9-2.2,3.8-3.8c1-1.8,1.8-3.6,2.2-5.6c0.5-2,0.9-4.1,1.1-6.2c0.2-1.9,0.3-3.7,0.3-5.6V208 c-0.9,4.3-2.5,8.4-4.8,12.1c-2,3-4.5,5.6-7.5,7.6c-2.9,1.9-6,3.4-9.3,4.5c-3.3,1.2-6.7,2.2-10.1,2.9l-10.3,2.5 c-3.3,0.8-6.4,2-9.4,3.6c-3,1.5-5.6,3.4-7.8,5.8c-2.5,2.8-4.2,6-5.3,9.5c-1.4,4.8-2.1,9.8-1.9,14.8v4.4c0,1.9,0,3.7,0.2,5.6 c0.1,2.1,0.5,4.1,1,6.2c0.5,2,1.2,3.8,2.2,5.6c1,1.6,2.3,2.9,3.9,3.8H90.1c1.6-0.9,3-2.2,3.9-3.8c1-1.8,1.7-3.6,2.2-5.6 c0.5-2,0.8-4.1,1-6.2c0.2-1.9,0.3-3.7,0.3-5.6v-86.6c0-1.9-0.1-3.7-0.3-5.6c-0.2-2.1-0.5-4.1-1-6.2c-0.5-2-1.2-3.8-2.2-5.6 c-1-1.6-2.3-2.9-3.9-3.8h25.5c-1.6,0.9-3,2.2-3.9,3.8c-1,1.8-1.7,3.6-2.2,5.6c-0.6,2-0.9,4.1-1,6.2c-0.2,1.9-0.3,3.7-0.2,5.6v69.2 c0.8-3.9,2.4-7.5,4.7-10.8c2-2.7,4.5-4.9,7.5-6.5c2.9-1.7,6-3.1,9.3-4l10.1-2.6c3.5-0.8,7-1.7,10.2-2.7c3.3-1,6.5-2.3,9.5-4 c3.1-1.8,5.7-4,7.8-6.8c2.5-3.3,4.3-6.9,5.4-10.9c1.4-5.4,2-10.9,1.9-16.5v-4.4c0-1.9-0.1-3.7-0.3-5.6c-0.2-2.1-0.6-4.1-1.1-6.2 c-0.4-2-1.2-3.9-2.2-5.6c-0.9-1.6-2.2-2.9-3.8-3.8h25.5c-1.6,1-2.9,2.2-3.9,3.8c-1.1,1.8-1.8,3.6-2.2,5.6c-0.5,2-0.9,4.1-1.1,6.2 c-0.2,1.9-0.3,3.7-0.2,5.6v86.6c0,1.9,0,3.7,0.2,5.6c0.2,2.1,0.6,4.1,1.1,6.2c0.4,2,1.2,3.9,2.2,5.6 C189.7,294.7,191,295.9,192.6,296.9z"/></g><path d="M306.5,296.9h-26.1c1.7-1,3-2.3,3.9-3.9c1.1-1.7,1.9-3.6,2.5-5.5c0.6-2,1-4.1,1.2-6.2c0.3-1.9,0.4-3.7,0.4-5.6v-53.2 c0.1-1.2-0.1-2.3-0.6-3.4c-0.5-1.1-1.2-2-2.1-2.8c-1.8-1.5-3.8-2.5-6.1-3.1l19.3-6.1v22.5l5.2-7.4c3.1-4.4,6.9-8.1,11.4-11 c2.2-1.4,4.6-2.5,7.1-3.2c2.5-0.7,5.1-1.1,7.7-1c4.1,0,8,0.8,11.9,2.1l-8.5,8.9c-4-2.3-8.4-3.5-13-3.7c-2.9,0-5.7,0.7-8.3,2.1 c-2.9,1.7-5.2,4-7.1,6.7l-6.4,9v43.5c0,1.7,0.1,3.5,0.2,5.6c0.2,2.1,0.6,4.1,1.1,6.2c0.4,2,1.2,3.8,2.2,5.5 C303.5,294.6,304.8,295.9,306.5,296.9z"/><g><path d="M212.4,330.1h12.3v2h-15v-2l12.3-14.9h-12.1v-2h14.8v2.1L212.4,330.1z"/></g><g><path d="M229.5,315.3v6.3H240v2.1h-10.4v6.3h11.7v2.1h-13.8v-18.9h13.8v2.1H229.5z"/></g><g><path d="M260.4,313.1v18.9h-2.5l-11.5-15.9v15.9h-2.1v-18.9h2.5l11.6,15.9v-15.9H260.4z"/></g><g><path d="M278,315.3h-6.6v16.8h-2.1v-16.8h-6.6v-2.1H278V315.3z"/></g><g><path d="M282.2,315.3v6.3h10.5v2.1h-10.5v6.3H294v2.1h-13.9v-18.9H294v2.1H282.2z"/></g><g><path d="M299.1,332.1h-2.1v-18.9h9.1c0.8,0,1.7,0.1,2.5,0.4c0.8,0.3,1.5,0.7,2.1,1.3c0.6,0.6,1,1.2,1.3,1.9 c0.3,0.7,0.4,1.5,0.4,2.3c0,0.5,0,1-0.1,1.5c-0.1,0.5-0.3,1-0.6,1.4c-0.3,0.4-0.6,0.8-1,1.1c-0.4,0.3-0.8,0.6-1.3,0.8l-1.6,0.6 l4.9,7.6h-2.6l-4.5-7.3h-6.6V332.1z M299.1,322.8h6.5c0.8,0.1,1.6,0,2.4-0.4c0.8-0.3,1.4-0.8,1.9-1.5c0.3-0.6,0.4-1.2,0.3-1.8 c0.1-0.5,0-1.1-0.3-1.6s-0.5-0.9-1-1.2c-0.9-0.8-2-1.2-3.3-1.1h-6.6V322.8z"/></g><path d="M272,278c-1.5,2.7-3.4,5.1-5.6,7.3c-1.3,1.4-2.8,2.6-4.4,3.6c-2.7,1.8-5.5,3.2-8.5,4.3c-3.6,1.2-7.3,1.8-11.1,1.8 c-4.3,0-8.5-0.8-12.4-2.5c-4.2-1.8-7.8-4.4-10.9-7.7c-3.5-4-6.1-8.4-7.8-13.5c-2-6.4-3-12.9-2.8-19.6c0-3.3,0.2-6.7,0.7-10 c0.5-3,1.2-6,2.1-8.9c0.5-1.3,1.1-2.7,1.8-3.9h64.3c-3.2-4.8-7-8.9-11.6-12.3c-4-3.1-8.4-5.4-13.1-7.1c-4.4-1.5-8.8-2.2-13.5-2.2 c-5.5,0-10.8,1-15.8,3.1c-5,2.1-9.5,5.1-13.3,9c-4.1,4-7.3,8.7-9.4,14c-2.3,5.9-3.5,12-3.4,18.3c-0.1,5.6,0.7,11,2.4,16.4 c1.5,4.6,3.8,8.8,6.8,12.7c2.8,3.6,6.1,6.5,9.9,9c3.7,2.4,7.6,4.2,11.8,5.4c4.1,1.2,8.2,1.8,12.4,1.8c4.4,0,8.6-0.6,12.8-1.9 c4-1.2,7.7-3.1,11.1-5.6c3.4-2.5,6.2-5.6,8.4-9.2c2.3-4,3.7-8.3,4.3-12.9h-1.5C275.1,271.1,273.9,274.7,272,278z M224.5,213.7 c1-0.8,2-1.5,3.1-2.1c1.1-0.6,2.2-1.1,3.4-1.5c1.2-0.4,2.4-0.7,3.6-1c1.2-0.2,2.5-0.3,3.7-0.4c1.2,0,2.5,0.1,3.7,0.2 c1.2,0.2,2.4,0.5,3.6,0.8c1.2,0.4,2.3,0.9,3.4,1.4c1.1,0.6,2.2,1.2,3.2,2c4.5,3,8.5,7.7,12,14.2h-50.8 C216,222,219.7,217.4,224.5,213.7z"/><g><path d="M409.9,296.9c-1.6-0.9-2.9-2.2-3.8-3.8c-1-1.8-1.8-3.6-2.4-5.6c-0.4-2-0.8-4-1-6.1c-0.1-2.1-0.2-4-0.2-5.6v-40.5 c0.1-4.4-0.8-8.6-2.6-12.7c-1.6-3.4-3.9-6.3-6.8-8.6c-3-2.3-6.2-4-9.8-5c-3.6-1.1-7.2-1.7-11-1.7c-3.8,0-7.5,0.5-11.1,1.6 c-3.5,0.9-6.7,2.4-9.6,4.5c-2.8,1.9-5.1,4.3-6.8,7.2c-1.8,3-2.7,6.3-2.6,9.8h12.6c-0.1-0.5-0.1-1,0-1.6c0-0.1,0.1-1.3,0.1-1.6 c0.3-3.3,1.2-6.3,2.8-9.2c1.6-2.9,3.9-5.2,6.7-6.8c2.6-1.6,5.5-2.3,8.5-2.4c3.3,0,6.3,0.9,9.1,2.8c3.2,2.2,5.6,5.1,7.2,8.7 c1.9,3.9,2.8,9,2.8,15v18.1c-1.2-4.4-2.1-6.8-5.2-10.7l-1.2-1.3c-1.6-1.4-3.5-2.6-5.5-3.5c-4.8-2.4-13.8-2.7-22.9-1.5l-4.9,1.1 c-10.2,2.6-17,8.1-21.3,15.8c-0.8,1.6-1.5,3.2-2,4.9c-0.2,0.6-0.3,1.1-0.6,1.8c0,0.1,0,0.2-0.1,0.3c-0.1,0.6-0.1,1.1-0.2,1.7 c-0.1,0.2-0.1,0.4-0.1,0.6c-0.1,0.4-0.1,1-0.2,1.6v0.7c0,0.6-0.1,1.2-0.1,1.9c0,0.6,0.1,1.2,0.1,1.8v0.7c0.1,0.9,0.1,1.7,0.2,2.6 c0.8,4.8,2.7,9.2,5.7,13c3,3.8,6.7,6.8,11.1,8.9c4.5,2.1,9.3,3.2,14.4,3.1h0.7c14.8,0,28.1-8.9,32.2-21.4v21.4H409.9z M386.6,281.7c-1.5,2-3.2,3.7-5.3,5c-3.5,2.5-7.1,3.1-13.1,3.7c-5.1,0.4-10.1-0.4-14.8-2.5c-3.9-1.8-7.9-4.2-10.3-7.3 c-2.5-3.1-3.3-5.7-4.4-9.5c-0.9-3.1-1.3-6.3-1.1-9.5c0-0.7,0.3-1.8,0.3-2.4c1.7-9.9,6.7-17.5,24.1-19.4 c22.7-2.5,28.9,12.7,28.9,26.7C391,272.4,389.7,277.6,386.6,281.7z"/></g></g></symbol></svg>
+<header class="marca"><a href="https://www.herazenter.com/" aria-label="Ir a herazenter.com"><svg viewBox="0 0 322 166" role="img" aria-label="Hera Zenter"><use href="#logoHera"/></svg></a><em>Membresías</em></header>
+<p class="aviso" id="aviso">Prototipo para comparar</p>
+<main id="app">
+  <section>
+    <h1 class="titulo">Tu práctica, <em>a tu ritmo</em></h1>
+    <p>Reformer, Barre, Pilates Mat y Yoga en Guadalajara. Elige cómo empezar y cuántas clases quieres: aquí ves cada precio y cuánto te sale cada clase.</p>
+  </section>
+
+  <section id="primera" aria-labelledby="t-primera">
+    <h2 class="h2" id="t-primera">Tu <em>primera visita</em></h2>
+    <div class="dos" id="primeraLista"></div>
+  </section>
+
+  <section id="metodo" aria-labelledby="t-metodo">
+    <h2 class="h2" id="t-metodo">El <em>Método Hera</em></h2>
+    <p id="metodoSub"></p>
+    <div class="tarjeta"><p class="rotulo">Cuatro disciplinas, un cuerpo completo</p><ul class="lista" id="disciplinas"></ul><p class="sub" id="combina"></p></div>
+    <div class="tarjeta"><p class="rotulo">Se organizan en 4 elementos</p><p class="sub">Tu elemento decide a qué clases entras.</p><ul class="lista" id="elementos"></ul></div>
+  </section>
+
+  <section id="formas" aria-labelledby="t-formas">
+    <h2 class="h2" id="t-formas">¿Membresía <em>o paquete?</em></h2>
+    <p>Con los dos vienes a las mismas clases de tu elemento. Lo que cambia es cómo pagas.</p>
+    <div class="dos" id="formasLista"></div>
+    <p class="sub" id="ritmo"></p>
+  </section>
+
+  <section id="elige" aria-labelledby="t-elige">
+    <h2 class="h2" id="t-elige">Elige <em>tu plan</em></h2>
+    <div class="tarjeta selector">
+      <div class="grupo"><span id="lbTipo">Cómo quieres pagar</span><div class="seg" id="segTipo" role="group" aria-labelledby="lbTipo"></div></div>
+      <div class="grupo"><span id="lbEl">Elemento</span><div class="seg" id="segEl" role="group" aria-labelledby="lbEl"></div></div>
+      <div class="grupo"><span id="lbClases">Clases · precio por clase</span><div class="seg" id="segClases" role="group" aria-labelledby="lbClases"></div></div>
+    </div>
+    <div class="tarjeta lino" id="elegido" aria-live="polite"></div>
+  </section>
+
+  <section id="largo" aria-labelledby="t-largo">
+    <h2 class="h2" id="t-largo">Si pagas <em>por adelantado</em></h2>
+    <p id="largoSub"></p>
+    <div class="tarjeta"><p class="rotulo" id="largoTit"></p><ul class="lista" id="largoLista"></ul><p class="sub" id="largoLetra"></p></div>
+  </section>
+
+  <section id="anual" aria-labelledby="t-anual">
+    <h2 class="h2" id="t-anual">Plan <em>anual</em></h2>
+    <p>Un solo pago por 12 meses. No se compra en línea: escríbenos por WhatsApp y te mandamos tu liga de pago.</p>
+    <div class="tarjeta"><p class="rotulo" id="anualTit"></p><ul class="lista" id="anualLista"></ul>
+      <details><summary>Incluye</summary><ul class="puntos" id="anualBen"></ul></details><p class="sub" id="anualLetra"></p></div>
+  </section>
+
+  <section id="compra" aria-labelledby="t-compra">
+    <h2 class="h2" id="t-compra">Cómo <em>se compra</em></h2>
+    <div class="tarjeta">
+      <ol class="pasos">
+        <li>Elige tu plan y toca «Comprar».</li>
+        <li>Pagas en la pantalla de pago de Hera Zenter con tarjeta o PayPal. Si es tu primera vez, te pide crear tu cuenta o entrar.</li>
+        <li>Listo: reserva tus clases en la app o en la web. La membresía se cobra sola cada ciclo; el paquete es un solo pago.</li>
+      </ol>
+      <p class="sub">Los planes en línea no tienen meses sin intereses. El plan anual se pide por WhatsApp.</p>
+    </div>
+  </section>
+
+  <section id="dudas" aria-labelledby="t-dudas">
+    <h2 class="h2" id="t-dudas">Preguntas <em>frecuentes</em></h2>
+    <div class="tarjeta">
+      <dl class="dudas">
+        <dt>¿Cuántas personas hay por clase?</dt>
+        <dd>Grupos reducidos: máximo 7 lugares en Pilates Reformer y 6 en Barre, Pilates Mat y Yoga.</dd>
+        <dt>¿Hay inscripción?</dt>
+        <dd>No. Solo pagas tu plan.</dd>
+        <dt>¿Necesito experiencia?</dt>
+        <dd>No. Las coaches adaptan cada ejercicio a tu nivel. Trae ropa cómoda y calcetines; hay regaderas si vienes entre el trabajo.</dd>
+        <dt>¿Hasta cuándo reservo o cancelo?</dt>
+        <dd>Reservas hasta 31 días antes. Cancelas o reprogramas sin costo hasta 8 horas antes. La tolerancia de llegada es de 10 minutos.</dd>
+        <dt>¿Puedo pausar mi membresía?</dt>
+        <dd>Sí, puedes pausarla o cambiar de plan. Cancelar antes de 2 ciclos de pago tiene un cargo (viene en la letra chica de cada plan).</dd>
+      </dl>
+      <a class="btn sec" href="https://www.herazenter.com/politica" rel="noopener">Políticas generales</a>
+    </div>
+    <div class="tarjeta lino">
+      <p class="rotulo">¿Dudas? Escríbenos</p>
+      <p>Av. de las Rosas 2921, Chapalita, Guadalajara.</p>
+      <div id="contacto"></div>
+    </div>
+  </section>
+  <p class="pie" id="pie"></p>
+</main>
+<script>
+/* Página pública de precios (prototipo, Olmo 7-dic). Lee precios.json (foto de Wix de scripts/precios-snapshot.mjs) y pinta
+   todo con textContent y nodos (nada de HTML armado con datos). Sin contraseña, sin API del kiosco, sin almacenamiento. */
+'use strict';
+const $ = id => document.getElementById(id);
+const COMPRA_OK = 'https://www.herazenter.com/pricing-plans/personalizaci-n-del-plan?planId=';
+const WA_OK = 'https://wa.me/';
+const pesos = n => '$' + Math.round(Number(n) || 0).toLocaleString('es-MX');
+const ORDEN_EL = ['AIRE', 'TIERRA', 'FUEGO', 'AGUA'];
+function h(tag, attrs, ...hijos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k === 'class') e.className = v; else e.setAttribute(k, v); }
+  for (const x of hijos.flat()) if (x != null && x !== false && x !== '') e.append(x instanceof Node ? x : document.createTextNode(String(x)));
+  return e;
+}
+/** Texto aprobado con {marcadores} y *negritas* → nodos (sin HTML). */
+function rico(s, datos = {}) {
+  const t = String(s || '').replace(/\{(\w+)\}/g, (_, k) => (datos[k] != null ? datos[k] : ''));
+  const f = document.createDocumentFragment();
+  t.split('*').forEach((p, i) => { if (p) f.append(i % 2 ? h('b', null, p) : document.createTextNode(p)); });
+  return f;
+}
+const liga = (url, ok) => (typeof url === 'string' && url.startsWith(ok) ? url : null);
+const lista = (xs, cls = 'puntos') => h('ul', { class: cls }, (xs || []).map(x => h('li', null, rico(x))));
+const comprar = (url, clase = 'btn pri', texto = 'Comprar') => { const u = liga(url, COMPRA_OK); return u ? h('a', { class: clase, href: u, rel: 'noopener' }, texto) : null; };
+const condiciones = (xs, titulo = 'Condiciones') => (xs && xs.length ? h('details', null, h('summary', null, titulo), lista(xs)) : null);
+const llenar = (id, ...hijos) => { const e = $(id); e.replaceChildren(...hijos.flat().filter(Boolean)); return e; };
+
+let D = null;
+const S = { tipo: 'membresia', el: 'FUEGO', clases: 12 };
+
+function pintarFijo() {
+  const T = D.textos;
+  $('aviso').textContent = `Prototipo para comparar · foto de precios del ${D.fotoTexto}`;
+  // (a) primera visita
+  llenar('primeraLista', D.primeraVez.map((p, i) => h('div', { class: 'tarjeta' + (i === 0 ? ' lino' : '') },
+    h('span', { class: 'kicker' }, h('i'), p.vigencia ? `Vigencia ${p.vigencia}` : 'Primera visita'),
+    h('p', { class: 'rotulo' }, p.nombre),
+    h('div', { class: 'cifra' + (i === 0 ? '' : ' carbon') }, h('b', null, pesos(p.precio)), h('span', null, 'pago único')),
+    p.descripcion ? h('p', { class: 'sub' }, p.descripcion) : null,
+    lista(p.beneficios), comprar(p.compra, i === 0 ? 'btn acento' : 'btn pri'), condiciones(p.condiciones))));
+  if (!D.primeraVez.length) $('primera').hidden = true;
+  // (b) Método Hera
+  $('metodoSub').textContent = 'Cada disciplina trabaja algo distinto. Juntas se complementan.';
+  llenar('disciplinas', T.disciplinas.map(d => h('li', null, h('div', { class: 'fila' }, h('b', null, d.nombre), h('span', { class: 'sub' }, d.rol)), h('span', { class: 'sub' }, (d.ayuda || []).join(' · ')))));
+  llenar('combina', rico(T.combina && T.combina.resultado));
+  llenar('elementos', ORDEN_EL.filter(e => D.elementos[e]).map(e => { const x = D.elementos[e];
+    return h('li', null, h('div', { class: 'fila' }, h('span', { class: 'rotulo' }, x.nombre), h('span', { class: 'sub' }, [x.lema, x.estrella].filter(Boolean).join(' · '))),
+      h('div', { class: 'chips' }, x.disciplinas.map(d => h('span', { class: 'chip' }, d))),
+      x.doceMembresia && x.docePaquete ? h('span', { class: 'sub' }, 'Con 12 clases al mes: membresía ', h('b', { class: 'num' }, pesos(x.doceMembresia)), ' por clase · paquete ', h('b', { class: 'num' }, pesos(x.docePaquete))) : null); }));
+  // (c) membresía vs paquete
+  const R = D.resumen, BM = (D.beneficios || {}).membresia || {};
+  const ejemplo = R.ejemplo ? rico(T.ahorroEjemplo, { elemento: R.ejemplo.nombre.split(' · ')[0], clases: 12, porClase: pesos(R.ejemplo.porClase), porClasePaquete: pesos(R.ejemplo.porClasePaquete) }) : '';
+  const mem = h('div', { class: 'tarjeta lino' }, h('span', { class: 'kicker' }, h('i'), T.membresia.sello || 'Membresía'),
+    h('p', { class: 'rotulo' }, T.membresia.nombre, ': ', T.membresia.lema),
+    h('div', { class: 'cifra' }, h('span', null, 'desde'), h('b', null, pesos(R.desdeMembresia)), h('span', null, 'por clase con 12 clases al mes')),
+    R.ahorroHasta > 0 ? h('p', null, rico(T.ahorro, { pct: R.ahorroHasta }), ' ', h('span', { class: 'sub' }, T.ahorroNota, ejemplo ? ' · ' : '', ejemplo)) : null,
+    lista(T.membresia.puntos), R.claseExtra ? h('p', { class: 'sub' }, rico(T.claseExtra, { precio: pesos(R.claseExtra) })) : null,
+    h('p', { class: 'sub' }, rico(T.membresia.ideal)),
+    condiciones([...(BM.todas || []), ...(BM.grupos || []).flatMap(g => g.perks.map(x => `${x} (solo ${g.familias.map(f => ({ mensual: 'mensuales', trimestral: 'trimestrales', semestral: 'semestrales', anual: 'anuales' }[f] || f)).join(' y ')})`)), BM.cancelacion].filter(Boolean), 'Beneficios y letra chica'));
+  const paq = h('div', { class: 'tarjeta' }, h('span', { class: 'kicker' }, h('i'), 'Sin cargos automáticos'),
+    h('p', { class: 'rotulo' }, T.paquete.nombre, ': ', T.paquete.lema),
+    h('div', { class: 'cifra carbon' }, h('span', null, 'desde'), h('b', null, pesos(R.desdePaquete)), h('span', null, 'por clase con 12 clases')),
+    lista(T.paquete.puntos), h('p', { class: 'sub' }, rico(T.paquete.ideal)));
+  llenar('formasLista', mem, paq);
+  llenar('ritmo', rico(T.ritmo));
+  // contacto y pie
+  const wa = liga(`https://wa.me/${D.whatsapp.numero}?text=${encodeURIComponent('Hola, tengo una duda sobre las membresías.')}`, WA_OK);
+  llenar('contacto', wa ? h('a', { class: 'btn pri', href: wa, rel: 'noopener' }, `WhatsApp ${D.whatsapp.texto}`) : null);
+  const hoy = liga(D.compra.paginaHoy, 'https://www.herazenter.com/');
+  llenar('pie', `Prototipo para comparar · foto de precios del ${D.fotoTexto}. `, hoy ? h('a', { href: hoy, rel: 'noopener' }, 'Ver la página actual') : null);
+}
+
+function botones(id, opciones, actual, alElegir) {
+  llenar(id, opciones.map(o => { const b = h('button', { type: 'button', 'aria-pressed': String(o.v === actual) }, o.cuerpo);
+    b.addEventListener('click', () => alElegir(o.v)); return b; }));
+}
+
+function pintarSelector() {
+  const base = D.planes.filter(p => p.tipo === S.tipo);
+  botones('segTipo', [{ v: 'membresia', cuerpo: ['Membresía', h('small', null, 'se renueva sola')] }, { v: 'paquete', cuerpo: ['Paquete', h('small', null, 'pago único')] }],
+    S.tipo, v => { S.tipo = v; pintarSelector(); });
+  botones('segEl', ORDEN_EL.filter(e => D.elementos[e]).map(e => ({ v: e, cuerpo: D.elementos[e].nombre })), S.el, v => { S.el = v; pintarSelector(); pintarLargo(); });
+  const xs = base.filter(p => p.elemento === S.el).sort((a, b) => a.clases - b.clases);
+  if (!xs.some(p => p.clases === S.clases)) S.clases = (xs.find(p => p.clases === 12) || xs[0] || {}).clases;
+  // En paquete la vigencia va en el botón: Agua 24 (45 días) y Agua Serena 25 (6 meses) no se entienden sin ella.
+  $('segClases').classList.toggle('vig', S.tipo === 'paquete');
+  botones('segClases', xs.map(p => ({ v: p.clases, cuerpo: [h('span', { class: 'num' }, p.clases), h('small', null, pesos(p.precioPorClase)),
+    S.tipo === 'paquete' && p.vigencia ? h('small', null, p.vigencia) : null] })), S.clases, v => { S.clases = v; pintarSelector(); });
+  const p = xs.find(x => x.clases === S.clases);
+  if (!p) { llenar('elegido', h('p', null, 'No hay un plan con esa combinación.')); return; }
+  const cada = p.tipo === 'paquete' ? (p.vigencia ? `vigencia de ${p.vigencia}` : 'pago único') : p.cobro;
+  llenar('elegido',
+    h('span', { class: 'kicker' }, h('i'), `${p.tipoTexto} · ${D.elementos[p.elemento].nombre}`),
+    h('p', { class: 'rotulo' }, p.nombre),
+    h('div', { class: 'cifra' }, h('b', null, pesos(p.precio)), h('span', null, p.tipo === 'paquete' ? 'pago único' : cada)),
+    h('div', { class: 'cifra carbon chica' }, h('b', null, pesos(p.precioPorClase)), h('span', null, 'por clase')),
+    h('p', null, `${p.clases} clases ${p.frecuencia || ''}`.trim(), p.tipo === 'paquete' ? ` · ${cada}` : '', ' · ', p.disciplinas.join(', ')),
+    p.vsPaquete ? h('p', null, 'Contra el paquete de las mismas clases (', pesos(p.vsPaquete.porClasePaquete), ' por clase): ahorras ', h('b', null, `${p.vsPaquete.pct}%`), ' por clase.') : null,
+    lista(p.beneficios),
+    comprar(p.compra, 'btn acento', `Comprar ${p.tipo === 'paquete' ? 'paquete' : 'membresía'}`),
+    condiciones(p.condiciones));
+}
+
+function pintarLargo() {
+  const T = D.textos, el = D.elementos[S.el];
+  llenar('largoSub', rico(T.largoSub));
+  $('largoTit').textContent = `${el.nombre}: trimestral y semestral`;
+  const xs = D.planes.filter(p => p.largo && p.elemento === S.el).sort((a, b) => a.clases - b.clases || a.largo.meses - b.largo.meses);
+  llenar('largoLista', xs.map(p => { const v = p.largo.vsMensual;
+    return h('li', null, h('div', { class: 'fila' }, h('span', { class: 'rotulo' }, `${p.clases} clases al mes · ${p.ciclo.toLowerCase()}`), h('span', null, h('b', { class: 'num' }, pesos(p.precioPorClase)), ' por clase')),
+      h('span', { class: 'sub' }, `Pagas ${pesos(p.precio)} ${p.cobro}`, v && v.masBarato ? ` · ahorras ${pesos(v.ahorroPeriodo)} en ${p.largo.meses} meses contra la mensual (${pesos(v.porClaseOtro)} por clase)` : ''),
+      comprar(p.compra, 'btn sec mini')); }));
+  llenar('largoLetra', rico(T.flexible), ' ', T.largoLetra, ' ', xs[0] && xs[0].largo.compromiso ? 'Cancelar antes de 2 ciclos de pago tiene cargo (en trimestral son 6 meses; en semestral, 12).' : '');
+  // (f) anual del mismo elemento
+  $('anualTit').textContent = `${el.nombre}: plan anual`;
+  const an = D.anual.filas.filter(a => a.elemento === S.el);
+  llenar('anualLista', an.map(a => { const u = liga(a.whatsapp, WA_OK);
+    return h('li', null, h('div', { class: 'fila' }, h('span', { class: 'rotulo' }, `${a.clases} clases al mes`), h('span', null, h('b', { class: 'num' }, pesos(a.porClase)), ' por clase')),
+      h('span', { class: 'sub' }, `${pesos(a.total)} por 1 año en un solo pago`, a.msi ? ` · hasta ${a.msi} meses sin intereses` : '', a.ahorro ? ` · ahorras ${pesos(a.ahorro)} (${a.pct}%) contra 12 meses de la mensual` : ''),
+      u ? h('a', { class: 'btn sec mini', href: u, rel: 'noopener' }, 'Pedir por WhatsApp') : null); }));
+  llenar('anualBen', (D.anual.beneficios || []).map(x => h('li', null, x)));
+  llenar('anualLetra', `${T.anualLetra} WhatsApp ${D.whatsapp.texto}.`);
+  $('anual').hidden = !an.length;
+}
+
+fetch('precios.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => {
+  D = j;
+  if (!D.elementos[S.el]) S.el = ORDEN_EL.find(e => D.elementos[e]);
+  pintarFijo(); pintarSelector(); pintarLargo();
+}).catch(() => { llenar('app', h('div', { class: 'tarjeta error' }, h('p', { class: 'rotulo' }, 'No pudimos cargar los precios.'), h('p', null, 'Intenta de nuevo en un momento.'))); });
+</script>
+</body>
+</html>
