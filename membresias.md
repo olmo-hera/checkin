@@ -172,3 +172,4 @@ Al pagar puedes aceptar recibir información: solo te escribimos para invitarte 
 - Preguntas: https://www.herazenter.com/info (preguntas frecuentes del estudio)
 - https://www.instagram.com/hera.zenter/
 - https://www.facebook.com/herazenter
+- https://www.tiktok.com/@hera.zenter
