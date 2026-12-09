@@ -151,6 +151,14 @@ Sí, si surge un imprevisto: la mensual, 1 semana una vez cada 12 meses; la trim
 
 Con membresía, cada clase extra cuesta $180, igual que la primera clase.
 
+### ¿En qué horario hay clases?
+
+De lunes a viernes las clases empiezan de 7:00 a 11:00 y de 17:30 a 20:30; los sábados, de 8:00 a 10:00. Los domingos no hay clases.
+
+### ¿Aceptan Fitpass, TotalPass o Wellhub?
+
+Sí, aceptamos Fitpass, TotalPass y Wellhub. No trabajamos con ClassPass.
+
 ### ¿Me van a escribir después de pagar?
 
 Al pagar puedes aceptar recibir información: solo te escribimos para invitarte a eventos, talleres y lanzamientos que creamos para ti. Nada de saturarte.
@@ -168,7 +176,7 @@ Al pagar puedes aceptar recibir información: solo te escribimos para invitarte 
 - Sitio: https://www.herazenter.com
 - Clases: https://www.herazenter.com/classes (qué es cada disciplina y cada clase)
 - Horarios: https://www.herazenter.com/booking-calendar (el calendario de clases para reservar)
-- Políticas: https://www.herazenter.com/politica (reservas, cancelaciones y vigencias)
+- Políticas: https://www.herazenter.com/politica/generalidades (reservas, cancelaciones y vigencias)
 - Preguntas: https://www.herazenter.com/info (preguntas frecuentes del estudio)
 - https://www.instagram.com/hera.zenter/
 - https://www.facebook.com/herazenter

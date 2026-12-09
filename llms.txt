@@ -15,6 +15,8 @@ Datos clave:
 - Plan anual de 12 clases al mes (se pide por WhatsApp; un pago, o hasta 3 meses sin intereses): Aire $12,150, Tierra $15,120, Fuego $21,510, Agua $23,310.
 - Opciones flexibles: Agua Serena · Paquete 25 clases $4,700 (vigencia 6 meses); Agua Serena · Paquete 50 clases $8,900 (vigencia 1 año).
 - Inscripción: Sin costo hasta el 31 de diciembre de 2026. Desde el 1 de enero de 2027: $300.
+- ¿En qué horario hay clases? De lunes a viernes las clases empiezan de 7:00 a 11:00 y de 17:30 a 20:30; los sábados, de 8:00 a 10:00. Los domingos no hay clases.
+- ¿Aceptan Fitpass, TotalPass o Wellhub? Sí, aceptamos Fitpass, TotalPass y Wellhub. No trabajamos con ClassPass.
 - Cómo se compra: Pagas con tarjeta o PayPal sin crear cuenta, solo con tu correo. Ahí te llega cómo crear tu contraseña para reservar en la app o la web. El plan anual se pide por WhatsApp al +52 33 3806 3361.
 - Dirección: Av. de las Rosas 2921, Chapalita, Guadalajara, Jalisco, CP 44510. WhatsApp: +52 33 3806 3361.
 
@@ -28,10 +30,11 @@ Datos clave:
 - [Inicio](https://www.herazenter.com): el sitio del estudio
 - [Clases](https://www.herazenter.com/classes): qué es cada disciplina y cada clase
 - [Horarios](https://www.herazenter.com/booking-calendar): el calendario de clases para reservar
-- [Políticas](https://www.herazenter.com/politica): reservas, cancelaciones y vigencias
+- [Políticas](https://www.herazenter.com/politica/generalidades): reservas, cancelaciones y vigencias
 - [Preguntas](https://www.herazenter.com/info): preguntas frecuentes del estudio
 
 ## Optional
 
 - [Instagram](https://www.instagram.com/hera.zenter/)
 - [Facebook](https://www.facebook.com/herazenter)
+- [TikTok](https://www.tiktok.com/@hera.zenter)
