@@ -136,7 +136,7 @@
     if (det && det.pendientes && det.pendientes.length) return detallado ? det.pendientes.map(etiquetaAviso).join(' · ') : '⚠ trae pendiente';
     // Por la señal: se sabe que trae y (v3.1) CUÁL, con los códigos que calculó el 🛎️ en el check-in.
     if (!det && t.senal && t.senal.p) return detallado && (t.senal.temas || []).length ? t.senal.temas.map(etiquetaAviso).join(' · ') : '⚠ trae pendiente';
-    if (det && (det.insignias || []).some(function (x) { return x.tipo === 'primera'; })) return '🌱 primera clase';
+    if (det && (det.insignias || []).some(function (x) { return x.tipo === 'primera'; })) return textoPrimera(det);
     if (det && det.agendo) return '💳 quedó en pagar su plan hoy';
     if (det && (det.insignias || []).some(function (x) { return x.tipo === 'cumple'; })) return '🎂 cumple hoy';
     return '';
@@ -465,6 +465,11 @@
   /** Olmo 23-nov: la de PRIMERA clase es pendiente hasta que recepción marque «Compró», «No compró» o «Lo piensa». Olmo 4-dic:
    *  también la del aviso de cobro (💳, `detalle.agendo`: en su muestra «Reservó otra clase» y hoy vino sin plan activo); y
    *  mientras su submenú de «No compró» esté abierto en ESTA pantalla, aunque otra compu ya la haya marcado. */
+  /* Olmo 9-dic: el servidor dice si es «🌱 primera clase · Diagnóstico web» (llegó por primerpaso.herazenter.com). */
+  function textoPrimera(det) {
+    var x = (det.insignias || []).filter(function (y) { return y && y.tipo === 'primera'; })[0];
+    return x && typeof x.texto === 'string' && /^🌱 primera clase( · Diagnóstico web)?$/.test(x.texto) ? x.texto : '🌱 primera clase';
+  }
   function esPrimera(t) { return !!(t && t.detalle && (t.detalle.insignias || []).some(function (x) { return x && x.tipo === 'primera'; })); }
   function esAgendo(t) { return !!(t && !t.market && t.detalle && !t.detalle.market && t.detalle.agendo); }
   function esMuestra(t) { return esPrimera(t) || esAgendo(t); }
@@ -888,7 +893,7 @@
     else if (det && det.sinDetalle) { extra = 'sin detalle → ver en Por resolver'; tipo = 'pendiente'; }
     else if (!det && sn && sn.p) { extra = cual(sn.temas); tipo = 'pendiente'; }   // v3: lo dijo la señal
     else if (eq.length) { extra = textoEquipo(eq[0]); tipo = 'equipo'; }      // informativo: no se cobra
-    else if (det && (det.insignias || []).some(function (x) { return x.tipo === 'primera'; })) { extra = '🌱 primera clase'; tipo = 'primera'; }
+    else if (det && (det.insignias || []).some(function (x) { return x.tipo === 'primera'; })) { extra = textoPrimera(det); tipo = 'primera'; }
     else if (det && det.agendo) { extra = '💳 quedó en pagar su plan hoy'; tipo = 'primera'; }   // Olmo 4-dic
     else if (det && (det.insignias || []).some(function (x) { return x.tipo === 'cumple'; })) { extra = '🎂 cumple hoy'; tipo = 'cumple'; }
     else if ((det && det.market) || (!det && t && t.market)) { extra = dondeMarket(t) === 'en Fitpass' ? '🎟️ hacer su check-in en Fitpass' : '🎟️ registrar su visita ' + dondeMarket(t); tipo = 'market'; }   // revisión 3: la marca de su detalle (TotalPass con contacto propio), no su nombre
