@@ -2,7 +2,7 @@
 <html lang="es-MX">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-twxGLqcy2PL4i9mIuKZnQnl3n1qaYdJcUKnT0wPNUB4=' https://www.googletagmanager.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://www.google.com https://pagead2.googlesyndication.com https://connect.facebook.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.doubleclick.net https://www.google.com https://www.google.com.mx https://www.googleadservices.com https://pagead2.googlesyndication.com https://www.facebook.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.doubleclick.net https://www.google.com https://www.google.com.mx https://www.googleadservices.com https://pagead2.googlesyndication.com https://www.facebook.com https://connect.facebook.net; frame-src https://www.googletagmanager.com https://*.doubleclick.net; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kPVACdKQTTHAEhAfo/Wcuemq6LghJBjPKyxT9t60mDA=' https://www.googletagmanager.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://www.google.com https://pagead2.googlesyndication.com https://connect.facebook.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.doubleclick.net https://www.google.com https://www.google.com.mx https://www.googleadservices.com https://pagead2.googlesyndication.com https://www.facebook.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.doubleclick.net https://www.google.com https://www.google.com.mx https://www.googleadservices.com https://pagead2.googlesyndication.com https://www.facebook.com https://connect.facebook.net; frame-src https://www.googletagmanager.com https://*.doubleclick.net; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F6F1EA">
@@ -187,19 +187,27 @@ section{display:flex;flex-direction:column;gap:var(--dentro)}
 .el-elegir:focus-visible{outline-offset:-3px}
 .el img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:var(--crema)}
 .el .txt{flex:1;display:flex;flex-direction:column;gap:4px;padding:12px 14px 14px}
-.el .rotulo{font-size:22px;display:flex;align-items:center;gap:8px}
+.el .rotulo{font-size:22px;display:flex;align-items:center;gap:8px;color:var(--ct,var(--carbon))}
+.el .ico-el{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--c,var(--carbon))}
+.el .ico-el svg{width:18px;height:18px}
+.el-elegir::after{content:"";order:1;display:block;height:4px;background:var(--c,var(--lino))}
+.el-elegir img{order:0}
+.el-elegir .txt{order:2}
 .el .disc{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
 .el .disc span{display:inline-flex;align-items:center;gap:5px;background:var(--lino);color:var(--carbon);font-size:13px;line-height:1;padding:6px 9px 6px 7px;border-radius:8px;white-space:nowrap}
 .el .disc i{width:8px;height:8px;border-radius:50%;flex:none;background:var(--bg)}
-.el .precio{font-size:14px;color:var(--gris);margin-top:auto;padding-top:4px}
+.el .precio{font-size:14px;color:var(--gris);margin-top:auto;padding-top:4px;line-height:1.3}
+.el .precio .por{display:block;white-space:nowrap}
+.el .doce{display:block;margin-top:3px;font-size:13px;color:var(--gris);white-space:nowrap}
+.el .doce b{font-weight:600;color:var(--carbon)}
 .el .est{margin-top:auto;padding-top:6px;font:italic 16px/1.2 var(--serif);color:var(--carbon)}
 .el .est+.precio{margin-top:0;padding-top:2px}
 .el .precio .num{font-size:19px;font-weight:600;color:var(--carbon)}
 .el:has(.el-elegir:active){transform:scale(.98)}
-.el.si{box-shadow:0 0 0 2px var(--carbon),var(--sombra)}
+.el.si{box-shadow:0 0 0 2px var(--ct,var(--carbon)),var(--sombra)}
 .el .pista{margin-left:auto;flex:none;font:13px/1 var(--sans);color:var(--gris);white-space:nowrap}
 .el.si .pista{display:none}
-.el .marca-el{width:20px;height:20px;border-radius:50%;display:none;place-items:center;flex:none;margin-left:auto;background:var(--carbon)}
+.el .marca-el{width:20px;height:20px;border-radius:50%;display:none;place-items:center;flex:none;margin-left:auto;background:var(--ct,var(--carbon))}
 .el.si .marca-el{display:grid}
 .el .marca-el svg{width:12px;height:12px;fill:none;stroke:var(--marfil);stroke-width:2.4}
 .el .ver{display:flex;align-items:center;gap:7px;width:100%;min-height:44px;padding:0 14px;border-top:1px solid var(--lino);font-size:13px;line-height:1.2;color:var(--carbon);text-align:left;white-space:nowrap;text-underline-offset:3px}
@@ -489,7 +497,7 @@ details>div p{font-size:15px;line-height:1.5}
   <section id="metodo" aria-labelledby="t-metodo">
     <div class="cabeza">
       <h2 class="h2" id="t-metodo">Elige tu <em>elemento</em></h2>
-      <p>Tu elemento decide a qué clases entras. Precio por clase con la membresía de 12 clases.</p>
+      <p>Tu elemento decide a qué clases entras. Con membresía, cada clase cuesta menos entre más clases tomas al mes.</p>
     </div>
     <div class="elementos" id="elementos" role="group" aria-label="Elementos"></div>
   </section>
@@ -675,6 +683,24 @@ function icono(d, cls) {
   const s = document.createElementNS(SVG, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); if (cls) s.setAttribute('class', cls);
   const p = document.createElementNS(SVG, 'path'); p.setAttribute('d', d); s.append(p); return s;
 }
+const EL_VISUAL = {
+  AIRE: { c: '#6F9CCB', t: '#3E6B98', trazo: ['M5.5 9.4h7.8a2.1 2.1 0 1 0-2.1-2.1', 'M5.5 12.6h10.6a2.1 2.1 0 1 1-2.1 2.1', 'M5.5 15.8h4.6'] },
+  TIERRA: { c: '#7A6A4F', t: '#6E5E45', relleno: 'M4.8 16.6 10 8.4l2.8 4.4 1.9-2.4 4.5 6.2Z' },
+  FUEGO: { c: '#E8613C', t: '#B8461E', relleno: 'M12 4.6c.5 2.6 4.3 4.6 4.3 8.6a4.3 4.3 0 0 1-8.6 0c0-2 1-3.2 2-4 .2 1.4.8 2.2 1.6 2.6-.2-2.6.1-5 .7-7.2Z' },
+  AGUA: { c: '#3C8FD6', t: '#2A6AA6', relleno: 'M12 4.8C10 8 7.8 10.6 7.8 13.6a4.2 4.2 0 0 0 8.4 0C16.2 10.6 14 8 12 4.8Z' }
+};
+function iconoEl(e) {
+  const v = EL_VISUAL[e]; if (!v) return null;
+  const s = document.createElementNS(SVG, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+  for (const d of v.trazo || [v.relleno]) { const p = document.createElementNS(SVG, 'path'); p.setAttribute('d', d);
+    if (v.trazo) { p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#fff'); p.setAttribute('stroke-width', '1.9'); p.setAttribute('stroke-linecap', 'round'); }
+    else p.setAttribute('fill', '#fff'); s.append(p); }
+  return h('span', { class: 'ico-el', 'aria-hidden': 'true' }, s);
+}
+function rangoEl(e) {
+  const xs = D.planes.filter(p => p.elemento === e && p.tipo === 'membresia' && !p.largo && p.precioPorClase > 0).map(p => p.precioPorClase);
+  return xs.length ? [Math.min(...xs), Math.max(...xs)] : null;
+}
 const FLECHA = 'M5 12h14M13 6l6 6-6 6', PALOMITA = 'M5 12.5l4.5 4.5L19 7.5', SALE = 'M8 16L16 8M9.5 8H16v6.5';
 const CALENDARIO = 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4';
 function rico(s, datos = {}) {
@@ -794,7 +820,6 @@ function pintarFijo() {
     ...D.planes.map(p => ({ porClase: p.precioPorClase, de: `la ${p.tipoTexto.toLowerCase()} ${nombreEl(p.elemento)} de ${p.clases} clases` })),
     ...(D.anual.filas || []).map(a => ({ porClase: a.porClase, de: `el plan anual ${nombreEl(a.elemento)} de ${a.clases} clases al mes` }))
   ].filter(x => x.porClase > 0).reduce((a, x) => (!a || x.porClase < a.porClase ? x : a), null);
-  // Olmo 9-dic: de ejemplo la trimestral Fuego de 12 (el mínimo, anual Aire 18, se ve demasiado bajo); si no está, el mínimo.
   const ejemplo = D.planes.find(p => p.largo && p.largo.meses === 3 && p.elemento === 'FUEGO' && p.clases === 12 && p.precioPorClase > 0);
   if (ejemplo) llenar('entradaMeta', 'Por ejemplo, ', h('span', { class: 'num' }, pesos(ejemplo.precioPorClase)), ` por clase con la ${ejemplo.tipoTexto.toLowerCase()} ${nombreEl('FUEGO')} de 12 clases al mes.`);
   else if (minimo) llenar('entradaMeta', 'Desde ', h('span', { class: 'num' }, pesos(minimo.porClase)), ` por clase, con ${minimo.de}.`);
@@ -812,16 +837,21 @@ function pintarFijo() {
     const b = h('button', { type: 'button', class: 'el-elegir', 'aria-pressed': 'false' },
       f ? h('img', { src: foto(f, 600, 450), width: '600', height: '450', loading: 'lazy', alt: '' }) : null,
       h('span', { class: 'txt' },
-        h('span', { class: 'rotulo' }, x.nombre, h('span', { class: 'pista', 'aria-hidden': 'true' }, 'Elegir ›'), h('span', { class: 'marca-el' }, icono(PALOMITA))),
+        h('span', { class: 'rotulo' }, iconoEl(e), x.nombre, h('span', { class: 'pista', 'aria-hidden': 'true' }, 'Elegir ›'), h('span', { class: 'marca-el' }, icono(PALOMITA))),
         h('span', { class: 'disc' }, x.disciplinas.map(d => { const i = h('i', { 'aria-hidden': 'true' }); i.style.setProperty('--bg', colorDe(d)[0]); return h('span', null, i, corta(d)); })),
         x.estrella ? h('span', { class: 'est' }, x.estrella) : null,
-        x.doceMembresia ? h('span', { class: 'precio' }, h('span', { class: 'num' }, pesos(x.doceMembresia)), ' por clase') : null));
+        (() => { const r = rangoEl(e);
+          if (r && r[0] !== r[1]) return h('span', { class: 'precio' }, h('span', { class: 'num' }, `${pesos(r[0])}–${pesos(r[1])}`), ' ', h('span', { class: 'por' }, 'por clase'),
+            x.doceMembresia ? h('span', { class: 'doce' }, 'Con 12 al mes: ', h('b', null, pesos(x.doceMembresia))) : null);
+          return x.doceMembresia ? h('span', { class: 'precio' }, h('span', { class: 'num' }, pesos(x.doceMembresia)), ' por clase', h('span', { class: 'doce' }, 'con 12 clases al mes')) : null; })()));
     b.addEventListener('click', () => { if (S.el !== e) elegir({ el: e }); });
     const ds = conHorarios(x.disciplinas);
     const ver = ds.length ? h('button', { type: 'button', class: 'ver', 'aria-haspopup': 'dialog', 'aria-controls': 'agenda', 'aria-label': `Ver horarios de ${x.nombre}` },
       icono(CALENDARIO), 'Ver horarios ›') : null;
     if (ver) ver.addEventListener('click', () => abrirAgenda(e, ver));
-    return h('div', { class: 'el', 'data-el': e }, b, ver); }));
+    const caja = h('div', { class: 'el', 'data-el': e }, b, ver), v = EL_VISUAL[e];
+    if (v) { caja.style.setProperty('--c', v.c); caja.style.setProperty('--ct', v.t); }
+    return caja; }));
   pintarDisciplinas();
   const anualEj = (D.anual.filas || [])[0];
   llenar('largoLetra',
