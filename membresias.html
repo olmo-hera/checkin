@@ -2,7 +2,7 @@
 <html lang="es-MX">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-I+2Qwo5e4zo6jFJusVwJridhtw+uQeA61KyjCAAl3lU=' https://www.googletagmanager.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://www.google.com https://pagead2.googlesyndication.com https://connect.facebook.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.doubleclick.net https://www.google.com https://www.google.com.mx https://www.googleadservices.com https://pagead2.googlesyndication.com https://www.facebook.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.doubleclick.net https://www.google.com https://www.google.com.mx https://www.googleadservices.com https://pagead2.googlesyndication.com https://www.facebook.com https://connect.facebook.net; frame-src https://www.googletagmanager.com https://*.doubleclick.net; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-twxGLqcy2PL4i9mIuKZnQnl3n1qaYdJcUKnT0wPNUB4=' https://www.googletagmanager.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://www.google.com https://pagead2.googlesyndication.com https://connect.facebook.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.doubleclick.net https://www.google.com https://www.google.com.mx https://www.googleadservices.com https://pagead2.googlesyndication.com https://www.facebook.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.doubleclick.net https://www.google.com https://www.google.com.mx https://www.googleadservices.com https://pagead2.googlesyndication.com https://www.facebook.com https://connect.facebook.net; frame-src https://www.googletagmanager.com https://*.doubleclick.net; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F6F1EA">
@@ -794,7 +794,10 @@ function pintarFijo() {
     ...D.planes.map(p => ({ porClase: p.precioPorClase, de: `la ${p.tipoTexto.toLowerCase()} ${nombreEl(p.elemento)} de ${p.clases} clases` })),
     ...(D.anual.filas || []).map(a => ({ porClase: a.porClase, de: `el plan anual ${nombreEl(a.elemento)} de ${a.clases} clases al mes` }))
   ].filter(x => x.porClase > 0).reduce((a, x) => (!a || x.porClase < a.porClase ? x : a), null);
-  if (minimo) llenar('entradaMeta', 'Desde ', h('span', { class: 'num' }, pesos(minimo.porClase)), ` por clase, con ${minimo.de}.`);
+  // Olmo 9-dic: de ejemplo la trimestral Fuego de 12 (el mínimo, anual Aire 18, se ve demasiado bajo); si no está, el mínimo.
+  const ejemplo = D.planes.find(p => p.largo && p.largo.meses === 3 && p.elemento === 'FUEGO' && p.clases === 12 && p.precioPorClase > 0);
+  if (ejemplo) llenar('entradaMeta', 'Por ejemplo, ', h('span', { class: 'num' }, pesos(ejemplo.precioPorClase)), ` por clase con la ${ejemplo.tipoTexto.toLowerCase()} ${nombreEl('FUEGO')} de 12 clases al mes.`);
+  else if (minimo) llenar('entradaMeta', 'Desde ', h('span', { class: 'num' }, pesos(minimo.porClase)), ` por clase, con ${minimo.de}.`);
   const laPrimera = D.primeraVez.reduce((a, x) => (!a || x.precio < a.precio ? x : a), null);
   llenar('primeraLista', D.primeraVez.map(p => {
     const que = String((p.beneficios || [])[0] || '').replace(/^Acceso a u/, 'U');
