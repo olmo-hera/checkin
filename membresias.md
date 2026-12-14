@@ -2,7 +2,7 @@
 
 Estudio boutique de Pilates en Chapalita, Guadalajara: Pilates Reformer, Barre, Pilates Mat y Yoga en grupos de 6 a 7 personas, con coaches certificadas.
 
-Precios al 7 de diciembre de 2026, en pesos mexicanos (MXN). Página: https://checkin.herazenter.com/membresias
+Precios al 14 de diciembre de 2026, en pesos mexicanos (MXN). Página: https://checkin.herazenter.com/membresias
 
 ## Primera visita
 
