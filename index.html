@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iwZO8hQsn/FqwVxYbLui5L/uusPQkyv1qplQYbGgJ+c=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VfP9sJ9JL1MrxavnyB7aMrbtRwuKOgyl6pEcVT5a214=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -298,6 +298,11 @@ button.fila-r:active{background:var(--arena-suave)}
 .cuenta-atras{width:240px;height:5px;border-radius:3px;background:var(--crema);overflow:hidden}
 .cuenta-atras i{display:block;height:100%;background:var(--carbon);width:100%}
 .cargando{color:var(--gris);font-size:16px}
+/* Hera Conmigo en «¡Listo!» (14-dic): renglón discreto para membresías, sin emojis (Calma activa). Una sola línea y pegada a
+   los datos: en 1024×768 la tarjeta llena (racha, #, anillo, vigencia) casi no tiene espacio. */
+.conmigo-linea{max-width:820px;font-size:14px;line-height:1.3;color:var(--gris);margin-top:-6px}
+.conmigo-linea::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--terracota);margin-right:8px;vertical-align:middle}
+.conmigo-linea b{color:var(--carbon);font-weight:500}
 
 .toast{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:28px;background:var(--carbon);color:#fff;padding:14px 22px;border-radius:999px;font-size:16px;display:none;z-index:30;max-width:90vw;text-align:center}
 .toast.ver{display:block;animation:entra .2s}
@@ -761,6 +766,7 @@ button.fila-r:active{background:var(--arena-suave)}
   <div class="datos" id="eDatos"></div>
   <div id="eAviso"></div>
   <div id="ePago"></div>
+  <div id="eConmigo"></div>
   <div id="eQR"></div>
   <div class="cuenta-atras"><i id="eBarra"></i></div>
   <small style="color:#6F6F6F" id="eAyuda">Toca para cerrar · deja el dedo para leer con calma</small>
@@ -1096,7 +1102,7 @@ function mostrarExito(r, c, vistazo = false){
   exitoIns = RE_MARKET.test(r.nombre) ? null : r.ins;
   $('eMedallas').innerHTML = exitoIns ? medallas(exitoIns) : '';
   $('eSub').textContent = `${c.disciplina} · ${hhmm(c.inicio)}${c.coach ? ' con ' + c.coach : ''}`;
-  $('eDatos').innerHTML = '<span class="cargando">…</span>'; $('eAviso').innerHTML = ''; $('ePago').innerHTML = ''; $('eQR').innerHTML = ''; $('ePlan').innerHTML = '';
+  $('eDatos').innerHTML = '<span class="cargando">…</span>'; $('eAviso').innerHTML = ''; $('ePago').innerHTML = ''; $('eQR').innerHTML = ''; $('ePlan').innerHTML = ''; $('eConmigo').innerHTML = '';
   exitoId = vistazo ? null : r.id;                     // F2: la línea de pago solo se pinta en el «¡Listo!» de ESTA reserva
   $('exito').classList.add('abierto');
   if (!vistazo) arrancarCuenta(6000);
@@ -1173,6 +1179,15 @@ function pintarPerfil(p){
   const emoji = { cumple:'🎂 ', hito:'🎉 ' };
   if (p.aviso) $('eAviso').innerHTML = `<div class="aviso" style="--c:${colores[p.aviso.tipo] || '#788991'}">${emoji[p.aviso.tipo] || ''}${esc(p.aviso.texto)}</div>`;
   if (p.qr) { pintarQR(p.qr); if (!exitoVistazo) arrancarCuenta(10000); }
+  $('eConmigo').innerHTML = lineaConmigo(p, exitoVistazo);
+}
+/* Segundo canal de Hera Conmigo (14-dic): tras el check-in de una MEMBRESÍA. `p.tipo` sale de la orden ACTIVE que manda
+   (elegirOrden: la membresía gana a todo), la misma regla con la que Conmigo deja entrar (conmigo.accesoDe). No en el vistazo
+   de recepción ni en paquetes, marketplace o pruebas. No toca la cuenta atrás. */
+const CONMIGO_URL = 'conmigo.herazenter.com';
+function lineaConmigo(p, vistazo){
+  if (vistazo || !p || p.tipo !== 'membresia') return '';
+  return `<div class="conmigo-linea">Tienes Hera Conmigo: rutinas en video para tus días fuera del estudio. <b>${CONMIGO_URL}</b></div>`;
 }
 /* Cuenta atrás de la tarjeta. Olmo (9-nov): como historia de Instagram, mientras haya un dedo en la tarjeta la barra se
    detiene (para alcanzar a leer) y al soltar sigue desde donde iba; un toque corto la cierra como antes. Con el dedo puesto
