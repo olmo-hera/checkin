@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="https://static.wixstatic.com/media/9d6afa_e930e021d3564d24bc04bdc3e4c172f3~mv2.png/v1/fill/w_32,h_32/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@300;400;500;600&family=Poppins:wght@500;600&family=Questrial&display=swap" rel="stylesheet">
 <!-- Pantalla «Mostrador» (docs/MOSTRADOR.md): quién va llegando, para la compu de recepción. Entra con la misma contraseña
      del kiosco (checkin_clave) y guarda SU token aparte (hera_mostrador_token): no toca el de la tablet. Comparte origen con
      el kiosco: por eso CSP estricta, JS en mostrador.js (script-src 'self'), nada de innerHTML y ningún script de terceros. -->
@@ -294,6 +294,51 @@ div.recuadro{cursor:pointer}
 .recuadro:focus-visible,.recuadro-mas:focus-visible{outline:2px solid var(--terracota);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.recuadro.entra{animation:none}}
 
+/* ---- lista de espera (Olmo 16-dic): piezas de «Calma activa». Con lugar libre, tarjeta protagonista (lino); sin lugar, tarjeta clara */
+.le{display:grid;gap:12px;font-family:Questrial,Jost,Helvetica,Arial,sans-serif;color:var(--carbon)}
+.le h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:26px;line-height:1.1;letter-spacing:0;margin:0 2px}
+.le h2 i,.le-tit i{font-style:italic}
+.le-nota{font-size:13.5px;line-height:1.4;color:#545A5A;margin:0 2px}
+.le-nota.mal{color:#7F2410}
+.le-clase{background:#fff;border-radius:18px;box-shadow:0 1px 2px rgba(66,73,73,.06),0 8px 24px rgba(66,73,73,.07);padding:14px 18px}
+.le-clase.toca{background:#EFE6DA;border:1px solid #E4D6C6;box-shadow:0 1px 2px rgba(66,73,73,.06),0 10px 28px rgba(66,73,73,.10);padding:18px 20px}
+.le-kicker{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
+.le-kicker::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--terracota);flex:none;animation:le-late 2s ease-in-out infinite}
+@keyframes le-late{50%{opacity:.35}}
+.le-cab{display:flex;align-items:baseline;justify-content:space-between;gap:4px 16px;flex-wrap:wrap}
+.le-tit{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:21px;line-height:1.15;color:var(--carbon)}
+.toca .le-tit{font-size:30px}
+.le-hora{font-family:Jost,Helvetica,Arial,sans-serif;font-weight:500;font-size:.82em;font-variant-numeric:tabular-nums}
+.le-datos{font-size:14.5px;line-height:1.4}
+.le-datos b{font-family:Jost,Helvetica,Arial,sans-serif;font-weight:600;font-variant-numeric:tabular-nums}
+.le-lista{list-style:none;margin-top:8px}
+.le-fila{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid #EFE6DA}
+.toca .le-fila{border-top-color:rgba(66,73,73,.18)}
+.le-num{font-family:Jost,Helvetica,Arial,sans-serif;font-weight:500;font-size:18px;font-variant-numeric:tabular-nums}
+.le-quien{min-width:0}
+.le-nombre{display:block;font-size:16px;line-height:1.3;color:var(--carbon);overflow-wrap:anywhere}
+a.le-nombre{text-decoration:underline;text-decoration-color:rgba(66,73,73,.4);text-underline-offset:3px}
+.le-paso{display:block;font-size:14px;line-height:1.35;color:#545A5A}
+.toca .le-paso{color:var(--carbon)}
+.le-paso.ojo{color:#7F2410}
+.le-paso.bien{color:#4C5444}
+.le-toca .le-nombre{font-size:20px}
+.le-fila:not(.con-btns){padding:5px 0}
+.le-fila:not(.con-btns) .le-quien{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
+.le-lista .le-fila:last-child{padding-bottom:0}
+.le-cerrada .le-nombre{text-decoration:line-through;text-decoration-color:rgba(66,73,73,.5)}
+.le-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.le-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(66,73,73,.6);background:transparent;color:var(--carbon);font-family:Questrial,Jost,Helvetica,Arial,sans-serif;font-size:15px;text-decoration:none;white-space:nowrap;touch-action:manipulation}
+.le-btn.pri{background:var(--carbon);border-color:var(--carbon);color:#fff}
+.le-btn.acento{background:var(--terracota);border-color:var(--terracota);color:#fff}
+.le-btn.liga{border-color:transparent;padding:0 8px;text-decoration:underline;text-underline-offset:3px}
+.le-btn:disabled{opacity:.6;cursor:default}
+.le-btn:active:not(:disabled){transform:scale(.98)}
+.le-btn:focus-visible,a.le-nombre:focus-visible{outline:2px solid var(--terracota);outline-offset:2px}
+@media (hover:hover){.le-btn:hover:not(:disabled){filter:brightness(1.06)}}
+@media (max-width:1180px){.le-fila.con-btns{grid-template-columns:26px minmax(0,1fr)}.con-btns .le-btns{grid-column:2;justify-content:flex-start}}
+@media (max-width:640px){.toca .le-tit{font-size:27px}.le-clase.toca{padding:16px}.con-btns .le-btns{grid-column:1 / -1}.con-btns .le-btn:not(.liga){flex:1 1 40%}}
+@media (prefers-reduced-motion:reduce){.le-kicker::before{animation:none}.le-btn:active:not(:disabled){transform:none}}
 /* ---- faltan por llegar: una tarjetita por clase, nombres en chips chicos */
 .proxima{background:#fff;border-radius:14px;box-shadow:var(--sombra);padding:10px 12px;display:flex;flex-direction:column;gap:7px}
 .proxima + .proxima{margin-top:10px}
@@ -443,6 +488,12 @@ a.px-clase:hover{border-bottom-style:solid}
   </header>
   <main class="cuerpo">
     <div class="col">
+      <!-- Lista de espera (Olmo 16-dic): sale solo si alguien espera lugar o si no se pudo leer. -->
+      <section class="le" id="secEspera" aria-labelledby="tEspera" hidden>
+        <h2 id="tEspera">Lista <i>de espera</i></h2>
+        <p class="le-nota" id="notaEspera" hidden></p>
+        <div id="clasesEspera" style="display:grid;gap:12px"></div>
+      </section>
       <section class="seccion resolver" aria-labelledby="tResolver">
         <h2 id="tResolver">Por resolver <span class="cuenta" id="conteoResolver"></span> <small>solo quien trae pendiente o 🎟️ check-in en su plataforma sin confirmar (lo que traía al llegar; sale al cerrarse en Wix)</small></h2>
         <p class="aviso-tablet" id="avisoTablet" role="alert" hidden></p>
@@ -476,10 +527,11 @@ a.px-clase:hover{border-bottom-style:solid}
     <ul class="pie-lista">
       <li><b>Por resolver:</b> arriba, quien ya hizo check-in y trae algo pendiente (sale al cerrarse en Wix o 45 min después de su clase; el 🎟️ marketplace, hasta confirmar su check-in en su plataforma); abajo y en gris, quien aún no llega y trae pendiente.</li>
       <li><b>Faltan por llegar:</b> todas las clases del turno (mañana o tarde). En verde, las que ya llegaron; con ✕, las que no vinieron («Contactar» abre su chat en GHL). Las clases que ya pasaron bajan y quedan en gris.</li>
+      <li><b>Lista de espera:</b> las clases de los próximos 7 días con alguien esperando lugar, en el orden en que se apuntaron. Cuando hay lugar dice a quién le toca: escríbele, marca «Ya le avisé» y, si acepta, agrégala tú en Wix y marca «La agregué». Con «No pudo» le toca a la siguiente. La otra compu ve lo mismo.</li>
       <li><b>Recuadros arriba a la derecha:</b> cada check-in de la tablet por 45 s, del más nuevo arriba, con su hora. Punto verde = la última en llegar; naranja = la anterior.</li>
       <li><b>Ligas:</b> cada nombre abre su ficha en Wix, cada pastilla con «↗» abre dónde se resuelve y el nombre de la clase abre sus reservas de hoy.</li>
       <li><b>«panel aprox.»:</b> check-in marcado en el panel de Wix; la hora es cuando lo vio esta pantalla.</li>
-      <li>Esta pantalla no marca asistencia ni cobra: eso se hace en Wix. El resumen del día sigue en Slack.</li>
+      <li>Esta pantalla no marca asistencia, no cobra, no reserva ni les escribe a las clientas: eso lo haces tú. El resumen del día sigue en Slack.</li>
     </ul>
   </div>
 <section class="leyenda" aria-labelledby="btnLeyenda">
@@ -550,6 +602,7 @@ a.px-clase:hover{border-bottom-style:solid}
 <div class="globo" id="globo" role="tooltip" hidden></div>
 <div class="recuadros" id="recuadros" role="status" aria-live="polite" aria-label="Llegadas de la tablet"></div>
 <!-- Revisión 2 (4-dic): «Guardando…» y los errores de «¿Compró?» para lectores de pantalla (los botones se repintan). -->
+<div class="solo-lector" id="vivoEspera" role="status" aria-live="polite"></div>
 <div class="solo-lector" id="vivoMuestra" role="status" aria-live="polite"></div>
 <script src="mostrador.js"></script>
 </body>

@@ -84,7 +84,7 @@
   var GRACIA_VIGIA_MS = 60000;                 // si pasó 1 min de la hora en que tocaba el sondeo, la pantalla se pone en rojo
   var LATIDO_VIEJO_MS = 20 * 60000;            // Ideas v3: con clases en horario, la tablet lleva más de 20 min sin pedir datos
   var LIDER_VENCE_MS = 90000;                  // la pestaña que avisa debe renovar su candado cada 90 s
-  var TAG_AVISO = 'hera-mostrador', TAG_PENDIENTE = 'hera-mostrador-pend';
+  var TAG_AVISO = 'hera-mostrador', TAG_PENDIENTE = 'hera-mostrador-pend', TAG_ESPERA = 'hera-mostrador-espera';
   var TEXTOS = {
     vacio: 'Todavía no llega nadie hoy.',
     sinProximas: 'Ninguna clase está por empezar.',
@@ -1744,6 +1744,131 @@
     return ps;
   }
 
+  // ------------------------------------------------------------------ lista de espera (Olmo 16-dic; docs/MOSTRADOR.md)
+  // El servidor dice a quién le toca (`paso`); aquí solo se pinta y se manda lo que recepción marca. Nada le escribe a la clienta.
+  var CALENDARIO_WIX = 'https://manage.wix.com/dashboard/' + SITIO_WIX + '/bookings/calendar';
+  var PASOS_ESPERA = { toca: 1, espera: 1, avisada: 1, 'sin-respuesta': 1, escribiendo: 1, ocupado: 1, agregada: 1, 'sin-ver': 1, 'no-pudo': 1, dentro: 1 };
+  /** Las clases del servidor, validadas (lo que no cuadre no se pinta). null = la respuesta no trae lista. */
+  function leerClasesEspera(v) {
+    if (!Array.isArray(v)) return null;
+    return v.filter(function (c) { return c && typeof c.id === 'string' && isFinite(Date.parse(c.inicio)) && Array.isArray(c.espera); }).map(function (c) {
+      return { id: c.id, disciplina: String(c.disciplina || 'Clase').slice(0, 60), inicio: c.inicio, coach: c.coach ? String(c.coach).slice(0, 60) : '', cupo: entero(c.cupo), libres: entero(c.libres),
+        espera: c.espera.filter(function (p) { return p && typeof p.id === 'string' && tiene(PASOS_ESPERA, p.paso); }) };
+    }).filter(function (c) { return c.espera.length; });
+  }
+  function haceMin(iso, ahora) {
+    var m = Math.floor((ahora - Date.parse(iso)) / 60000);
+    if (!isFinite(m)) return '';
+    return m < 1 ? 'hace un momento' : m < 60 ? 'hace ' + m + ' min' : 'hace ' + Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '');
+  }
+  /** Hay algo que hacer ya: a alguien le toca, o lleva 30 min avisada sin contestar. */
+  function pideAtencion(p) { return p.paso === 'toca' || p.paso === 'sin-respuesta'; }
+  function tocaEn(c) { return c.espera.some(pideAtencion); }
+  function faltaLugar(p) { return entero(p.hay) > 0 && p.lugares > p.hay; }
+  /** Las que tienen lugar para alguien, primero; luego, por hora. La que ya empezó sale sola. */
+  function ordenEspera(cs, ahora) {
+    return cs.filter(function (c) { return Date.parse(c.inicio) > ahora; }).sort(function (a, b) { return (tocaEn(b) - tocaEn(a)) || (Date.parse(a.inicio) - Date.parse(b.inicio)); });
+  }
+  function textoPaso(p, c, ahora) {
+    var a = hora(p.en), t;
+    if (p.paso === 'toca') t = 'Le toca.' + (p.en ? ' Abrieron su chat a las ' + a + ' y no se marcó nada.' : '');
+    else if (p.paso === 'escribiendo') t = 'Le están escribiendo desde las ' + a + '. Al terminar, marca qué pasó.';
+    else if (p.paso === 'sin-respuesta') t = 'Le avisaron ' + haceMin(p.en, ahora) + ' y sigue sin marcarse su respuesta. Si no contesta, marca «No pudo» y le toca a la siguiente.';
+    else if (p.paso === 'avisada') t = 'Ya le avisaron a las ' + a + ' · ' + haceMin(p.en, ahora) + '. Falta su respuesta.';
+    else if (p.paso === 'ocupado') t = 'Le avisaron a las ' + a + ', pero ya no hay lugar para ella.';
+    else if (p.paso === 'agregada') t = 'La agregaron a las ' + a + '. Falta que Wix la muestre en la clase.';
+    else if (p.paso === 'sin-ver') t = 'La marcaron agregada a las ' + a + ', pero Wix no la muestra en la clase. Revísala.';
+    else if (p.paso === 'no-pudo') t = 'No pudo · ' + a;
+    else if (p.paso === 'dentro') t = '✓ Ya está en la clase';
+    else t = 'En espera desde ' + cuandoClase(Date.parse(p.desde), ahora);
+    if (faltaLugar(p)) t += ' Pide ' + p.lugares + ' lugares y para ella hay ' + p.hay + '.';
+    else if (p.lugares > 1 && p.paso !== 'dentro' && p.paso !== 'no-pudo') t += (/\.$/.test(t) ? ' Pide ' : ' · pide ') + p.lugares + ' lugares';
+    if (p.wix && p.paso !== 'dentro') t += (/\.$/.test(t) ? '' : '.') + ' Wix se lo está ofreciendo ahora.';
+    return t;
+  }
+  var BOTONES_ESPERA = { toca: ['avisada', 'agregada', 'no-pudo'], escribiendo: ['avisada', 'agregada', 'no-pudo'], avisada: ['agregada', 'no-pudo', 'pendiente'], 'sin-respuesta': ['agregada', 'no-pudo', 'avisada'], ocupado: ['no-pudo', 'pendiente'], agregada: ['pendiente'], 'sin-ver': ['pendiente'], 'no-pudo': ['pendiente'], dentro: [], espera: [] };
+  var TEXTO_ESPERA = { avisada: 'Ya le avisé', agregada: 'La agregué', 'no-pudo': 'No pudo', pendiente: 'Corregir', escribiendo: 'Le están escribiendo' };
+  /** `est` = { clases, leido (ms), falla } o null; `envios` = id → { e, texto, enCurso }; `marcar(persona, e)`. */
+  function pintarEspera(doc, est, ahora, envios, marcar) {
+    var sec = doc.getElementById('secEspera');
+    if (!sec) return;
+    var cs = ordenEspera((est && est.clases) || [], ahora), nota = doc.getElementById('notaEspera'), cont = doc.getElementById('clasesEspera');
+    var act = doc.activeElement, foco = act && act.claveEspera, nodos = {}, acento = false;
+    var txt = !est || !est.falla ? '' : est.leido ? 'No se pudo actualizar. Esto es de las ' + hora(new Date(est.leido).toISOString()) + '; se vuelve a intentar sola.' : 'No se pudo leer la lista de espera. Se vuelve a intentar sola.';
+    var fueron = ((est && est.fueron) || []).map(function (f) { return f.texto; }).join(' ');
+    nota.textContent = [txt, fueron].filter(Boolean).join(' '); nota.hidden = !nota.textContent; nota.className = 'le-nota' + (txt ? ' mal' : '');
+    sec.hidden = !cs.length && nota.hidden;
+    vaciar(cont);
+    var clave = function (n, k) { n.claveEspera = k; nodos[k] = n; return n; };
+    cs.forEach(function (c) {
+      var toca = tocaEn(c), ini = Date.parse(c.inicio), min = Math.ceil((ini - ahora) / 60000), art = el(doc, 'article', 'le-clase' + (toca ? ' toca' : ''));
+      if (toca) art.appendChild(el(doc, 'p', 'le-kicker', !c.espera.some(function (p) { return p.paso === 'toca'; }) ? 'Sin respuesta' : c.libres === 1 ? 'Hay un lugar libre' : 'Hay ' + c.libres + ' lugares libres'));
+      var cab = el(doc, 'div', 'le-cab'), h = el(doc, 'h3', 'le-tit', c.disciplina.replace(/^Pilates\s+/i, '') + ' · ');
+      var cu = cuandoClase(ini, ahora), hh = hora(c.inicio);   // «hoy » en cursiva y la hora en Jost (en la serif, 11:10 se lee II:IO)
+      h.appendChild(el(doc, 'i', null, cu.slice(0, cu.length - hh.length))); h.appendChild(el(doc, 'span', 'le-hora', hh));
+      cab.appendChild(h);
+      var d = el(doc, 'p', 'le-datos');
+      if (c.cupo !== null && c.libres !== null) { d.appendChild(el(doc, 'b', null, (c.cupo - c.libres) + ' de ' + c.cupo)); d.appendChild(el(doc, 'span', null, ' ocupados')); }
+      else d.appendChild(el(doc, 'span', null, 'No se pudo leer el cupo: revísalo en Wix'));
+      if (min <= 180) { d.appendChild(el(doc, 'span', null, ' · empieza en ')); d.appendChild(el(doc, 'b', null, min < 60 ? min + ' min' : Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + (min % 60) + ' min' : ''))); }
+      cab.appendChild(d); art.appendChild(cab);
+      var ul = el(doc, 'ol', 'le-lista');
+      c.espera.forEach(function (p) {
+        var env = envios && tiene(envios, p.id) ? envios[p.id] : null, bs = BOTONES_ESPERA[p.paso], nombre = String(p.nombre || 'Alumna');
+        var li = el(doc, 'li', 'le-fila' + (pideAtencion(p) ? ' le-toca' : '') + (p.paso === 'no-pudo' ? ' le-cerrada' : '') + (bs.length ? ' con-btns' : ''));
+        li.appendChild(el(doc, 'span', 'le-num', p.lugar));
+        var q = el(doc, 'div', 'le-quien');
+        q.appendChild(clave(nombreNodo(doc, nombre, p.ficha, 'le-nombre'), p.id + '|ficha'));
+        q.appendChild(el(doc, 'span', 'le-paso' + (p.paso === 'ocupado' || p.paso === 'sin-ver' || faltaLugar(p) ? ' ojo' : p.paso === 'dentro' ? ' bien' : ''), textoPaso(p, c, ahora)));
+        if (env && !env.enCurso) q.appendChild(el(doc, 'span', 'le-paso ojo', env.texto));
+        li.appendChild(q);
+        if (bs.length) {
+          var g = el(doc, 'div', 'le-btns'), lg = pideAtencion(p) || p.paso === 'escribiendo' || p.paso === 'avisada' || p.paso === 'ocupado' ? ligaGHL(p.tel) : null;
+          var liga = function (texto, url, cls, titulo, k, alPicar) {
+            var a = clave(el(doc, 'a', 'le-btn ' + cls, texto), p.id + '|' + k);
+            a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.setAttribute('title', titulo); g.appendChild(a);
+            if (alPicar && a.addEventListener) a.addEventListener('click', function () { if (marcar) marcar(p, alPicar); });   // la otra compu ve que ya le están escribiendo
+          };
+          if (lg) { liga(p.paso === 'toca' ? 'Escribirle ↗' : 'Su chat ↗', lg, p.paso === 'toca' && !acento ? 'acento' : 'liga', 'Abre su chat en GHL: tú le escribes', 'chat', p.paso === 'toca' ? 'escribiendo' : null); if (p.paso === 'toca') acento = true; }
+          if (p.paso === 'avisada' || p.paso === 'sin-respuesta' || p.paso === 'sin-ver') liga('Agregarla en Wix ↗', CALENDARIO_WIX, 'liga', 'Abre el calendario de Wix: en su clase, agrégala como participante y usa el plan del cliente', 'wix');
+          bs.forEach(function (e) {
+            var b = clave(el(doc, 'button', 'le-btn' + (e === 'pendiente' ? ' liga' : (p.paso === 'toca' || p.paso === 'escribiendo' ? e === 'avisada' : e === 'agregada') ? ' pri' : ''), env && env.enCurso && env.e === e ? 'Guardando…' : p.paso === 'sin-respuesta' && e === 'avisada' ? 'Le volví a escribir' : TEXTO_ESPERA[e]), p.id + '|' + e);
+            b.type = 'button'; b.disabled = !!(env && env.enCurso);
+            b.setAttribute('aria-label', TEXTO_ESPERA[e] + ': ' + nombre);
+            if (b.addEventListener) b.addEventListener('click', function () { if (marcar) marcar(p, e); });
+            g.appendChild(b);
+          });
+          li.appendChild(g);
+        }
+        ul.appendChild(li);
+      });
+      art.appendChild(ul); cont.appendChild(art);
+    });
+    if (foco) {   // el repintado no tira el foco del teclado: al mismo botón o, si ya no está, al nombre
+      var n = nodos[foco] && !nodos[foco].disabled ? nodos[foco] : nodos[String(foco).split('|')[0] + '|ficha'];
+      if (n && n.focus) try { n.focus({ preventScroll: true }); } catch (_) { /* sin foco */ }
+    }
+  }
+  /** Quién pide atención AHORA y no se había avisado en esta pantalla. `vistas` (clave → 0 = le toca; ms = desde cuándo dejó de
+   *  tocarle) se actualiza aquí: si el lugar se ocupó 2 min o más y se vuelve a liberar, se avisa otra vez. */
+  function nuevasEspera(cs, vistas, ahora) {
+    var out = [], hay = {}, k;
+    ordenEspera(cs, ahora).forEach(function (c) { c.espera.forEach(function (p) {
+      if (!pideAtencion(p)) return;
+      var q = p.id + '|' + p.n + '|' + p.paso;
+      hay[q] = 1;
+      if (!tiene(vistas, q) || (vistas[q] && ahora - vistas[q] >= 120000)) out.push({ clase: c, persona: p, clave: q });
+      vistas[q] = 0;
+    }); });
+    for (k in vistas) if (tiene(vistas, k) && !hay[k] && !vistas[k]) vistas[k] = ahora;
+    return out;
+  }
+  function avisoEspera(xs, ahora) {
+    var x = xs[0], mas = xs.length - 1;
+    return { titulo: (x.persona.paso === 'toca' ? 'Hay lugar en ' : 'Sin respuesta para ') + x.clase.disciplina.replace(/^Pilates\s+/i, '') + ' ' + cuandoClase(Date.parse(x.clase.inicio), ahora),
+      cuerpo: (x.persona.paso === 'toca' ? 'Le toca a ' : 'No se ha marcado la respuesta de ') + nombreCorto(x.persona.nombre) + (mas ? ' (y ' + mas + ' más)' : '') + '. Escríbele y márcala en el Mostrador.', tag: TAG_ESPERA, fija: true };
+  }
+
   // ------------------------------------------------------------------ almacenamiento (solo las llaves de esta pantalla)
   function almacen(win) {
     var mem = {}, ok = false;
@@ -2108,14 +2233,112 @@
       alerta = ok ? '' : 'Sin conexión'; ponerTitulo();
     }
     function irClave(msg) {
+      pararEspera();
       clearTimeout(timer); if (worker) worker.postMessage(0); tocaba = 0; estado = null; senalSeg = 0; senalVista = null; pideFresco = false; inicioSenal = 0;
       recuadros = []; pintarRecuadros(doc, recuadros, null); provisionales = {}; confirmadas = {};
       $('vistaLista').hidden = true; $('vistaClave').hidden = false;
       $('errorClave').textContent = msg || '';
       try { $('clave').focus(); } catch (_) {}
     }
+    // ---- lista de espera (Olmo 16-dic): su propio sondeo; no toca el de las llegadas.
+    var esp = null, espTimer = null, espIni = 0, espVistas = null, espEnvios = {}, espMarca = 0;
+    var espPicando = 0;   // botón apretado: repintar entre apretar y soltar se come el clic
+    function pintaEspera() { if (Date.now() - espPicando < 1500) { setTimeout(pintaEspera, 1600); return; } if (!$('vistaLista').hidden) pintarEspera(doc, esp, ahoraMs(), espEnvios, alPicarEspera); }
+    /** «Escribirle» es una liga: primero que abra el chat y luego se marca (marcar repinta y la quitaría a medio clic). */
+    function alPicarEspera(p, e) { if (e === 'escribiendo') setTimeout(function () { marcarEspera(p, e); }, 0); else marcarEspera(p, e); }
+    function programarEspera(seg) { clearTimeout(espTimer); espTimer = setTimeout(function () { leerEspera(); }, Math.max(1, seg) * 1000); }
+    function pararEspera() { clearTimeout(espTimer); esp = null; espVistas = null; espEnvios = {}; espIni = 0; pintarEspera(doc, null, ahoraMs(), {}, null); }
+    /** Los «no se guardó» se quitan solos: en cuanto su marca cambia, ya no espera, o al minuto. */
+    function limpiarEnvios(cs) {
+      var n = {}, id;
+      cs.forEach(function (c) { c.espera.forEach(function (p) { n[p.id] = p.n; }); });
+      for (id in espEnvios) if (tiene(espEnvios, id) && !espEnvios[id].enCurso && (n[id] !== espEnvios[id].n || Date.now() - espEnvios[id].ms > 60000)) delete espEnvios[id];
+    }
+    /** A quien ya se le había avisado y dejó de esperar: Wix la pasó a la clase o ella se salió. Se dice 10 min; no desaparece sin más. */
+    function seFueron(antes, cs, ahora) {
+      var hay = {}, out = ((antes && antes.fueron) || []).filter(function (f) { return ahora - f.ms < 600000; });
+      cs.forEach(function (c) { c.espera.forEach(function (p) { hay[p.id] = 1; }); });
+      ((antes && antes.clases) || []).forEach(function (c) {
+        if (Date.parse(c.inicio) > ahora) c.espera.forEach(function (p) {
+          if (!hay[p.id] && p.n > 0 && p.paso !== 'no-pudo' && p.paso !== 'dentro') out.push({ ms: ahora, texto: String(p.nombre || 'Alumna') + ' ya no espera ' + claseCorta(c) + ': entró a la clase o se salió de la lista. Revísalo en Wix.' });
+        });
+      });
+      return out;
+    }
+    /** Guarda la lista y avisa (cuenco y notificación del sistema) si a alguien le acaba de tocar. La primera lectura no suena, ni
+     *  lo que resulta de picar un botón en ESTA compu (`propia`). → false si no trae lista. */
+    function alLeerEspera(j, propia) {
+      var cs = leerClasesEspera(j && j.clases), t = Date.parse(j && j.ahora) || ahoraMs();
+      if (!cs) return false;
+      if (esp && t < esp.sello) return true;                     // respuesta cruzada: ya se pintó una más nueva
+      var ahora = ahoraMs(), primera = !espVistas;
+      espVistas = espVistas || {};
+      esp = { clases: cs, leido: ahora, sello: t, falla: false, fueron: seFueron(esp, cs, ahora) };
+      var xs = nuevasEspera(cs, espVistas, ahora), soy = xs.length ? lider() : false;
+      if (xs.length && !soy && !propia && !primera) xs.forEach(function (x) { delete espVistas[x.clave]; });   // avisa la otra pestaña; si la cierran, avisa esta
+      limpiarEnvios(cs);
+      if (!cs.some(tocaEn)) cerrarNotificaciones(function (tag) { return tag === TAG_ESPERA; });   // ya la atendieron (aquí o en la otra compu)
+      if (xs.length && !propia && (!primera || enSegundoPlano(doc)) && soy) {
+        var n = avisoEspera(xs, ahora);
+        notificar(n); if (sonidoOn()) sonido.tocar(volumen());
+        if ($('vivoEspera')) $('vivoEspera').textContent = n.titulo + '. ' + n.cuerpo;
+      }
+      pintaEspera();
+      return true;
+    }
+    function leerEspera(fresco) {
+      if (!ls.get(TOKEN_KEY)) return;
+      if (espIni && Date.now() - espIni < TIEMPO_FETCH_MS + 5000) { programarEspera(5); return; }   // ya hay una en camino
+      var ini = espIni = Date.now(), seg = 60;
+      programarEspera(90);                                       // red de seguridad: si la respuesta se pierde, sigue preguntando
+      api('espera', fresco ? { fresco: 1 } : null).then(function (x) {
+        if (espIni !== ini) return;                              // salió de la pantalla
+        if (x.s === 401) { espIni = 0; sesionPerdida(); return; }
+        if (x.s === 429) seg = (x.j && x.j.espera) || 2;
+        else if (x.s === 403 || x.s === 400) seg = 600;          // servidor aún sin publicar: la sección no sale
+        else if (x.s !== 200 || !x.j || !x.j.ok) throw new Error('espera');
+        else if (ini < espMarca) seg = 1;                        // se marcó a alguien mientras venía: ya es vieja
+        else if (alLeerEspera(x.j)) seg = Number(x.j.esperaSeg) || 60;
+        else throw new Error('espera sin lista');
+        espIni = 0; programarEspera(seg);
+      }).catch(function () {
+        if (espIni !== ini) return;
+        espIni = 0; esp = { clases: (esp && esp.clases) || [], leido: (esp && esp.leido) || 0, sello: (esp && esp.sello) || 0, fueron: (esp && esp.fueron) || [], falla: true };
+        pintaEspera(); programarEspera(30);
+      });
+    }
+    function marcarEspera(p, e, intento) {
+      if (!intento && espEnvios[p.id] && espEnvios[p.id].enCurso) return;
+      var tk = ls.get(TOKEN_KEY);
+      espEnvios[p.id] = { e: e, enCurso: true }; pintaEspera();
+      var di = function (t) { if ($('vivoEspera')) $('vivoEspera').textContent = p.nombre + ': ' + t; };
+      // Deja el letrero junto a su nombre; `n` = cómo quedó su marca: si después cambia, el letrero se va.
+      var falla = function (t, n) { espEnvios[p.id] = { e: e, enCurso: false, texto: t, n: n, ms: Date.now() }; di(t); pintaEspera(); };
+      var releer = function () { espMarca = Date.now(); espIni = 0; leerEspera(true); };
+      api('esperaMarca', { id: p.id, n: p.n, e: e }).then(function (x) {
+        if (ls.get(TOKEN_KEY) !== tk) return;                    // salió (o entró otra persona) mientras se guardaba
+        if (x.s === 401) { sesionPerdida(); return; }
+        if (x.s === 429 && (intento || 0) < 3) { setTimeout(function () { if (ls.get(TOKEN_KEY) === tk) marcarEspera(p, e, (intento || 0) + 1); }, 700); return; }
+        if (x.s === 200 && x.j && x.j.ok) {
+          delete espEnvios[p.id]; espMarca = Date.now(); di('guardado, «' + TEXTO_ESPERA[e] + '»');
+          if (alLeerEspera(x.j, true)) programarEspera(Number(x.j.esperaSeg) || 60); else { pintaEspera(); releer(); }
+          return;
+        }
+        if (x.s === 409 && x.j && x.j.error === 'ya-marcada') {
+          var n = p.n + 1;
+          (leerClasesEspera(x.j.clases) || []).forEach(function (c) { c.espera.forEach(function (q) { if (q.id === p.id) n = q.n; }); });
+          espMarca = Date.now(); falla('Ya la marcaron en otra compu: revisa cómo quedó.', n);
+          if (!alLeerEspera(x.j, true)) releer();
+          return;
+        }
+        if (x.s === 409 && x.j && x.j.error === 'no-le-toca') { espMarca = Date.now(); falla('Ya no le toca: el lugar quedó para otra persona.', p.n); if (!alLeerEspera(x.j, true)) releer(); return; }
+        if (x.s === 409) { falla('Ya tiene muchos cambios: anótalo aparte.', p.n); return; }
+        if (x.s === 404) { falla('Ya no espera: entró a la clase o se salió de la lista.', p.n); releer(); return; }
+        falla('No se guardó. Vuelve a intentar.', p.n); releer();
+      }, function () { if (ls.get(TOKEN_KEY) !== tk) return; falla('Sin conexión: no se sabe si se guardó. Se está revisando…', p.n); releer(); });
+    }
     var menuAbierto = false;   // «Opciones» en celular; se cierra al entrar
-    function irLista() { $('vistaClave').hidden = true; $('vistaLista').hidden = false; alerta = ''; avisoSesion = false; ponerTitulo(); menuAbierto = false; menuUi(false); permisoUi(); sonidoUi(); avisosUi(); pintarMedicion(); }
+    function irLista() { $('vistaClave').hidden = true; $('vistaLista').hidden = false; alerta = ''; avisoSesion = false; ponerTitulo(); menuAbierto = false; menuUi(false); permisoUi(); sonidoUi(); avisosUi(); pintarMedicion(); programarEspera(1); }   // la lista de espera, 1 s después: las llegadas van primero
 
     function permisoUi() {
       var b = $('permiso'), nota = $('notaPermiso'), probar = $('probar');
@@ -2172,7 +2395,8 @@
         vivas = vivas.filter(function (v) { return v.tag !== (n.tag || TAG_AVISO); }).concat({ tag: n.tag || TAG_AVISO, n: x });
       } catch (_) {}
     }
-    function cerrarNotificaciones() { vivas.forEach(function (v) { try { v.n.close(); } catch (_) {} }); vivas = []; }
+    /** Sin `cuales`, todas. */
+    function cerrarNotificaciones(cuales) { vivas = vivas.filter(function (v) { if (cuales && !cuales(v.tag)) return true; try { v.n.close(); } catch (_) {} return false; }); }
     /** Se retiró una llegada (Wix no la marcó, o la quitaron): sale del título y de la notificación del sistema (revisión
      *  21-nov M2). Si quedan otras sin ver, el resumen se rehace sin ella y sin sonar; si no, se cierra. */
     function olvidarAviso(id) {
@@ -2181,7 +2405,7 @@
       sinVer = sinVer.filter(function (t) { return t.id !== id; });
       if (sinVer.length === antes) return;
       ponerTitulo();
-      cerrarNotificaciones();
+      cerrarNotificaciones(function (tag) { return tag !== TAG_ESPERA; });   // la de la lista de espera no es de esta llegada
       if (sinVer.length && lider()) notificar(resumenNotificacion(sinVer, { detallado: detallado() }), true);
     }
     /** Notificación del sistema (solo en segundo plano) de lo que ya trae su detalle. El cuenco va aparte (`tanda`). */
@@ -2560,7 +2784,7 @@
       }
     }, 30000);
     // Cuando una clase termina, sus pendientes pasan solos de «Van llegando» a «Se van yendo» (y a los 45 min salen).
-    setInterval(function () { if (estado && !$('vistaLista').hidden) { limpiarProvisionales(); pintar(doc, estado, ahoraMs(), listaProv(), listaRecientes()); } }, 15000);
+    setInterval(function () { if (estado && !$('vistaLista').hidden) { limpiarProvisionales(); pintar(doc, estado, ahoraMs(), listaProv(), listaRecientes()); } if (esp) pintaEspera(); }, 15000);
 
     $('formClave').addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -2601,8 +2825,12 @@
       if (detallado()) ls.set(AVISOS_KEY, 'discreto'); else ls.del(AVISOS_KEY);
       avisosUi();
     });
+    if ($('clasesEspera')) {
+      $('clasesEspera').addEventListener('pointerdown', function () { espPicando = Date.now(); });
+      $('clasesEspera').addEventListener('click', function () { espPicando = 0; }, true);   // en captura: antes que el botón, para que «Guardando…» salga ya
+    }
     if ($('menuBarra')) $('menuBarra').addEventListener('click', function () { menuAbierto = !menuAbierto; menuUi(menuAbierto); });
-    $('actualizar').addEventListener('click', function () { sonido.preparar(); cargar({ fresco: 1 }); });   // a mano: sin la caché de 10 s
+    $('actualizar').addEventListener('click', function () { sonido.preparar(); leerEspera(true); cargar({ fresco: 1 }); });   // a mano: sin la caché de 10 s
     // Leyenda de íconos (Olmo 23-nov): plegable; esta compu recuerda si la dejaron abierta.
     var leyendaUi = function (abierta) {
       var b = $('btnLeyenda'), c = $('leyenda');
@@ -2623,6 +2851,7 @@
       if (enSegundoPlano(doc)) return;
       sinVer = []; ponerTitulo(); permisoUi();   // por si cambiaron el permiso de avisos en los ajustes del navegador
       if (ls.get(TOKEN_KEY) && Date.now() - ultimaCarga > 10000) cargar();
+      if (ls.get(TOKEN_KEY) && esp && ahoraMs() - esp.leido > 60000) leerEspera();
     };
     doc.addEventListener('visibilitychange', alVolver);
     win.addEventListener('focus', alVolver);
@@ -2650,6 +2879,7 @@
     esAgendo: esAgendo, infoMuestra: infoMuestra, textoChipMuestra: textoChipMuestra, fechaSemana: fechaSemana, RAZONES: RAZONES, submenuMuestra: function () { return submenuMuestra; },
     porConfirmarMarket: porConfirmarMarket, marketHecho: marketHecho, botonesMarket: botonesMarket, dondeMarket: dondeMarket,
     marketLocales: marketLocales, editandoMarket: editandoMarket, fijarAlMarcarMarket: function (f) { alMarcarMarket = f; }, esFitpass: esFitpass, FITPASS_ASISTENCIAS: FITPASS_ASISTENCIAS, ligaGHL: ligaGHL, ordenProximas: ordenProximas, porLlegarConTema: porLlegarConTema, ordenRecuadros: ordenRecuadros, RECUADRO_MS: RECUADRO_MS, RECUADROS_VISIBLES: RECUADROS_VISIBLES,
+    leerClasesEspera: leerClasesEspera, pintarEspera: pintarEspera, nuevasEspera: nuevasEspera, avisoEspera: avisoEspera, textoPaso: textoPaso, ordenEspera: ordenEspera,
     apiUrl: apiUrl, hora: hora, claseCorta: claseCorta, TEXTOS: TEXTOS, TOKEN_KEY: TOKEN_KEY, TAG_PENDIENTE: TAG_PENDIENTE, TAG_AVISO: TAG_AVISO };
   if (raiz.document && raiz.location && raiz.fetch && !raiz.HeraMostradorSinArranque) {
     if (raiz.document.readyState === 'loading') raiz.document.addEventListener('DOMContentLoaded', function () { arrancar(raiz); });
