@@ -1840,6 +1840,113 @@
   }
 
   // ------------------------------------------------------------------ arranque
+  // ------------------------------------------------------------------ accesos de coaches (Olmo 15-dic, docs/COACHES.md)
+  /** PIN al azar de 6 números: ni todos iguales ni en escalera (el servidor tampoco los acepta). */
+  function pinNuevo(win) {
+    for (;;) {
+      var a = new Uint32Array(1); win.crypto.getRandomValues(a);
+      if (a[0] >= 4294000000) continue;                          // sin sesgo: 4294 vueltas completas de un millón
+      var p = ('00000' + (a[0] % 1000000)).slice(-6);
+      if (!/^(\d)\1+$/.test(p) && '01234567890'.indexOf(p) < 0 && '09876543210'.indexOf(p) < 0) return p;
+    }
+  }
+  var ERR_ACCESO = { correo: 'Revisa el correo.', nombre: 'Escribe nombre y apellido, sin números.', pin: 'El PIN son 6 números que no sean iguales ni seguidos.',
+    'ya-correo': 'Ese correo ya está en la lista. Busca a la persona abajo y usa «PIN nuevo».', 'ya-nombre': 'Ya hay un acceso con ese nombre.',
+    'no-esta': 'Esa persona ya no está en la lista.', 'con-acceso': 'Primero quítale el acceso.', lleno: 'La lista está llena: borra a quien ya no esté.', despacio: 'Espera un segundo y vuelve a intentar.' };
+  var LIGA_COACHES = 'https://instructores.herazenter.com';
+  function mensajeCoach(nombre, correo, pin) {
+    return 'Hola, ' + String(nombre).split(' ')[0] + '. Aquí ves tus clases y quién viene:\n' + LIGA_COACHES + '\nEntra con tu correo (' + correo + ') y este PIN: ' + pin + '\nEs solo para ti, no lo compartas.';
+  }
+  /** El panel: `api` es el de la pantalla (lleva su token) y `alVencer` la manda a la contraseña. El PIN solo se ve al crearlo. */
+  function panelAccesos(win, api, alVencer) {
+    var doc = win.document, $ = function (id) { return doc.getElementById(id); }, dlg = $('dlgAccesos');
+    if (!dlg || !$('accesos') || typeof dlg.showModal !== 'function') return;
+    var filas = null, nombres = null, editando = null, quitando = null, ocupado = false;
+    function boton(txt, cls, f) { var b = el(doc, 'button', 'chip-btn' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; b.disabled = ocupado; b.addEventListener('click', f); return b; }
+    function decir(txt, mal, mensaje) {
+      var caja = $('acAviso'); vaciar(caja); if (!txt) return;
+      var a = el(doc, 'div', 'ac-aviso' + (mal ? ' mal' : ''), txt); caja.appendChild(a);
+      if (mensaje) {
+        a.appendChild(el(doc, 'pre', '', mensaje));
+        var b = boton('Copiar mensaje', 'primario', function () {
+          win.navigator.clipboard.writeText(mensaje).then(function () { b.textContent = 'Copiado ✓'; }, function () { b.textContent = 'Selecciónalo y cópialo'; });
+        });
+        b.disabled = false; a.appendChild(b);
+      }
+      dlg.scrollTop = 0;
+    }
+    function pedir(datos) {
+      ocupado = true; pintarAccesos(); $('acGuardar').disabled = true;
+      return api('accesosCoach', datos).then(function (x) {
+        if (x.s === 401) { dlg.close(); alVencer(); return null; }
+        if (x.s === 200 && x.j && x.j.ok) { filas = x.j.filas; nombres = x.j.nombres; return true; }
+        decir(ERR_ACCESO[x.j && x.j.error] || TEXTOS.red, true); return false;
+      }, function () { decir(TEXTOS.red, true); return false; })
+        .then(function (r) { ocupado = false; $('acGuardar').disabled = false; pintarAccesos(); return r; });
+    }
+    function abrirForm(f) {                                        // sin `f` es alta; con `f`, PIN nuevo de esa persona
+      editando = f || null; quitando = null; decir('');
+      $('acForm').hidden = false; $('acNuevo').hidden = true;
+      $('acCampoNombre').hidden = $('acCampoCorreo').hidden = !!f;
+      $('acNombre').value = f ? f.nombre : ''; $('acCorreo').value = f ? f.correo : ''; $('acPin').value = pinNuevo(win);
+      $('acGuardar').textContent = f ? 'Guardar PIN de ' + f.nombre.split(' ')[0] : 'Dar acceso';
+      pintarAccesos(); dlg.scrollTop = 0; (f ? $('acPin') : $('acNombre')).focus();
+    }
+    function cerrarForm() { editando = null; $('acForm').hidden = true; $('acNuevo').hidden = false; $('acPin').value = ''; }
+    function renglon(f) {
+      var li = el(doc, 'li'), q = el(doc, 'div', 'ac-quien'), primero = f.nombre.split(' ')[0];
+      q.appendChild(el(doc, 'b', '', f.nombre)); q.appendChild(el(doc, 'span', '', f.correo));
+      if (f.activo && f.clases === 0) q.appendChild(el(doc, 'span', 'ac-ojo', 'Sin clases en las próximas 3 semanas: revisa si sigue en Hera o si su nombre está igual que en Wix.'));
+      else if (f.activo && f.clases > 0) q.appendChild(el(doc, 'span', '', f.clases === 1 ? '1 clase en las próximas 3 semanas' : f.clases + ' clases en las próximas 3 semanas'));
+      li.appendChild(q);
+      if (quitando === f.correo) {
+        q.appendChild(el(doc, 'span', 'ac-ojo', f.activo ? '¿Quitarle el acceso a ' + primero + '? Ya no podrá ver sus clases.' : '¿Borrar a ' + primero + ' de la lista?'));
+        li.appendChild(boton(f.activo ? 'Sí, quitar' : 'Sí, borrar', 'primario', function () {
+          quitando = null;
+          pedir({ op: f.activo ? 'quitar' : 'borrar', correo: f.correo }).then(function (r) { if (r) decir(f.activo ? f.nombre + ' ya no tiene acceso.' : f.nombre + ' ya no está en la lista.'); });
+        }));
+        li.appendChild(boton('No', '', function () { quitando = null; pintarAccesos(); }));
+      } else {
+        if (f.activo && f.pin === false) li.appendChild(boton('Crear PIN', 'primario', function () { cerrarForm(); ponerPin(f.correo, f.nombre, pinNuevo(win), { op: 'pin' }); }));
+        else li.appendChild(boton(f.activo ? 'PIN nuevo' : 'Devolver acceso', '', function () { abrirForm(f); }));
+        li.appendChild(boton(f.activo ? 'Quitar acceso' : 'Borrar', '', function () { quitando = f.correo; cerrarForm(); decir(''); pintarAccesos(); }));
+      }
+      return li;
+    }
+    function pintarAccesos() {
+      var caja = $('acLista'), dl = $('acNombres'); vaciar(caja); vaciar(dl); $('acNuevo').disabled = ocupado;
+      if (!filas) { if (ocupado) caja.appendChild(el(doc, 'p', 'dlg-nota', 'Cargando…')); return; }
+      (nombres || []).forEach(function (n) { var o = el(doc, 'option'); o.value = n; dl.appendChild(o); });
+      var grupo = function (f) { return !f.activo ? 'Sin acceso' : f.pin === false ? 'Falta su PIN' : 'Con acceso'; };
+      ['Falta su PIN', 'Con acceso', 'Sin acceso'].forEach(function (g) {
+        var xs = filas.filter(function (f) { return grupo(f) === g; });
+        if (!xs.length) { if (g === 'Con acceso') caja.appendChild(el(doc, 'p', 'dlg-nota', 'Todavía nadie tiene acceso.')); return; }
+        caja.appendChild(el(doc, 'h3', 'ac-tit', g + ' · ' + xs.length));
+        var ul = el(doc, 'ul', 'ac-filas'); xs.forEach(function (f) { ul.appendChild(renglon(f)); }); caja.appendChild(ul);
+      });
+      if (nombres && nombres.length) caja.appendChild(el(doc, 'p', 'dlg-nota', 'Dan clase estas 3 semanas y no tienen acceso: ' + nombres.join(', ') + '.'));
+    }
+    /** Guarda el PIN y enseña, una sola vez, el mensaje listo para copiar. */
+    function ponerPin(correo, nombre, pin, datos) {
+      datos.correo = correo; datos.pin = pin;
+      return pedir(datos).then(function (r) {
+        if (!r) return;
+        cerrarForm(); decir('Listo. Mándale esto a ' + nombre.split(' ')[0] + ' (el PIN solo se ve ahora):', false, mensajeCoach(nombre, correo, pin));
+      });
+    }
+    $('accesos').addEventListener('click', function () { cerrarForm(); quitando = null; filas = null; decir(''); dlg.showModal(); pedir({ op: 'ver' }); });
+    $('acCerrar').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('close', function () { cerrarForm(); decir(''); });      // el PIN no se queda en la pantalla
+    $('acNuevo').addEventListener('click', function () { abrirForm(null); });
+    $('acCancelar').addEventListener('click', function () { cerrarForm(); decir(''); });
+    $('acOtro').addEventListener('click', function () { $('acPin').value = pinNuevo(win); });
+    $('acForm').addEventListener('submit', function (ev) {
+      ev.preventDefault(); if (ocupado) return;
+      var f = editando, pin = $('acPin').value.trim(), correo = f ? f.correo : $('acCorreo').value.trim().toLowerCase(), nombre = f ? f.nombre : $('acNombre').value.trim().replace(/\s+/g, ' ');
+      ponerPin(correo, nombre, pin, f ? { op: 'pin' } : { op: 'alta', nombre: nombre });
+    });
+  }
+
   function arrancar(win) {
     var doc = win.document, url = apiUrl(win.location), ls = almacen(win), sonido = crearSonido(win, function () { sonidoUi(); });
     // Relojes de la ventana (en las pruebas, unos falsos que no dejan vivo al proceso).
@@ -2502,6 +2609,7 @@
       if (abrir) ls.set(LEYENDA_KEY, '1'); else ls.del(LEYENDA_KEY);
       leyendaUi(abrir);
     });
+    panelAccesos(win, api, function () { ls.del(TOKEN_KEY); irClave(TEXTOS.otraVez); });
     $('salir').addEventListener('click', function () { ls.del(TOKEN_KEY); irClave(''); });
     var alVolver = function () {
       if (enSegundoPlano(doc)) return;
@@ -2522,7 +2630,7 @@
     if (ls.get(TOKEN_KEY)) { irLista(); cargar(); } else irClave('');
   }
 
-  raiz.HeraMostrador = { combinar: combinar, resumenNotificacion: resumenNotificacion, acumular: acumular, nombreCorto: nombreCorto,
+  raiz.HeraMostrador = { pinNuevo: pinNuevo, combinar: combinar, resumenNotificacion: resumenNotificacion, acumular: acumular, nombreCorto: nombreCorto,
     soyLider: soyLider, atrasado: atrasado, tituloDe: tituloDe, conTiempo: conTiempo, pintar: pintar, enSegundoPlano: enSegundoPlano,
     temaDe: temaDe, bloques: bloques, textosLista: textosLista, ligaDe: ligaDe, agrupar: agrupar, cuentaGrupo: cuentaGrupo, avisoTablet: avisoTablet,
     entradasSenal: entradasSenal, deSenal: deSenal, alDirectorio: alDirectorio, cronoDe: cronoDe, muestraReloj: muestraReloj, mejorReloj: mejorReloj,
