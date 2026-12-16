@@ -1852,7 +1852,7 @@
   }
   var ERR_ACCESO = { correo: 'Revisa el correo.', nombre: 'Escribe nombre y apellido, sin números.', pin: 'El PIN son 6 números que no sean iguales ni seguidos.',
     'ya-correo': 'Ese correo ya está en la lista. Busca a la persona abajo y usa «PIN nuevo».', 'ya-nombre': 'Ya hay un acceso con ese nombre.',
-    'no-esta': 'Esa persona ya no está en la lista.', 'con-acceso': 'Primero quítale el acceso.', lleno: 'La lista está llena: borra a quien ya no esté.', despacio: 'Espera un segundo y vuelve a intentar.' };
+    'no-esta': 'Esa persona ya no está en la lista.', 'con-acceso': 'Primero quítale el acceso.', 'sin-pin': 'Esa persona todavía no tiene PIN: no hay sesión que cerrar.', lleno: 'La lista está llena: borra a quien ya no esté.', despacio: 'Espera un segundo y vuelve a intentar.' };
   var LIGA_COACHES = 'https://instructores.herazenter.com';
   function mensajeCoach(nombre, correo, pin) {
     return 'Hola, ' + String(nombre).split(' ')[0] + '. Aquí ves tus clases y quién viene:\n' + LIGA_COACHES + '\nEntra con tu correo (' + correo + ') y este PIN: ' + pin + '\nEs solo para ti, no lo compartas.';
@@ -1861,7 +1861,7 @@
   function panelAccesos(win, api, alVencer) {
     var doc = win.document, $ = function (id) { return doc.getElementById(id); }, dlg = $('dlgAccesos');
     if (!dlg || !$('accesos') || typeof dlg.showModal !== 'function') return;
-    var filas = null, nombres = null, editando = null, quitando = null, ocupado = false;
+    var filas = null, nombres = null, editando = null, quitando = null, cerrando = null, ocupado = false;
     function boton(txt, cls, f) { var b = el(doc, 'button', 'chip-btn' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; b.disabled = ocupado; b.addEventListener('click', f); return b; }
     function decir(txt, mal, mensaje) {
       var caja = $('acAviso'); vaciar(caja); if (!txt) return;
@@ -1885,7 +1885,7 @@
         .then(function (r) { ocupado = false; $('acGuardar').disabled = false; pintarAccesos(); return r; });
     }
     function abrirForm(f) {                                        // sin `f` es alta; con `f`, PIN nuevo de esa persona
-      editando = f || null; quitando = null; decir('');
+      editando = f || null; quitando = cerrando = null; decir('');
       $('acForm').hidden = false; $('acNuevo').hidden = true;
       $('acCampoNombre').hidden = $('acCampoCorreo').hidden = !!f;
       $('acNombre').value = f ? f.nombre : ''; $('acCorreo').value = f ? f.correo : ''; $('acPin').value = pinNuevo(win);
@@ -1906,10 +1906,18 @@
           pedir({ op: f.activo ? 'quitar' : 'borrar', correo: f.correo }).then(function (r) { if (r) decir(f.activo ? f.nombre + ' ya no tiene acceso.' : f.nombre + ' ya no está en la lista.'); });
         }));
         li.appendChild(boton('No', '', function () { quitando = null; pintarAccesos(); }));
+      } else if (cerrando === f.correo) {
+        q.appendChild(el(doc, 'span', 'ac-ojo', '¿Cerrar la sesión de ' + primero + ' en todos sus dispositivos? Podrá volver a entrar con su mismo PIN.'));
+        li.appendChild(boton('Sí, cerrar', 'primario', function () {
+          cerrando = null;
+          pedir({ op: 'cerrar', correo: f.correo }).then(function (r) { if (r) decir('Listo: ' + f.nombre + ' tiene que volver a entrar con su correo y su PIN.'); });
+        }));
+        li.appendChild(boton('No', '', function () { cerrando = null; pintarAccesos(); }));
       } else {
         if (f.activo && f.pin === false) li.appendChild(boton('Crear PIN', 'primario', function () { cerrarForm(); ponerPin(f.correo, f.nombre, pinNuevo(win), { op: 'pin' }); }));
         else li.appendChild(boton(f.activo ? 'PIN nuevo' : 'Devolver acceso', '', function () { abrirForm(f); }));
-        li.appendChild(boton(f.activo ? 'Quitar acceso' : 'Borrar', '', function () { quitando = f.correo; cerrarForm(); decir(''); pintarAccesos(); }));
+        if (f.activo && f.pin !== false) li.appendChild(boton('Cerrar sesión', '', function () { cerrando = f.correo; quitando = null; cerrarForm(); decir(''); pintarAccesos(); }));
+        li.appendChild(boton(f.activo ? 'Quitar acceso' : 'Borrar', '', function () { quitando = f.correo; cerrando = null; cerrarForm(); decir(''); pintarAccesos(); }));
       }
       return li;
     }
@@ -1934,7 +1942,7 @@
         cerrarForm(); decir('Listo. Mándale esto a ' + nombre.split(' ')[0] + ' (el PIN solo se ve ahora):', false, mensajeCoach(nombre, correo, pin));
       });
     }
-    $('accesos').addEventListener('click', function () { cerrarForm(); quitando = null; filas = null; decir(''); dlg.showModal(); pedir({ op: 'ver' }); });
+    $('accesos').addEventListener('click', function () { cerrarForm(); quitando = cerrando = null; filas = null; decir(''); dlg.showModal(); pedir({ op: 'ver' }); });
     $('acCerrar').addEventListener('click', function () { dlg.close(); });
     dlg.addEventListener('close', function () { cerrarForm(); decir(''); });      // el PIN no se queda en la pantalla
     $('acNuevo').addEventListener('click', function () { abrirForm(null); });
