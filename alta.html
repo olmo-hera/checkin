@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bHrjAMVIO/2r8gh5JPb7PTN+gtUuL64rgKgaPmWDASI=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sKwsnalp4fvCq0m6cB4fRkjjfv51VCIDVIDASc3vmZQ=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -1589,6 +1589,7 @@ const TEXTOS_ALTA = {
   },
   motivos: {
     cancelado: ['Pago cancelado', 'No se cobró nada.'],
+    'sin-confirmar': ['No pudimos confirmar el pago', 'Pasa a recepción, no vuelvas a pagar. Recepción: revisa en Wix (Planes de precios → Pedidos) antes de cobrar otra vez.'],
     pase: ['Se venció el tiempo', 'El pase de pago caduca a los 90 segundos o ya se usó. Empieza otra vez.'],
     usado: ['Ese pase ya se usó', 'Empieza otra vez.'],
     cambio: ['Su cuenta cambió', 'Algo cambió en la cuenta de ese correo mientras tanto. Empieza otra vez.'],
@@ -1688,6 +1689,9 @@ if (PESTANA_APARTE) { const latir = () => { try { localStorage.setItem('hera_alt
  *  altaApp falla al volver de Wix, la pantalla de la app igual recuerda CANCELAR la orden). Cada pago la pone o la quita,
  *  la app la consume al leerla, y manda lo que diga altaApp. */
 const PRUEBA_REC_KEY = 'hera_alta_prueba_rec';
+/** El embudo de la venta que se fue a pagar (id, pantallas y lo que eligió; nada de la clienta). Pagar sale de esta página y en
+ *  memoria se perdía. En `ls`, como la marca y el sello. Dura lo que el recibo; nuevaAlta() lo borra. */
+const EMBUDO_KEY = 'hera_alta_embudo', EMBUDO_MS = 40 * 60000;
 const INACTIVIDAD_MS = 3 * 60000;
 // En «Baja la app» la clienta está en SU celular: no cuenta como inactividad. Tope propio alineado con el del sitio.
 const ABIERTA_MS = 28 * 60000;
@@ -1737,7 +1741,11 @@ const marca = {
 };
 const pruebaRec = { poner(si){ if (si) ls.set(PRUEBA_REC_KEY, '1'); else ls.del(PRUEBA_REC_KEY); },
   tomar(){ const v = ls.get(PRUEBA_REC_KEY) === '1'; ls.del(PRUEBA_REC_KEY); return v; } };
-const venta = { get(){ return ls.get(VENTA_KEY); }, poner(v){ if (typeof v === 'string' && v.length < 2000) ls.set(VENTA_KEY, v); }, quitar(){ ls.del(VENTA_KEY); } };
+const venta = { get(){ return ls.get(VENTA_KEY); }, poner(v){ if (typeof v === 'string' && v.length < 2000) ls.set(VENTA_KEY, v); },
+  /** El sello renovado que trae una respuesta: solo si el guardado sigue siendo el que se mandó (una respuesta tardía no lo
+   *  revive después de borrarlo, ni pisa el de otra venta). */
+  renovar(v, usado){ if (usado && venta.get() === usado) venta.poner(v); },
+  quitar(){ ls.del(VENTA_KEY); } };
 
 /* --------------------------------------------------------------- red */
 function errorAuth(){ const e = new Error('sin-acceso'); e.auth = true; return e; }
@@ -1759,11 +1767,14 @@ async function llamar(accion, datos) {
 }
 /** Llama al API. Si el sello «venta» venció (30 min sin usarse), pide el PIN otra vez y repite la acción una sola vez. */
 async function api(accion, datos = {}) {
-  try { const j = await llamar(accion, datos); if (j && j.venta) venta.poner(j.venta); return j; }
-  catch (e) {
-    if (errDe(e) !== 'venta' || SIN_VENTA.includes(accion)) throw e;
-    await pedirPinOtraVez();
-    const j = await llamar(accion, datos); if (j && j.venta) venta.poner(j.venta); return j;
+  const a = A;
+  for (let otra = false; ; otra = true) {
+    const sello = venta.get();
+    try { const j = await llamar(accion, datos); if (j && j.venta) venta.renovar(j.venta, sello); return j; }
+    catch (e) {
+      if (otra || errDe(e) !== 'venta' || SIN_VENTA.includes(accion) || A !== a) throw e;   // A !== a: esa venta ya terminó
+      if (!venta.get() || venta.get() === sello) await pedirPinOtraVez();                  // si ya hay otro sello, solo se repite
+    }
   }
 }
 const errDe = e => (e && e.resp && e.resp.error) || 'red';
@@ -1783,9 +1794,21 @@ function marcarPaso(p){
   if (['vClave', 'vCargando', 'vPin', 'vBloqueo'].includes(p)) return;
   EMB.ruta.push(p); clearTimeout(embTimer);
   const e = EMB; embTimer = setTimeout(() => {
-    llamar('altaPaso', { embudo: e.id, ruta: e.ruta.slice(), tipo: (A && A.tipo) || '', elemento: (A && A.elemento) || '', clases: A && A.clases != null ? String(A.clases) : '' })
-      .then(j => { if (j && j.venta) venta.poner(j.venta); }).catch(() => {});
+    const sello = venta.get();
+    llamar('altaPaso', { embudo: e.id, ruta: e.ruta.slice(), ...(e.d || elegido()), ...(e.recibo ? { recibo: e.recibo } : {}) })
+      .then(j => { if (j && j.venta) venta.renovar(j.venta, sello); }).catch(() => {});
   }, 600);
+}
+const elegido = () => ({ tipo: (A && A.tipo) || '', elemento: (A && A.elemento) || '', clases: A && A.clases != null ? String(A.clases) : '' });
+/** Antes de irse a pagar. */
+function guardarEmbudo(){ if (EMB) ls.set(EMBUDO_KEY, JSON.stringify({ id: EMB.id, ruta: EMB.ruta, d: elegido(), t: Date.now() })); else ls.del(EMBUDO_KEY); }
+/** Al volver de pagar (solo irApp): el mismo id y su ruta, con el `recibo` para que el servidor compruebe la venta. Deja
+ *  lugar para «vApp» (máx. 80 pantallas). null si no hay, si es viejo o si no se entiende. */
+function leerEmbudo(recibo){
+  try {
+    const x = JSON.parse(ls.get(EMBUDO_KEY) || 'null'), edad = Date.now() - Number(x && x.t);
+    return x && /^V-[A-Z2-9]{8}$/.test(x.id) && Array.isArray(x.ruta) && edad >= 0 && edad < EMBUDO_MS ? { id: x.id, ruta: x.ruta.slice(0, 79), d: x.d, recibo } : null;
+  } catch (_) { return null; }
 }
 
 /* --------------------------------------------------------------- estado (solo en memoria) */
@@ -1794,7 +1817,7 @@ let HOR = null;              // v6: { 'Pilates Reformer': [{ d: 1, h: '07:00' },
 let A = null;                // la alta en curso
 let pila = [];               // vistas para «Atrás»
 let ultimoToque = Date.now(), finTimer = null, reenvioTimer = null, appTimer = null, correoOtraTimer = null;
-function nuevaAlta(){ const v = A && A.vendedora; A = { vendedora: v || null, email: '', sugerencia: null, correoConfirmado: false, reto: null, ult4: '', fallosCel: 0,
+function nuevaAlta(){ const v = A && A.vendedora; ls.del(EMBUDO_KEY); EMB = null; A = { vendedora: v || null, email: '', sugerencia: null, correoConfirmado: false, reto: null, ult4: '', fallosCel: 0,
   verif: null, verifViejo: null, corrige: null, existe: false, nombreV: '', planes: [], pideColonia: false, tipo: null, elemento: null, clases: null, plan: null, repetido: false, recibo: null,
   bienvenida: null, grupo: false, verRegalo: false }; }   // promos fase 1: lo que el SERVIDOR dijo de la Oferta de Bienvenida (solo para enseñar) y la casilla de grupo
 function limpiarCampos(){ ['correo','regNombre','regApellido','regCelular','regColonia','regDia','regMes','regAnio','holaColonia','inicio'].forEach(id => { if ($(id)) $(id).value = ''; });
@@ -1810,7 +1833,8 @@ function ir(v, { apilar = true } = {}){
   $('paso').textContent = [paso, A && A.vendedora && v !== 'vPin' ? Tt('venta', { vendedora: A.vendedora }) : ''].filter(Boolean).join(' · ');
   $('cancelar').hidden = ['vClave','vCargando','vBloqueo','vFin'].includes(v);
   $('cancelar').textContent = Tt(v === 'vApp' ? 'barra.terminar' : 'barra.cancelar');   // ya pagó: solo cierra su sesión
-  if (v !== 'vApp') { clearInterval(appTimer); clearTimeout(correoOtraTimer); }
+  // Si el PIN se pide a media «Baja la app», su cuenta atrás sigue: al volver nadie la arrancaba otra vez y su sesión no se cerraba.
+  if (v !== 'vApp' && !(v === 'vPin' && pinPendiente && pinPendiente.vista === 'vApp')) { clearInterval(appTimer); clearTimeout(correoOtraTimer); }
   $('hoja').hidden = true;   // v5: el panel de condiciones nunca se queda abierto al cambiar de pantalla
   cerrarAgenda(false);       // v6: ni la agenda
   pintarBienFija(v); if (v !== 'vMetodo') marcarPaso(v);
@@ -1843,7 +1867,7 @@ async function entrar(){
 }
 
 /* --------------------------------------------------------------- 0. PIN de recepción */
-let pin = '', pinEnVuelo = false, pinPendiente = null;   // pinPendiente: { vista, ok } cuando se pide a media venta
+let pin = '', pinEnVuelo = false, pinPendiente = null;   // pinPendiente: { vista, ok, p } cuando se pide a media venta
 $('pinTeclado').innerHTML = ['1','2','3','4','5','6','7','8','9','⌫','0','✓'].map(k => `<button data-k="${k}" aria-label="${k === '⌫' ? 'Borrar' : k === '✓' ? 'Listo' : k}">${k}</button>`).join('');
 $('pinTeclado').querySelectorAll('button').forEach(b => b.onclick = () => {
   const k = b.dataset.k;
@@ -1867,20 +1891,23 @@ async function irPin(){
   pantallaPin();
   try { const j = await llamar('altaPin', {}); if (j && j.configurado === false) $('pinError').textContent = Tt('pin.sinPines'); } catch (e) { if (e.auth) return; }
 }
-/** A media venta el sello venció: se pide el PIN y, al aceptarlo, se vuelve a la misma pantalla. */
+/** A media venta el sello venció: se pide el PIN y, al aceptarlo, se vuelve a la misma pantalla. Si ya se está pidiendo, la
+ *  segunda llamada espera el mismo PIN. */
 function pedirPinOtraVez(){
-  return new Promise(ok => {
-    const vista = (document.querySelector('.vista.activa') || {}).id;
-    pinPendiente = { vista, ok };
-    pantallaPin('pin.vencido');
-  });
+  if (pinPendiente) return pinPendiente.p;
+  const pend = pinPendiente = { vista: (document.querySelector('.vista.activa') || {}).id };
+  pend.p = new Promise(ok => { pend.ok = ok; });
+  pantallaPin('pin.vencido');
+  return pend.p;
 }
 async function mandarPin(){
   if (pinEnVuelo || pin.length < 4) return;
   pinEnVuelo = true; $('pinError').textContent = '';
   const intento = pin; pin = ''; pintarPin();                 // el PIN no se queda ni en memoria
+  const a = A;
   try {
     const j = await llamar('altaPin', { pin: intento });
+    if (A !== a) return;                                   // cancelaron mientras contestaba: no se guarda su sello
     venta.poner(j.venta);
     const quien = j.vendedora || '';
     if (pinPendiente) {                                    // la venta sigue; queda a nombre de quien tecleó el PIN ahora
@@ -1891,7 +1918,7 @@ async function mandarPin(){
     A.vendedora = quien;
     await cargarCatalogo();
   } catch (e) {
-    if (e.auth) return;
+    if (e.auth || A !== a) return;
     const er = errDe(e);
     const r = e.resp || {};
     $('pinError').textContent = er === 'pin' ? Tt('pin.pin') + (r.segundos ? ' ' + Tt('pin.espera', { segundos: r.segundos }) : '')
@@ -1958,15 +1985,18 @@ let buscando = false;
 async function buscarCorreo(){
   if (buscando || !A.email) return;
   buscando = true; $('confSi').disabled = true; $('confUsar').disabled = true;
+  const a = A, email = A.email;
   try {
-    const j = await api('altaBuscar', { email: A.email });
+    const j = await api('altaBuscar', { email });
+    // Corrigió su correo mientras se buscaba: esta respuesta (y su reto) es del correo anterior.
+    if (A !== a || A.email !== email) return;
     A.correoConfirmado = true; A.reto = j.reto;
     if (!j.existe) { irRegistro(); return; }
     if (j.sinContacto) { irCel(); celSinSalida(Tt('cel.sinContacto')); return; }
     if (j.sinTelefono) { irCel(); celSinSalida(Tt('cel.sinTelefono')); return; }
     irCel();
   } catch (e) {
-    if (e.auth) return;
+    if (e.auth || A !== a || A.email !== email) return;
     const er = errDe(e);
     errorAqui(TX.correo.errores[er] ? Tt('correo.errores.' + er) : Tt('correo.errores.red'));
   } finally { buscando = false; $('confSi').disabled = false; $('confUsar').disabled = false; }
@@ -2778,8 +2808,11 @@ async function pagar(){
   const datos = { verif: A.verif, planId: p.planId };       // la vendedora la pone el backend (sello «venta»)
   if (!$('resInicio').hidden && $('inicio').value) datos.inicio = $('inicio').value;
   if (A.repetido) datos.repetido = true;
+  const a = A;
   try {
     const j = await api('altaPase', datos);
+    if (A !== a) return;                             // cancelaron mientras contestaba: no se abre el pago
+    guardarEmbudo();
     $('cargandoTxt').textContent = Tt('cargando.pago'); ir('vCargando', { apilar: false });
     marca.poner(j.base);                             // desde aquí puede quedar una sesión de la clienta en ESE sitio
     ls.del(DIRECTA_KEY); ls.del(PAGO_KEY);           // es una venta: su regreso nunca usa los textos de reserva ni los del pago
@@ -2787,7 +2820,7 @@ async function pagar(){
     if (DEMO) { demoUltimoCorreo = A.email; demoPruebaRec = !!(p.prueba && p.recurrente); }
     navegar(j.url);
   } catch (e) {
-    if (e.auth) return;
+    if (e.auth || A !== a) return;
     const er = errDe(e);
     $('pagar').disabled = false;
     if (er === 'repetido') {
@@ -2809,8 +2842,8 @@ $('pagar').onclick = pagar;
 /* --------------------------------------------------------------- promos fase 1: Oferta de Bienvenida y Dúo/Tribu Hera
    La tablet solo ENSEÑA: cuántas clases regala cada plan (`regalo`) lo pone el backend en el catálogo, y quién tiene
    derecho lo dice el servidor (Wix al verificar, o recepción con su PIN en altaBienvenidaPin); el pase lleva el derecho
-   sellado y el regalo se recalcula ahí con el plan. Nada de esto cambia el precio grande ni el «desde». Fase 1: no se crean
-   órdenes de bono ni cupones (recepción asigna el bono con el aviso de Slack; el grupo lo arma recepción). */
+   sellado y el regalo se recalcula ahí con el plan. Nada de esto cambia el precio grande ni el «desde». El bono lo asigna
+   registrarVenta al confirmar el pago (o recepción, con el aviso de Slack); el grupo lo arma recepción. */
 /** La tabla del regalo, con los `regalo` que el backend le puso a cada plan: [[clases, { paquete, membresia }], …]. */
 function tablaRegalo(){
   const m = new Map();
@@ -2956,7 +2989,8 @@ $('muVolver').onclick = () => irResumen();
 
 /* --------------------------------------------------------------- 4. ya pagó: la app con SU correo exacto */
 async function irApp(recibo){
-  nuevaAlta(); A.recibo = recibo; pila = [];
+  const emb = leerEmbudo(recibo);                  // antes de nuevaAlta(), que lo borra
+  nuevaAlta(); A.recibo = recibo; pila = []; EMB = emb;
   const datos = { appNombre: CFG.appNombre, appCodigo: CFG.appCodigo, correo: 'tu correo' };
   // Revisión v4.1: plan de prueba recurrente → recuadro rojo «hay que CANCELAR esta orden» (no depende de Slack).
   const avisoPrueba = si => { $('appPrueba').hidden = !si; $('appPrueba').textContent = si ? Tt('app.avisoPrueba') : ''; };
