@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VfP9sJ9JL1MrxavnyB7aMrbtRwuKOgyl6pEcVT5a214=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pm5GVWXJQ8Idgk/zPs74Vvvz6bJC84QYMQk7jysjX3U=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -306,6 +306,8 @@ button.fila-r:active{background:var(--arena-suave)}
 
 .toast{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:28px;background:var(--carbon);color:#fff;padding:14px 22px;border-radius:999px;font-size:16px;display:none;z-index:30;max-width:90vw;text-align:center}
 .toast.ver{display:block;animation:entra .2s}
+/* ?dev=1: arriba y sin estorbar toques (abajo están los botones fijos). */
+.prueba{position:fixed;top:calc(4px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap;color:#9A3B2E;background:#FFF6F4;border:1px dashed currentColor;padding:3px 10px;border-radius:999px;pointer-events:none;z-index:40}
 .demo{position:fixed;right:12px;bottom:12px;font-size:12px;color:var(--gris);background:var(--arena-suave);border:1px dashed var(--crema);padding:6px 10px;border-radius:8px}
 .cuenta-v{width:min(860px,100%);display:flex;flex-direction:column;gap:18px}
 #vCuenta .cab{width:min(860px,100%)}
@@ -421,6 +423,11 @@ button.fila-r:active{background:var(--arena-suave)}
 .bol-lugar-et{font-family:Jost,Helvetica,Arial,sans-serif;font-weight:500;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#A97A1F}
 .bol-lugar-num{font-family:Poppins,Helvetica,Arial,sans-serif;font-weight:600;font-size:60px;line-height:1;letter-spacing:-.035em;color:var(--b-terracota);margin:4px 0 2px;font-variant-numeric:tabular-nums}
 .bol-lugar-de{font-family:Jost,Helvetica,Arial,sans-serif;font-weight:500;font-size:15px;line-height:1.2;color:var(--b-carbon)}
+.bol-sin{display:none;font-family:Poppins,Helvetica,Arial,sans-serif;font-weight:600;font-size:20px;line-height:1.2;color:var(--b-terracota)}
+.bol-sin small{display:block;margin-top:6px;font-family:Jost,Helvetica,Arial,sans-serif;font-weight:400;font-size:14px;color:var(--b-carbon)}
+/* Sin dato de hoy (promo.json no llegó): la promo se ve, sin número de lugares. */
+.bol.sin-dato .bol-talon>span,#veloPromo.sin-dato .promo-der{display:none}
+.bol.sin-dato .bol-talon>.bol-sin{display:block}
 .bol-lugar-disp{font-family:Jost,Helvetica,Arial,sans-serif;font-weight:400;font-size:13px;line-height:1.3;letter-spacing:.02em;color:var(--b-gris)}
 
 @media (max-width:800px){
@@ -582,8 +589,9 @@ button.fila-r:active{background:var(--arena-suave)}
             <span class="bol-cta fuerte">Ver mi precio<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span></span>
         </span>
         <span class="bol-talon">
+          <span class="bol-sin">Cupo limitado<small>Pregunta en recepción</small></span>
           <span class="bol-lugar-et">Quedan</span>
-          <span class="bol-lugar-num promoQuedan">29</span>
+          <span class="bol-lugar-num promoQuedan"></span>
           <span class="bol-lugar-de">de <span class="promoTotal">30</span> lugares</span>
         </span>
       </span>
@@ -728,7 +736,7 @@ button.fila-r:active{background:var(--arena-suave)}
         <p>Membresía de 3 meses en un solo pago, con <b>más de 1 mes en beneficios</b>.</p>
       </div>
       <div class="promo-der">
-        <span class="promo-num"><b class="promoQuedan">29</b><small>/<span class="promoTotal">30</span></small></span>
+        <span class="promo-num"><b class="promoQuedan"></b><small>/<span class="promoTotal">30</span></small></span>
         <span class="promo-lug">lugares disponibles</span>
         <span class="puntos-promo" aria-hidden="true"></span>
       </div>
@@ -780,14 +788,17 @@ button.fila-r:active{background:var(--arena-suave)}
    Kiosco de check-in de Hera Zenter.
    Vive en GitHub Pages (Wix bloquea el JavaScript de las páginas que salen de
    una HTTP function) y habla con el API de herazenter.com/_functions/checkinApi.
-   ?dev=1 usa /_functions-dev (el código del Editor, sin publicar).
+   ?dev=1 usa /_functions-dev (el código del Editor, sin publicar), pero contra las reservas REALES.
    En *.localhost habla con el servidor local; en localhost, datos inventados.
    ===================================================================== */
 const DEMO = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const LOCAL = /\.localhost$/.test(location.hostname);
 const DEV = new URLSearchParams(location.search).has('dev');
 const API_URL = LOCAL ? '/_functions/checkinApi' : `https://www.herazenter.com/${DEV ? '_functions-dev' : '_functions'}/checkinApi`;
-const TOKEN_KEY = 'hera_checkin_token', COLA_KEY = 'hera_checkin_cola', CACHE_KEY = 'hera_checkin_hoy', NOREG_KEY = 'hera_checkin_noreg';
+// ?dev=1 vive en el mismo navegador que producción: con llaves propias, lo que quede en cola de una prueba no sale por
+// producción. Las de alta.html (hera_alta_*, hera_reserva_directa, hera_pago_tablet) son las mismas en los dos: las lee esa pestaña.
+const PRE = DEV ? 'dev_' : '';
+const TOKEN_KEY = PRE + 'hera_checkin_token', COLA_KEY = PRE + 'hera_checkin_cola', CACHE_KEY = PRE + 'hera_checkin_hoy', NOREG_KEY = PRE + 'hera_checkin_noreg', PROMO_KEY = PRE + 'hera_checkin_promo';
 const COLORES = { Reformer:'#9A4215', Barre:'#788991', Yoga:'#7F866F', Mat:'#7A6A4F', Jump:'#5D81AC' };
 // Elemento: insignia redonda de su color con un dibujo blanco (flama, gota, montaña, viento).
 const EL = { FUEGO:['var(--fuego)','Fuego','<path fill="#fff" d="M12 4.6c.5 2.6 4.3 4.6 4.3 8.6a4.3 4.3 0 0 1-8.6 0c0-2 1-3.2 2-4 .2 1.4.8 2.2 1.6 2.6-.2-2.6.1-5 .7-7.2Z"/>'],
@@ -965,8 +976,9 @@ function pintarInicio(){
   const sig = siguiente && new Date(siguiente.inicio).getTime() > ahora ? siguiente : null;
   let vacio;
   if (!datosDeHoy() || !fresco()) vacio = 'Sin conexión por ahora.<br><b>Pasa a recepción para tu check-in.</b>';
-  else vacio = `No hay clases por empezar.${sig ? `<br>La siguiente es <b>${esc(sig.disciplina)} a las ${hhmm(sig.inicio)}</b>; aparece 1 hora antes.` : '<br>Por hoy ya no hay más clases. ¡Gracias!'}`;
-  // Bloques por horario: «Ahora» = el primer horario con check-in todavía abierto; «Siguiente» = el horario que sigue.
+  else vacio = `No hay clases por empezar.${sig ? `<br>La siguiente es <b>${esc(sig.disciplina)} a las ${hhmm(sig.inicio)}</b>; aparece aquí ${VENT.aceptarAntes} min antes, a las ${hhmm(abre(sig.inicio))}.` : '<br>Por hoy ya no hay más clases. ¡Gracias!'}`;
+  // Bloques por horario: «Ahora» = el primer horario con check-in todavía abierto; «Siguiente» = los demás que ya
+  // aceptan check-in, un bloque por horario (casi siempre uno).
   // Las que ya pasaron la tolerancia quedan abajo, chiquitas.
   const tarjeta = c => {
     const ya = c.reservas.filter(r => r.llego).length, col = COLORES[c.disciplina] || 'var(--pizarra)', tl = tolerancia(c, ahora);
@@ -983,12 +995,11 @@ function pintarInicio(){
   const porVenir = clases.filter(c => c.abierta && ahora <= fin(c)).sort((x, y) => new Date(x.inicio) - new Date(y.inicio));
   const horarios = [...new Set(porVenir.map(c => c.inicio))];
   const ahoraC = horarios[0] && enMostrar({ inicio: horarios[0] }, ahora) ? porVenir.filter(c => c.inicio === horarios[0]) : [];
-  const sigIni = horarios[ahoraC.length ? 1 : 0];
-  const sigC = sigIni ? porVenir.filter(c => c.inicio === sigIni) : [];
+  const sigs = horarios.slice(ahoraC.length ? 1 : 0);
   const bloque = (cls, titulo, lista) => `<section class="bloque ${cls}"><h3>${titulo}</h3><div class="clases">${lista.map(tarjeta).join('')}</div></section>`;
-  if (!ahoraC.length && sigC.length && datosDeHoy() && fresco()) vacio = 'No hay clase en este momento.<br>Si vienes a la siguiente, ya puedes hacer check-in.';
+  if (!ahoraC.length && sigs.length && datosDeHoy() && fresco()) vacio = 'No hay clase en este momento.<br>Si vienes a la siguiente, ya puedes hacer check-in.';
   let html = ahoraC.length ? bloque('ahora', `Ahora · ${hhmm(ahoraC[0].inicio)}`, ahoraC) : `<div class="vacio">${vacio}</div>`;
-  if (sigC.length) html += bloque('sig', `Siguiente · ${hhmm(sigIni)}`, sigC);
+  if (sigs.length) html += sigs.map(ini => bloque('sig', `Siguiente · ${hhmm(ini)}`, porVenir.filter(c => c.inicio === ini))).join('');
   else if (ahoraC.length && sig) html += `<p class="pista" style="margin-top:0">Siguiente: <b>${esc(sig.disciplina)} a las ${hhmm(sig.inicio)}</b></p>`;
   if (cerradas.length) html += bloque('cerradas', 'Ya pasó la tolerancia · pasa a recepción', cerradas);
   $('clasesAhora').innerHTML = html;
@@ -1052,13 +1063,14 @@ function repintar(){
   if ($('vClase').classList.contains('activa')) pintarClase();
 }
 
+const txtCerrado = c => ahoraMs() < abre(c.inicio) ? `El check-in de esta clase abre a las ${hhmm(abre(c.inicio))}` : 'La tolerancia de 10 min ya terminó. Pasa a recepción, por favor.';
 /** Toque en un nombre: si no ha llegado, check-in; si ya llegó, se quita. Sin ventana de confirmación. */
 function alternar(r, c){
   if (alternar._t && Date.now() - alternar._t < 600 && alternar._id === r.id) return;    // doble toque accidental
   alternar._t = Date.now(); alternar._id = r.id;
   if (r.llego && !checkinAbierto(c, ahoraMs()) && ahoraMs() > new Date(c.inicio).getTime()) toast('Ya tienes check-in. Para cambiarlo, pasa a recepción.');
   else if (r.llego) quitarCheckin(r, c);
-  else if (!checkinAbierto(c, ahoraMs())) toast(ahoraMs() < abre(c.inicio) ? `El check-in de esta clase abre a las ${hhmm(abre(c.inicio))}` : 'La tolerancia de 10 min ya terminó. Pasa a recepción, por favor.');
+  else if (!checkinAbierto(c, ahoraMs())) toast(txtCerrado(c));
   else marcarCheckin(r, c);
 }
 
@@ -1105,7 +1117,10 @@ function mostrarExito(r, c, vistazo = false){
   $('eDatos').innerHTML = '<span class="cargando">…</span>'; $('eAviso').innerHTML = ''; $('ePago').innerHTML = ''; $('eQR').innerHTML = ''; $('ePlan').innerHTML = ''; $('eConmigo').innerHTML = '';
   exitoId = vistazo ? null : r.id;                     // F2: la línea de pago solo se pinta en el «¡Listo!» de ESTA reserva
   $('exito').classList.add('abierto');
-  if (!vistazo) arrancarCuenta(6000);
+  // El vistazo se cierra al soltar; no hereda la cuenta de un «¡Listo!» que siguiera abierto (lo cerraba a media lectura) y tiene
+  // el mismo tope que la pausa: si algo queda recargado en la tablet, sus datos no se quedan en pantalla.
+  if (vistazo) { cuenta = null; clearTimeout(cierre); cierre = setTimeout(cerrarExito, TOPE_PAUSA); }
+  else arrancarCuenta(6000);
   Promise.resolve(pedirPerfil(r.id)).then(p => { if (mio === turno && $('exito').classList.contains('abierto')) pintarPerfil(p); });
 }
 /** Las insignias completas al abrir la tarjeta: cada una en grande y con su nombre. */
@@ -1324,9 +1339,16 @@ function buscar(){
       if (seq === busqSeq && norm($('q').value.trim()) === q) pintarResultados(hits.concat(deCheckins(j.checkins)), j.candidatas || []);
     }).catch(e => {
       if (e.auth || seq !== busqSeq || norm($('q').value.trim()) !== q) return;
-      pintarResultados(hits, false, e.resp && e.resp.error === 'despacio' ? 'Espera unos segundos y vuelve a intentar' : null);
+      pintarResultados(hits, false, e.resp && e.resp.error === 'despacio' ? txtDespacio(e.resp.segundos) : null);
     });
   }, numerico ? 150 : 450);
+}
+/** Freno de búsquedas (429): el servidor dice cuántos segundos faltan (hasta 10 min). Sin ese dato no se promete un tiempo. */
+function txtDespacio(seg){
+  if (!(Number(seg) > 0)) return 'Hubo muchas búsquedas seguidas. Intenta más tarde o pasa a recepción';
+  if (seg < 60) return `Espera unos ${seg < 10 ? '' : Math.ceil(seg) + ' '}segundos y vuelve a intentar`;
+  const m = Math.ceil(seg / 60);
+  return `Espera ${m === 1 ? 'un minuto' : `unos ${m} minutos`} o pasa a recepción`;
 }
 /** bookingIds que encontró el servidor → renglones de la lista local (la tablet ya tiene esas clases). */
 function deCheckins(ids){
@@ -1352,7 +1374,7 @@ function pintarResultados(hits, candidatas, mensaje){
   if (mensaje && !hits.length) html += `<div class="res"><span>${esc(mensaje)}</span></div>`;
   else if (!html) {
     const abreSig = siguiente ? abre(siguiente.inicio) : 0;
-    const pista = !fresco() ? 'Sin conexión por ahora. ' : (abreSig > ahora ? `El check-in abre 90 min antes de cada clase (la siguiente abre a las ${hhmm(abreSig)}). ` : '');
+    const pista = !fresco() ? 'Sin conexión por ahora. ' : (abreSig > ahora ? `El check-in abre ${VENT.aceptarAntes} min antes de cada clase (la siguiente abre a las ${hhmm(abreSig)}). ` : '');
     html = candidatas === null ? '<div class="res"><span class="cargando">Buscando…</span></div>'
       : `<div class="res"><span>No te encontramos${candidatas === false ? ' (sin conexión)' : ''}<small>${pista}Prueba con tu nombre y apellido, o pasa a recepción.</small></span></div>`;
   } else if (candidatas === null) html += '<div class="res"><span class="cargando">Buscando tu cuenta…</span></div>';
@@ -1569,6 +1591,8 @@ function avisoPagoListo(id, caso){
   if (!CASOS_LISTO.includes(caso) || exitoVistazo || exitoId !== id || !$('exito').classList.contains('abierto')) return;
   $('ePago').innerHTML = `<div class="aviso pago-listo" style="--c:#9A4215">${esc(TX_PAGO.listo)}</div>`;
 }
+/** El servidor rechazó ese check-in: si su tarjeta «¡Listo!» sigue abierta, se cierra (no la de otra clienta ni un vistazo). */
+function cerrarListoDe(id){ if (exitoId === id && !exitoVistazo && $('exito').classList.contains('abierto')) cerrarExito(); }
 function bloquePago(){
   const p = cuentaPago;
   if (!p || pagoOculto) return '';
@@ -1785,7 +1809,7 @@ function pintarCuenta(u, opc = {}){
     const dibuja = (id, url) => { const el = $(id); if (el && !el.childElementCount) try { new QRCode(el, { text: url, width: 264, height: 264, colorDark:'#424949', colorLight:'#ffffff', correctLevel: QRCode.CorrectLevel.M }); } catch (_) {} };
     if (u.qr) dibuja('uQrRenovar', u.qr.url);
     if (u.aMembresia) dibuja('uQrMembresia', u.aMembresia.url);
-  }).catch(() => {});
+  }).catch(() => { if (cuentaActual === u) document.querySelectorAll('#uCuerpo .qrs').forEach(e => e.remove()); });   // sin la librería, un cuadro vacío que dice «Escanea»
 }
 function checkinDesdeCuenta(r){
   // Ya se identificó con su celular: check-in directo, y la tablet regresa al inicio (sus datos no se quedan en pantalla)
@@ -1795,6 +1819,7 @@ function checkinDesdeCuenta(r){
   salirCuenta();
   if (!hit) hit = { r: { id: r.id, nombre, ins: null, llego: false }, c: { id: 'x', disciplina: r.disciplina, inicio: r.inicio, coach: r.coach } };
   if (hit.r.llego) toast(`Ya tienes check-in en ${hit.c.disciplina} · ${hhmm(hit.c.inicio)} ✓`);
+  else if (!checkinAbierto(hit.c, ahoraMs())) toast(txtCerrado(hit.c));   // el botón se pintó al consultar; pudo pasar la tolerancia mientras leía
   else marcarCheckin(hit.r, hit.c);
 }
 function salirCuenta(volver = true){
@@ -1906,15 +1931,18 @@ const esperaDe = new Map();                            // bookingId → no antes
 let sinRedHasta = 0, fallasRed = 0, timerCola = null;
 const esperaDeLista = (l, n) => l[Math.min(Math.max(n, 1), l.length) - 1] * 1000;
 const esperaCola = n => esperaDeLista(ESPERAS_COLA, n), esperaRed = n => esperaDeLista(ESPERAS_RED, n);
-// Cronómetro (solo números, para medir en vivo): desfase del reloj de la tablet contra el del servidor como NTP (`srv` =
+// Cronómetro: desfase del reloj de la tablet contra el del servidor como NTP (`srv` =
 // [llegó, salió] en la respuesta; sin el tiempo de proceso), con la respuesta de menor ida y vuelta; se renueva a los 10 min.
-// No cambia `desfase` (la hora de la pantalla y la tolerancia siguen igual).
+// También da el `desfase` de la pantalla, la tolerancia y `ts` (en cargar). Si la muestra nueva no cabe en lo que explican las dos
+// idas y vueltas (+5 s), alguien movió el reloj de la tablet: la muestra vieja ya no sirve aunque fuera más rápida.
 let relojSrv = null;
 function tomarReloj(envio, recibo, srv){
   if (!Array.isArray(srv) || srv.length !== 2 || !srv.every(Number.isFinite)) return;
   const rtt = (recibo - envio) - (srv[1] - srv[0]), off = ((srv[0] - envio) + (srv[1] - recibo)) / 2;
-  if (!(rtt > -100) || !Number.isFinite(off)) return;
-  if (!relojSrv || rtt <= relojSrv.rtt || Date.now() - relojSrv.t > 10 * MIN) relojSrv = { off, rtt: Math.max(0, rtt), t: Date.now() };
+  // Imposible (la hora de la tablet saltó con la petición en vuelo): ni ésta ni la anterior sirven; cargar pide otra.
+  if (!(rtt > -100) || rtt > 20000 || !Number.isFinite(off)) { relojSrv = null; return; }
+  const movido = relojSrv && Math.abs(off - relojSrv.off) > (rtt + relojSrv.rtt) / 2 + 5000;
+  if (!relojSrv || movido || rtt <= relojSrv.rtt || Date.now() - relojSrv.t > 10 * MIN) relojSrv = { off, rtt: Math.max(0, rtt), t: Date.now() };
 }
 const horaSrv = t => Math.round(t + (relojSrv ? relojSrv.off : desfase));
 /** tT = toque, tE = envío (con la hora del servidor), n = intento (1 = el primero). */
@@ -1991,6 +2019,7 @@ async function mandar(op){
         quitarDeCola(op.id, op.tipo); noRegistrado(op, err); esperaDe.delete(op.id);
         // La pantalla regresa a lo que hay en Wix (antes seguía la palomita 15 min aunque Wix lo rechazó).
         locales.delete(op.id); marcarLocal(op.id, op.tipo === 'deshacer');
+        if (op.tipo !== 'deshacer') cerrarListoDe(op.id);          // su «¡Listo!» ya no es cierto
         if (op.tipo !== 'deshacer') toast(`No se pudo registrar a ${op.nombre || 'esta alumna'}. Pasa a recepción, por favor.`);
       } else {
         // Error pasajero (Wix 502, secretos 503…): se reintenta (unos 30 min de respuestas de error) y luego va a la lista.
@@ -2008,24 +2037,32 @@ async function mandar(op){
 }
 
 /* --------------------------------------------------------------- carga */
-async function cargar(){
+/** Las clases con lo que se tocó en esta tablet encima: lo último en cola y, 15 min, lo ya mandado. */
+function conLoTocado(cs){
+  const cola = leerCola();
+  const estado = (id, deWix) => {
+    const ult = [...cola].reverse().find(x => x.id === id);
+    if (ult) return ult.tipo !== 'deshacer';
+    const l = locales.get(id);
+    if (l && Date.now() - l.t < 15 * MIN) { if (l.llego === deWix) locales.delete(id); return l.llego; }
+    return deWix;
+  };
+  return (cs || []).map(c => ({ ...c, reservas: (c.reservas || []).map(r => ({ ...r, llego: estado(r.id, r.llego) })) }));
+}
+async function cargar(otra){
   if (!DEMO && !ls.get(TOKEN_KEY)) { irClave(); return; }
   ultimoIntentoCarga = Date.now();
   try {
     const j = await api('hoy');
     if (j.token) ls.set(TOKEN_KEY, j.token);            // el servidor lo renueva solo
-    if (j.ahora) desfase = Date.parse(j.ahora) - Date.now();
+    // La tablet se durmió o le movieron la hora con «hoy» en vuelo: con esta respuesta no se sabe la hora; se pide otra vez, una vez.
+    if (j.srv && !relojSrv && otra !== true) return cargar(true);
+    // `ahora` es cuando el servidor EMPEZÓ a armar la respuesta (tarda segundos): solo si no mandó `srv`.
+    if (j.srv && relojSrv) desfase = Math.round(relojSrv.off);
+    else if (j.ahora) desfase = Date.parse(j.ahora) - Date.now();
     if (Number.isFinite(j.zonaMin)) ZONA_MIN = j.zonaMin;
     if (j.ventana) VENT = { ...VENT, ...j.ventana };
-    const cola = leerCola();
-    const estado = (id, deWix) => {
-      const ult = [...cola].reverse().find(x => x.id === id);
-      if (ult) return ult.tipo !== 'deshacer';
-      const l = locales.get(id);
-      if (l && Date.now() - l.t < 15 * MIN) { if (l.llego === deWix) locales.delete(id); return l.llego; }
-      return deWix;
-    };
-    clases = (j.clases || []).map(c => ({ ...c, reservas: (c.reservas || []).map(r => ({ ...r, llego: estado(r.id, r.llego) })) }));
+    clases = conLoTocado(j.clases);
     diaCargado = j.dia || 'hoy'; finDiaMs = Date.parse(j.finDia) || (ahoraMs() + 3600e3); siguiente = j.siguiente || null;
     ultimaCargaOk = Date.now(); if (!rachasT && Date.now() - rachasIntento > 2 * 60000) cargarRachas();   // la primera vez (p. ej. recién puesta la contraseña); si falla, cada 2 min a lo más
     ls.set(CACHE_KEY, JSON.stringify({ dia: diaCargado, finDia: finDiaMs, siguiente, clases, desfase, zonaMin: ZONA_MIN, t: ultimaCargaOk }));
@@ -2102,9 +2139,11 @@ $('appBoton').onclick = () => {
 $('appCerrar').onclick = () => $('veloApp').classList.remove('abierto');
 $('veloApp').addEventListener('click', e => { if (e.target.id === 'veloApp') $('veloApp').classList.remove('abierto'); });
 // Olmo 13-nov: promo «Propósito 2027». Los lugares que quedan viven en promo.json (junto a esta página) para cambiarlos
-// sin tocar el kiosco; si no llega, se usa el respaldo de aquí. Precios de la guía de recepción: por elemento y por 8/12/18
+// sin tocar el kiosco. Si no llega, se usa el último dato bueno de HOY (guardado); sin él, la promo sale sin número de lugares
+// (nunca uno fijo: podría prometer lo ya agotado). Un 0 guardado vale hasta que llegue otro dato.
+// Precios de la guía de recepción: por elemento y por 8/12/18
 // clases, [mes a mes, precio de la promo por 3 meses, renovación trimestral]. Beneficio = lo que ahorra + 5 clases a $180.
-const PROMO = { total: 30, quedan: 19, hasta: '2026-12-31' };
+const PROMO = { total: 30, quedan: null, hasta: '2026-12-31', dia: 0 };   // quedan null = no se sabe; dia = ymdLocal() del dato
 const PROMO_PRECIOS = {"AIRE":[[1090,2446,2780],[1350,3027,3440],[1830,4105,4665]],"TIERRA":[[1390,3120,3545],[1680,3771,4285],[2190,4915,5585]],"FUEGO":[[1690,3793,4310],[2390,5364,6095],[3050,6846,7780]],"AGUA":[[1730,3881,4410],[2590,5812,6605],[3390,7608,8645]]};
 const PROMO_CLASES = [8, 12, 18], PROMO_EXTRA = 5 * 180;
 // Color de cada elemento: solo se usa como punto en el selector, nunca como fondo de texto.
@@ -2113,9 +2152,12 @@ const pesosPromo = n => '$' + Number(n).toLocaleString('es-MX');
 let promoEl = 'FUEGO';   // Olmo 13-nov: abre preseleccionado en Fuego
 function ymdLocal() { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
 function pintarPromo() {
-  const vigente = PROMO.quedan > 0 && ymdLocal() <= Number(PROMO.hasta.replace(/-/g, ''));
+  const vigente = PROMO.quedan !== 0 && ymdLocal() <= Number(PROMO.hasta.replace(/-/g, ''));
   $('promoBanner').hidden = !vigente;
   if (!vigente) { $('veloPromo').classList.remove('abierto'); return; }
+  const sinDato = PROMO.quedan === null || PROMO.dia !== ymdLocal();
+  ['promoBanner', 'veloPromo'].forEach(id => $(id).classList.toggle('sin-dato', sinDato));
+  if (sinDato) return;
   const idos = PROMO.total - PROMO.quedan;
   document.querySelectorAll('.promoQuedan').forEach(e => { e.textContent = PROMO.quedan; });
   document.querySelectorAll('.promoTotal').forEach(e => { e.textContent = PROMO.total; });
@@ -2150,11 +2192,15 @@ function pintarPreciosPromo() {
     </div>`;
   }).join('');
 }
+function tomarPromo(j, dia) {
+  if (!j || !Number.isInteger(j.total) || !Number.isInteger(j.quedan) || j.total < 1 || j.total > 200) return false;
+  PROMO.total = j.total; PROMO.quedan = Math.max(0, Math.min(j.quedan, j.total)); PROMO.dia = dia;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(j.hasta || '')) PROMO.hasta = j.hasta;
+  return true;
+}
 function cargarPromo() {
   fetch('promo.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
-    if (!j || !Number.isInteger(j.total) || !Number.isInteger(j.quedan) || j.total < 1 || j.total > 200) return;
-    PROMO.total = j.total; PROMO.quedan = Math.max(0, Math.min(j.quedan, j.total));
-    if (/^\d{4}-\d{2}-\d{2}$/.test(j.hasta || '')) PROMO.hasta = j.hasta;
+    if (tomarPromo(j, ymdLocal())) ls.set(PROMO_KEY, JSON.stringify(PROMO));
   }).catch(() => {}).finally(pintarPromo);
 }
 $('promoBanner').onclick = () => { promoEl = 'FUEGO'; pintarPreciosPromo(); $('veloPromo').classList.add('abierto'); $('veloPromo').querySelector('.hoja').scrollTop = 0; };
@@ -2163,6 +2209,7 @@ $('promoCards').addEventListener('click', e => { const c = e.target.closest('.pr
   $('promoCards').querySelectorAll('.promo-card.elegida').forEach(x => { if (x !== c) x.classList.remove('elegida'); }); c.classList.toggle('elegida'); });
 $('promoCerrar').onclick = () => $('veloPromo').classList.remove('abierto');
 $('veloPromo').addEventListener('click', e => { if (e.target.id === 'veloPromo') $('veloPromo').classList.remove('abierto'); });
+{ const g = leerJSON(PROMO_KEY, null); tomarPromo(g, g && g.dia); }
 pintarPromo(); cargarPromo();
 setInterval(() => { if (!document.hidden) cargarPromo(); }, 5 * 60000);
 cargarRachas();
@@ -2194,6 +2241,7 @@ setInterval(() => {                                          // inactividad: vue
 setInterval(reloj, 10000); reloj();
 setInterval(() => { if (!document.hidden) cargar(); }, REFRESCO_MS);
 setInterval(repintar, 15000);
+setInterval(pintarNoReg, 60000);                             // a las 24 h los nombres se van solos, sin recargar
 setInterval(vaciarCola, 20000);
 window.addEventListener('online', () => { sinRedHasta = 0; fallasRed = 0; vaciarCola(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { cargar(); vaciarCola(); pedirWakeLock(); } });
@@ -2216,15 +2264,16 @@ $('avisoSesion').onclick = () => {
   location.href = URL_ALTA();
 };
 setInterval(pintarAvisoSesion, 5000); window.addEventListener('storage', pintarAvisoSesion); pintarAvisoSesion();
-window.addEventListener('pageshow', e => { if (e.persisted && !DEMO && ls.get('hera_alta_sesion')) location.replace(LOCAL ? '/alta.html' : new URL('alta.html', location.href).href); });   // «Atrás» desde el sitio
+window.addEventListener('pageshow', e => { if (e.persisted && !DEMO && ls.get('hera_alta_sesion')) location.replace(URL_ALTA()); });   // «Atrás» desde el sitio
 // Revisión 9-nov (pestañas): si la marca es RECIENTE, la venta o reserva puede seguir viva en otra pestaña: no se le cierra
 // la sesión a media compra; sale un aviso con botón para cerrarla. Si es vieja (o sin hora), se cierra como antes.
 const marcaT = Number(ls.get('hera_alta_sesion_t') || 0);
-if (!DEMO && ls.get('hera_alta_sesion') && (EN_APP || !marcaAparteReciente())) location.replace(LOCAL ? '/alta.html' : new URL('alta.html', location.href).href);
+if (!DEMO && ls.get('hera_alta_sesion') && (EN_APP || !marcaAparteReciente())) location.replace(URL_ALTA());
 else if (DEMO || ls.get(TOKEN_KEY)) {
   const c = leerJSON(CACHE_KEY, null);
   if (c && c.finDia && Date.now() + (c.desfase || 0) < c.finDia) {
-    clases = c.clases || []; diaCargado = c.dia; finDiaMs = c.finDia; siguiente = c.siguiente || null;
+    clases = conLoTocado(c.clases); diaCargado = c.dia;   // sin red, lo que sigue en cola no se ve como no hecho
+    finDiaMs = c.finDia; siguiente = c.siguiente || null;
     desfase = c.desfase || 0; if (Number.isFinite(c.zonaMin)) ZONA_MIN = c.zonaMin; ultimaCargaOk = c.t || 0;
   }
   ir('vInicio'); pintarInicio(); cargar(); vaciarCola();
@@ -2311,6 +2360,7 @@ function demoDatos(){
   return { clases, perfiles, cuentas };
 }
 if (DEMO) document.body.insertAdjacentHTML('beforeend', '<div class="demo">DEMO · datos inventados · contraseña: demo</div>');
+else if (DEV && !LOCAL) document.body.insertAdjacentHTML('beforeend', '<div class="prueba">PRUEBA · los check-ins son reales</div>');
 </script>
 </body>
 </html>
