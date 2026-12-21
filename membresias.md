@@ -2,7 +2,7 @@
 
 Estudio boutique de Pilates en Chapalita, Guadalajara: Pilates Reformer, Barre, Pilates Mat y Yoga en grupos de 6 a 7 personas, con coaches certificadas.
 
-Precios al 14 de diciembre de 2026, en pesos mexicanos (MXN). Página: https://checkin.herazenter.com/membresias
+Precios al 21 de diciembre de 2026, en pesos mexicanos (MXN). Página: https://checkin.herazenter.com/membresias
 
 ## Primera visita
 
@@ -153,7 +153,7 @@ Con membresía, cada clase extra cuesta $180, igual que la primera clase.
 
 ### ¿En qué horario hay clases?
 
-De lunes a viernes las clases empiezan de 7:00 a 11:00 y de 17:30 a 20:30; los sábados, de 8:00 a 10:00. Los domingos no hay clases.
+De lunes a miércoles las clases empiezan de 7:00 a 11:00 y de 17:30 a 20:30. Los domingos no hay clases.
 
 ### ¿Aceptan Fitpass, TotalPass o Wellhub?
 
