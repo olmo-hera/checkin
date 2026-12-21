@@ -2,7 +2,7 @@
 <html lang="es-MX">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kPVACdKQTTHAEhAfo/Wcuemq6LghJBjPKyxT9t60mDA=' https://www.googletagmanager.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://www.google.com https://pagead2.googlesyndication.com https://connect.facebook.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.doubleclick.net https://www.google.com https://www.google.com.mx https://www.googleadservices.com https://pagead2.googlesyndication.com https://www.facebook.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.doubleclick.net https://www.google.com https://www.google.com.mx https://www.googleadservices.com https://pagead2.googlesyndication.com https://www.facebook.com https://connect.facebook.net; frame-src https://www.googletagmanager.com https://*.doubleclick.net; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-stReSCpB+KwlLZJQ/q5b/a0HbhadrYuCSAZKOC/ikoI=' https://www.googletagmanager.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://www.google.com https://pagead2.googlesyndication.com https://connect.facebook.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.doubleclick.net https://www.google.com https://www.google.com.mx https://www.googleadservices.com https://pagead2.googlesyndication.com https://www.facebook.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.doubleclick.net https://www.google.com https://www.google.com.mx https://www.googleadservices.com https://pagead2.googlesyndication.com https://www.facebook.com https://connect.facebook.net; frame-src https://www.googletagmanager.com https://*.doubleclick.net; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F6F1EA">
@@ -74,7 +74,7 @@ img{display:block;max-width:100%}
 .hamburguesa:active{background:var(--lino)}
 .hamburguesa .cierra,.hamburguesa[aria-expanded="true"] .abre{display:none}
 .hamburguesa[aria-expanded="true"] .cierra{display:block}
-@media (max-width:959px){
+@media (max-width:743.98px){
   .menu{position:absolute;top:100%;left:0;right:0;background:var(--marfil);border-bottom:1px solid var(--linea);box-shadow:0 14px 24px rgba(66,73,73,.10);padding:4px max(var(--margen),env(safe-area-inset-right)) 14px max(var(--margen),env(safe-area-inset-left))}
   .menu:not(.abierto){display:none}
   .menu ul{max-width:1180px;margin:0 auto}
@@ -84,7 +84,7 @@ img{display:block;max-width:100%}
   .reserva{order:2}
   .hamburguesa{order:3}
 }
-@media (max-width:959px) and (scripting:none){
+@media (max-width:743.98px) and (scripting:none){
   :root{--alto-cab:0px}
   .cabecera{position:relative}
   .barra{flex-wrap:wrap}
@@ -94,8 +94,8 @@ img{display:block;max-width:100%}
   .menu li+li{border-top:0}
   .menu a{min-height:44px;font-size:15px}
 }
-@media (max-width:959px) and (prefers-reduced-motion:no-preference){.menu.abierto{animation:bajaMenu .22s var(--suave)}@keyframes bajaMenu{from{opacity:0;transform:translateY(-6px)}}}
-@media (min-width:960px){
+@media (max-width:743.98px) and (prefers-reduced-motion:no-preference){.menu.abierto{animation:bajaMenu .22s var(--suave)}@keyframes bajaMenu{from{opacity:0;transform:translateY(-6px)}}}
+@media (min-width:744px){
   :root{--alto-cab:calc(73px + env(safe-area-inset-top))}
   .barra{gap:20px;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:12px}
   .logo{margin-right:12px}
@@ -106,6 +106,16 @@ img{display:block;max-width:100%}
   .menu a{padding:0 10px;font-size:15px;white-space:nowrap}
   .menu .cuenta{margin-left:auto}
   .menu .cuenta a{padding-right:4px}
+}
+@media (min-width:744px) and (max-width:959px){
+  .barra{gap:12px}
+  .logo{margin-right:4px}
+  .logo svg{height:38px}
+  .menu ul{gap:0}
+  .menu a{padding:0 7px}
+  .menu .cuenta a{min-width:44px;justify-content:center;padding:0 8px}
+  .menu .cuenta .txt-cuenta{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .reserva{padding:0 14px}
 }
 
 .kicker{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gris)}
@@ -453,11 +463,11 @@ details>div p{font-size:15px;line-height:1.5}
         <li><a href="https://www.herazenter.com">Inicio</a></li>
         <li><a href="https://www.herazenter.com/classes">Clases</a></li>
         <li><a href="https://checkin.herazenter.com/membresias" aria-current="page">Membresías</a></li>
-        <li><a href="https://conmigo.herazenter.com/">Conmigo</a></li>
+        <li><a href="https://conmigo.herazenter.com/" target="_blank" rel="noopener">Conmigo<span class="sr"> (se abre en una pestaña nueva)</span></a></li>
         <li><a href="https://www.herazenter.com/event-list">Eventos</a></li>
         <li><a href="https://www.herazenter.com/esfera">Esfera</a></li>
         <li><a href="https://www.herazenter.com/info">Info</a></li>
-        <li class="cuenta"><a href="https://www.herazenter.com/account/my-bookings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c1.4-3.3 4.2-5 7.5-5s6.1 1.7 7.5 5"/></svg>Iniciar sesión</a></li>
+        <li class="cuenta"><a href="https://www.herazenter.com/account/my-bookings" title="Iniciar sesión"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c1.4-3.3 4.2-5 7.5-5s6.1 1.7 7.5 5"/></svg><span class="txt-cuenta">Iniciar sesión</span></a></li>
       </ul>
     </nav>
     <a class="reserva" href="https://www.herazenter.com/booking-calendar">Reserva</a>
@@ -1114,13 +1124,14 @@ function pintarFlexibles() {
   $('flexibles').hidden = !xs.length;
 }
 
-const menuBoton = $('menuBoton'), menu = $('menuSitio'), compu = window.matchMedia('(min-width: 960px)');
+const menuBoton = $('menuBoton'), menu = $('menuSitio'), compu = window.matchMedia('(min-width: 744px)');
 function abrirMenu(si) { menu.classList.toggle('abierto', si); menuBoton.setAttribute('aria-expanded', String(si)); }
 menuBoton.addEventListener('click', () => abrirMenu(menuBoton.getAttribute('aria-expanded') !== 'true'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('abierto')) { abrirMenu(false); menuBoton.focus(); } });
 document.addEventListener('click', e => { if (menu.classList.contains('abierto') && !menu.contains(e.target) && !menuBoton.contains(e.target)) abrirMenu(false); });
 document.addEventListener('focusin', e => { if (menu.classList.contains('abierto') && !menu.contains(e.target) && !menuBoton.contains(e.target)) abrirMenu(false); });
 compu.addEventListener('change', () => abrirMenu(false));
+menu.addEventListener('click', e => { if (e.target.closest && e.target.closest('a')) abrirMenu(false); });
 
 fetch('precios.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => {
   D = j;
