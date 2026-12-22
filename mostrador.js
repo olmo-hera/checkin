@@ -2018,9 +2018,17 @@
       pintarAccesos(); dlg.scrollTop = 0; (f ? $('acPin') : $('acNombre')).focus();
     }
     function cerrarForm() { editando = null; $('acForm').hidden = true; $('acNuevo').hidden = false; $('acPin').value = ''; }
+    function textoUso(f) {
+      if (f.hace == null) return f.pin === false ? 'No la usa: todavía no tiene PIN' : 'No la usa: aún no abre su página';
+      return (f.usa ? 'La usa: la abrió ' : 'No la usa: la abrió por última vez ') + (f.hace === 0 ? 'hoy' : f.hace === 1 ? 'ayer' : 'hace ' + f.hace + ' días');
+    }
     function renglon(f) {
       var li = el(doc, 'li'), q = el(doc, 'div', 'ac-quien'), primero = f.nombre.split(' ')[0];
-      q.appendChild(el(doc, 'b', '', f.nombre)); q.appendChild(el(doc, 'span', '', f.correo));
+      var nom = el(doc, 'b', '', f.nombre), conPunto = f.activo && typeof f.usa === 'boolean';
+      if (conPunto) { var pt = el(doc, 'i', 'ac-punto ' + (f.usa ? 'si' : 'no')); pt.setAttribute('aria-hidden', 'true'); nom.insertBefore(pt, nom.firstChild); }
+      q.appendChild(nom);
+      if (conPunto) q.appendChild(el(doc, 'span', 'ac-uso', textoUso(f)));
+      q.appendChild(el(doc, 'span', '', f.correo));
       if (f.activo && f.clases === 0) q.appendChild(el(doc, 'span', 'ac-ojo', 'Sin clases en las próximas 3 semanas: revisa si sigue en Hera o si su nombre está igual que en Wix.'));
       else if (f.activo && f.clases > 0) q.appendChild(el(doc, 'span', '', f.clases === 1 ? '1 clase en las próximas 3 semanas' : f.clases + ' clases en las próximas 3 semanas'));
       li.appendChild(q);
@@ -2050,6 +2058,15 @@
       var caja = $('acLista'), dl = $('acNombres'); vaciar(caja); vaciar(dl); $('acNuevo').disabled = ocupado;
       if (!filas) { if (ocupado) caja.appendChild(el(doc, 'p', 'dlg-nota', 'Cargando…')); return; }
       (nombres || []).forEach(function (n) { var o = el(doc, 'option'); o.value = n; dl.appendChild(o); });
+      var conUso = filas.filter(function (f) { return f.activo && typeof f.usa === 'boolean'; });
+      if (conUso.length) {
+        var si = conUso.filter(function (f) { return f.usa; }).length, res = el(doc, 'p', 'dlg-nota ac-resumen');
+        [['si', si + ' la usan'], ['no', (conUso.length - si) + ' no la usan']].forEach(function (x) {
+          var s = el(doc, 'span', '', x[1]), pt = el(doc, 'i', 'ac-punto ' + x[0]); pt.setAttribute('aria-hidden', 'true'); s.insertBefore(pt, s.firstChild); res.appendChild(s);
+        });
+        res.appendChild(el(doc, 'span', '', 'Verde: abrió su página en los últimos 14 días. Se empezó a contar en diciembre de 2026.'));
+        caja.appendChild(res);
+      }
       var grupo = function (f) { return !f.activo ? 'Sin acceso' : f.pin === false ? 'Falta su PIN' : 'Con acceso'; };
       ['Falta su PIN', 'Con acceso', 'Sin acceso'].forEach(function (g) {
         var xs = filas.filter(function (f) { return grupo(f) === g; });
