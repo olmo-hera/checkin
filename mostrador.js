@@ -20,7 +20,7 @@
 (function (raiz) {
   'use strict';
   var ZONA = 'America/Mexico_City';
-  var TOKEN_KEY = 'hera_mostrador_token', SONIDO_KEY = 'hera_mostrador_sonido', AVISOS_KEY = 'hera_mostrador_avisos', LIDER_KEY = 'hera_mostrador_lider', LEYENDA_KEY = 'hera_mostrador_leyenda';
+  var TOKEN_KEY = 'hera_mostrador_token', SONIDO_KEY = 'hera_mostrador_sonido', AVISOS_KEY = 'hera_mostrador_avisos', LIDER_KEY = 'hera_mostrador_lider', LEYENDA_KEY = 'hera_mostrador_leyenda', PLEGADA_KEY = 'hera_mostrador_sc_plegada';
   var VOLUMEN_KEY = 'hera_mostrador_volumen';
   var RE_FICHA = /^https:\/\/manage\.wix\.com\/dashboard\/([0-9a-f-]{36})\/contacts\/view\/([0-9a-f-]{36})$/i;
   var SITIO_WIX = '21d18206-19d9-4b9f-9cc4-3c7a471ae6c4', RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -1869,6 +1869,144 @@
       cuerpo: (x.persona.paso === 'toca' ? 'Le toca a ' : 'No se ha marcado la respuesta de ') + nombreCorto(x.persona.nombre) + (mas ? ' (y ' + mas + ' más)' : '') + '. Escríbele y márcala en el Mostrador.', tag: TAG_ESPERA, fija: true };
   }
 
+  // ------------------------------------------------------------------ clases sin canjear (Olmo 22-dic, sinCanjear.js)
+  // Una clase sale de aquí cuando Wix dice que ya está pagada o canjeada, no con el tiempo. El servidor dice qué hacer (`que`);
+  // aquí se pinta, se abre Wix o su chat y se manda «No se cobra» (con motivo y quién). Nada canjea ni cobra desde esta pantalla.
+  var GRUPOS_SC = { resolver: 1, antes: 1, guardada: 1, 'no-se-cobra': 1 }, QUE_SC = { invitada: 1, canjear: 1, pausa: 1, empieza: 1, renueva: 1, 'otra-ficha': 1, cobrar: 1 };
+  var MOTIVOS_SC = { cortesia: 'Cortesía', 'pago-fuera': 'Pagó por fuera' }, TOPE_SC = 4, RE_YMD = /^\d{4}-\d{2}-\d{2}$/;
+  /** Las filas del servidor, validadas (lo que no cuadre no se pinta). null = la respuesta no trae lista. */
+  function leerSinCanjear(v) {
+    if (!Array.isArray(v)) return null;
+    return v.filter(function (f) { return f && typeof f.id === 'string' && isFinite(Date.parse(f.inicio)) && tiene(GRUPOS_SC, f.grupo) && (f.grupo === 'no-se-cobra' || tiene(QUE_SC, f.que)); });
+  }
+  function fechaLargaSc(ymd) {
+    if (!RE_YMD.test(String(ymd || ''))) return '';
+    try { return new Date(ymd + 'T12:00:00Z').toLocaleDateString('es-MX', { timeZone: 'UTC', day: 'numeric', month: 'long' }); } catch (_) { return ymd; }
+  }
+  /** Qué hacer con ella: { t: la instrucción, d: el detalle }. */
+  function textoSinCanjear(f, ahora) {
+    var plan = String(f.plan || 'su plan').slice(0, 60), el_ = fechaLargaSc(f.el), t, d = [], hoy = diaDe(ahora);
+    if (f.grupo === 'no-se-cobra') return { t: (tiene(MOTIVOS_SC, f.motivo) ? MOTIVOS_SC[f.motivo] : 'No se cobra'), d: 'Lo marcó ' + String(f.quien || 'recepción').slice(0, 40) + (isFinite(Date.parse(f.marcada)) ? ', ' + cuandoClase(Date.parse(f.marcada), ahora) : '') };
+    if (f.que === 'canjear') {
+      t = 'Canjear con ' + plan;
+      if (entero(f.faltan)) t = 'Canjear ' + (entero(f.alcanza) || 1) + ' con ' + plan + ' y cobrar ' + f.faltan;
+      if (f.despues) { t += ' o cobrar'; d.push('empezó su plan después de esta clase'); }
+      if (f.sinSaldo) d.push('no se pudo leer cuántas clases le quedan');
+      else if (entero(f.quedan) !== null && plan !== 'su clase muestra') d.push(f.quedan === 1 ? 'le queda 1' : 'le quedan ' + f.quedan);
+      if (f.vence && f.urge) d.push(f.dias <= 0 ? 'vence hoy' : f.dias === 1 ? 'vence mañana' : 'vence el ' + fechaLargaSc(f.vence));
+    } else if (f.que === 'pausa') {
+      if (f.grupo === 'guardada') { t = 'Canjear el ' + el_; d.push('ese día regresa su plan ' + plan); }
+      else if (el_ && f.el <= hoy) { t = 'Reanudar su plan y canjear'; d.push(plan + ' regresaba el ' + el_ + ' y sigue en pausa'); }
+      else if (f.sinFecha) { t = 'Revisar cuándo regresa su plan'; d.push(plan + ' está en pausa; no se pudo leer la fecha'); }
+      else { t = 'Preguntarle cuándo regresa'; d.push(plan + ' está en pausa y no tiene fecha'); }
+    } else if (f.que === 'empieza' || f.que === 'renueva') {
+      var emp = f.que === 'empieza';
+      if (f.grupo === 'guardada') { t = 'Canjear el ' + el_; d.push('ese día ' + (emp ? 'empieza' : 'se renueva') + ' su plan ' + plan); }
+      else { t = 'Canjear con ' + plan; d.push(f.el === hoy ? (emp ? 'su plan empieza hoy' : 'su plan se renueva hoy') : 'su plan debía empezar el ' + el_); }
+    }
+    else if (f.que === 'otra-ficha') { t = 'Canjear con ' + plan; d.push('su plan está en otra ficha con el mismo correo'); if (f.sinSaldo) d.push('no se pudo leer cuántas clases le quedan'); }
+    else if (f.que === 'invitada') { t = '¿Regalo o cobro?'; d.push('es el lugar de su invitada: el suyo ya está pagado'); }
+    else if (f.porque === 'ya-termino') { t = 'Revisar antes de cobrar'; d.push('ese día tenía ' + plan + (f.vence ? ', que terminó el ' + fechaLargaSc(f.vence) : '')); }
+    else { t = f.sinRevisar ? 'Revisar antes de cobrar' : 'Cobrar la clase'; if (!f.sinRevisar || f.porque !== 'sin-plan') d.push(f.porque === 'sin-clases' ? 'ya usó todas las de ' + plan : f.porque === 'no-incluye' ? plan + ' no incluye esta clase' : f.porque === 'vence-antes' ? plan + ' se acaba antes de esta clase' : 'no tiene plan');
+      if (f.sinRevisar) d.push('no se pudo revisar si tenía otro plan'); }
+    if (f.parcial) d.push('ya pagó una parte');
+    if (entero(f.lugares) > 1) d.push(f.lugares + ' lugares');
+    return { t: t, d: d.join(' · ') };
+  }
+  function cuentaSinCanjear(fs) {
+    var c = { resolver: 0, antes: 0, guardada: 0, 'no-se-cobra': 0, tarde: 0 };
+    (fs || []).forEach(function (f) { c[f.grupo]++; if (f.tarde) c.tarde++; });
+    return c;
+  }
+  /** `est` = { filas, leido, falla } o null; `ui` = { plegada, abierto: grupo → 1, envios: id → { enCurso, texto } }; `manos` = { marcar(f), corregir(f), aWix(), repinta() }. */
+  function pintarSinCanjear(doc, est, ahora, ui, manos) {
+    var sec = doc.getElementById('secSinCanjear'), chip = doc.getElementById('chipSinCanjear');
+    if (!sec) return;
+    sec.hidden = !est; if (chip) chip.hidden = !est || !est.leido;
+    if (!est) return;
+    var fs = est.filas || [], c = cuentaSinCanjear(fs), cont = doc.getElementById('gruposSinCanjear'), nota = doc.getElementById('notaSinCanjear'), num = doc.getElementById('numSinCanjear');
+    var act = doc.activeElement, foco = act && act.claveSc, nodos = {}, acento = false;
+    var clave = function (n, k) { n.claveSc = k; nodos[k] = n; return n; };
+    if (chip) {
+      chip.className = 'chip-btn sc-chip' + (c.tarde ? ' tarde' : ''); chip.textContent = c.resolver ? 'Sin canjear: ' + c.resolver : c.antes || c.guardada ? 'Canjes al día' : 'Todo canjeado';
+      chip.setAttribute('aria-label', (c.resolver ? c.resolver + (c.resolver === 1 ? ' clase' : ' clases') + ' sin canjear' + (c.tarde ? ', ' + c.tarde + ' con más de un día' : '') : chip.textContent) + '. Ir a la sección');
+    }
+    vaciar(num);
+    if (est.leido) {
+      if (c.resolver) { num.appendChild(el(doc, 'span', null, c.resolver === 1 ? 'queda' : 'quedan')); num.appendChild(el(doc, 'b', c.tarde ? 'tarde' : null, c.resolver)); }
+      else num.appendChild(el(doc, 'span', null, 'todo al día'));
+    }
+    nota.textContent = !est.falla ? '' : est.leido ? 'No se pudo actualizar. Esto es de las ' + hora(new Date(est.leido).toISOString()) + '; se vuelve a intentar sola.' : 'No se pudo leer qué clases faltan por canjear. Se vuelve a intentar sola.';
+    nota.hidden = !nota.textContent; nota.className = 'le-nota' + (est.falla ? ' mal' : '');
+    // «Ocultar» (Olmo 22-dic): se guardan las tarjetas; el título, cuántas quedan y el aviso de falla se siguen viendo.
+    var pliega = doc.getElementById('btnSinCanjear'), plegada = !!(ui.plegada && fs.length);
+    cont.hidden = plegada;
+    if (pliega) { pliega.hidden = !fs.length; pliega.textContent = plegada ? 'Ver' : 'Ocultar'; pliega.setAttribute('aria-expanded', plegada ? 'false' : 'true'); pliega.setAttribute('aria-label', (plegada ? 'Ver' : 'Ocultar') + ' las clases sin canjear'); }
+    vaciar(cont); ui.nodos = nodos;
+    // Salió a Wix a resolver esta clase (clic normal o con la rueda): al volver se pide fresca hasta que se quite.
+    var alSalir = function (n, f) { if (n.addEventListener) ['click', 'auxclick'].forEach(function (e) { n.addEventListener(e, function () { if (manos) manos.aWix(f); }); }); };
+    var fila = function (f) {
+      var x = textoSinCanjear(f, ahora), nombre = String(f.nombre || 'Alumna').slice(0, 80), env = ui.envios && tiene(ui.envios, f.id) ? ui.envios[f.id] : null;
+      var li = el(doc, 'li', 'sc-fila'), q = el(doc, 'div', 'sc-quien'), g = el(doc, 'div', 'le-btns');
+      var nom = clave(nombreNodo(doc, nombre, f.ficha, 'le-nombre'), f.id + '|ficha'); if (f.ficha) alSalir(nom, f); q.appendChild(nom);
+      q.appendChild(el(doc, 'span', 'le-paso', String(f.disciplina || 'Clase').replace(/^Pilates\s+/i, '').slice(0, 40) + ' · ' + cuandoClase(Date.parse(f.inicio), ahora)));
+      li.appendChild(q);
+      var h = el(doc, 'div', 'sc-que'); h.appendChild(el(doc, 'b', null, x.t)); if (x.d) h.appendChild(el(doc, 'span', 'le-paso' + (f.urge && f.que === 'canjear' ? ' ojo' : ''), x.d.charAt(0).toUpperCase() + x.d.slice(1)));
+      if (env && !env.enCurso && env.texto) h.appendChild(el(doc, 'span', 'le-paso ojo', env.texto));
+      li.appendChild(h);
+      var liga = function (texto, url, cls, titulo, k, wix) {
+        if (!url) return;
+        var a = clave(el(doc, 'a', 'le-btn ' + cls, texto), f.id + '|' + k);
+        a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.setAttribute('title', titulo); a.setAttribute('aria-label', texto.replace(' ↗', '') + ': ' + nombre + ' (abre otra pestaña)');
+        if (wix) alSalir(a, f);
+        g.appendChild(a);
+      };
+      var suya = { nombre: nombre, detalle: { ficha: f.ficha } }, reservas = ligaDe({ destino: 'canjear' }, suya), chat = ligaGHL(f.tel);
+      if (f.grupo !== 'no-se-cobra' && f.grupo !== 'guardada') {
+        // Un solo botón fuerte en toda la sección (el de la primera que se puede canjear); los demás, con contorno.
+        var fuerte = function () { if (acento || f.grupo !== 'resolver') return ''; acento = true; return 'acento'; };
+        if (f.que === 'canjear' || f.que === 'empieza' || f.que === 'renueva') liga('Canjear en Wix ↗', reservas, fuerte(), 'Sus reservas en Wix: ' + DESTINOS.canjear, 'wix', true);
+        else if (f.que === 'otra-ficha') { liga('Ver su otra ficha ↗', RE_FICHA.test(String(f.otra || '')) ? f.otra : null, '', 'La ficha donde está su plan', 'otra', true); liga('Reserva ↗', reservas, 'liga', 'Sus reservas en Wix', 'wix', true); }
+        else if (f.que === 'pausa' && f.el) liga('Ver su plan ↗', ligaDe({ destino: 'suscripciones' }, suya), '', 'Sus suscripciones en Wix', 'plan', true);
+        else if (f.porque === 'ya-termino') { liga('Ver su plan ↗', ligaDe({ destino: 'suscripciones' }, suya), '', 'Sus suscripciones en Wix', 'plan', true); liga('Cobrar ↗', reservas, 'liga', 'Sus reservas en Wix: ' + DESTINOS.cobrar, 'wix', true); }
+        else { liga('Su chat ↗', chat, '', 'Abre su chat en GHL: tú le escribes', 'chat'); liga('Cobrar ↗', reservas, chat ? 'liga' : '', 'Sus reservas en Wix: ' + DESTINOS.cobrar, 'wix', true); }
+      }
+      if (f.grupo === 'guardada') liga('Ver su plan ↗', ligaDe({ destino: 'suscripciones' }, suya), 'liga', 'Sus suscripciones en Wix', 'plan', true);
+      var no = f.grupo === 'no-se-cobra', b = clave(el(doc, 'button', 'le-btn liga', env && env.enCurso ? env.visto || 'Guardando…' : no ? 'Corregir' : 'No se cobra'), f.id + '|no');
+      b.type = 'button'; b.disabled = !!(env && env.enCurso); b.setAttribute('aria-label', (no ? 'Corregir: ' : 'No se cobra: ') + nombre);
+      if (b.addEventListener) b.addEventListener('click', function () { if (manos) (no ? manos.corregir : manos.marcar)(f); });
+      g.appendChild(b); li.appendChild(g);
+      return li;
+    };
+    var de = function (g) { return fs.filter(function (f) { return f.grupo === g; }); };
+    var interruptor = function (caja, k, abierto, texto) {
+      var b = clave(el(doc, 'button', 'le-btn liga sc-mas', texto), 'g|' + k); b.type = 'button'; b.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+      if (b.addEventListener) b.addEventListener('click', function () { if (abierto) delete ui.abierto[k]; else ui.abierto[k] = 1; if (manos) manos.repinta(); });
+      caja.appendChild(b);
+    };
+    var tarjeta = function (g, cls, titulo, cursiva) {
+      var xs = de(g), abierto = tiene(ui.abierto, g), dobla = xs.length > TOPE_SC + 1; if (!xs.length) return;   // por una sola no vale la pena esconder
+      var art = el(doc, 'article', 'le-clase sc-caja ' + cls), h = el(doc, 'h3', 'le-tit', titulo), ul = el(doc, 'ul', 'le-lista');
+      h.appendChild(el(doc, 'i', null, cursiva)); if (g === 'antes') h.appendChild(el(doc, 'span', 'sc-n', xs.length)); art.appendChild(h);
+      (abierto || !dobla ? xs : xs.slice(0, TOPE_SC)).forEach(function (f) { ul.appendChild(fila(f)); }); art.appendChild(ul);
+      if (dobla) interruptor(art, g, abierto, abierto ? 'Ver menos' : 'Ver las ' + xs.length);
+      cont.appendChild(art);
+    };
+    tarjeta('resolver', 'sc-ya', 'Ya vinieron, ', 'falta canjear');
+    tarjeta('antes', '', 'Arréglalas ', 'antes de que lleguen');
+    var pie = el(doc, 'div', 'sc-pie'), hay = false;
+    [['guardada', 'Esperan a su plan'], ['no-se-cobra', 'No se cobran']].forEach(function (p) {
+      var xs = de(p[0]), abierto = tiene(ui.abierto, p[0]); if (!xs.length) return;
+      hay = true; interruptor(pie, p[0], abierto, p[1] + ' (' + xs.length + ')' + (abierto ? ' · ocultar' : ''));
+      if (abierto) { var ul = el(doc, 'ul', 'le-lista le-clase sc-caja'); xs.forEach(function (f) { ul.appendChild(fila(f)); }); pie.appendChild(ul); }
+    });
+    if (hay) cont.appendChild(pie);
+    if (foco) {   // el repintado no tira el foco del teclado: al mismo botón o, si ya no está, al nombre
+      var n = nodos[foco] && !nodos[foco].disabled ? nodos[foco] : nodos[String(foco).split('|')[0] + '|ficha'] || doc.getElementById('tSinCanjear');
+      if (n && n.focus) try { n.focus({ preventScroll: true }); } catch (_) { /* sin foco */ }
+    }
+  }
+
   // ------------------------------------------------------------------ almacenamiento (solo las llaves de esta pantalla)
   function almacen(win) {
     var mem = {}, ok = false;
@@ -2250,7 +2388,7 @@
       alerta = ok ? '' : 'Sin conexión'; ponerTitulo();
     }
     function irClave(msg) {
-      pararEspera();
+      pararEspera(); pararSc();
       clearTimeout(timer); if (worker) worker.postMessage(0); tocaba = 0; estado = null; senalSeg = 0; senalVista = null; pideFresco = false; inicioSenal = 0;
       recuadros = []; pintarRecuadros(doc, recuadros, null); provisionales = {}; confirmadas = {};
       $('vistaLista').hidden = true; $('vistaClave').hidden = false;
@@ -2354,8 +2492,122 @@
         falla('No se guardó. Vuelve a intentar.', p.n); releer();
       }, function () { if (ls.get(TOKEN_KEY) !== tk) return; falla('Sin conexión: no se sabe si se guardó. Se está revisando…', p.n); releer(); });
     }
+    // ---- clases sin canjear (Olmo 22-dic): su propio sondeo, cada 5 min; al volver de Wix se lee fresca.
+    var sc = null, scTimer = null, scIni = 0, scMarca = 0, scWix = {}, scVolvio = 0, scOtra = null, scConLista = false, scUi = { abierto: {}, envios: {} }, scQuienes = [], scFila = null;
+    var scPicando = 0;   // botón apretado: repintar entre apretar y soltar se come el clic
+    var scManos = { marcar: abrirNoCobra, corregir: function (f) { marcarSc(f, { e: 'pendiente' }); }, aWix: function (f) { scWix[f.id] = Date.now(); }, repinta: pintaSc };
+    function pintaSc() { if (Date.now() - scPicando < 1500) { setTimeout(pintaSc, 1600); return; } scUi.plegada = ls.get(PLEGADA_KEY) === diaDe(ahoraMs()); if (!$('vistaLista').hidden) pintarSinCanjear(doc, sc, ahoraMs(), scUi, scManos); }
+    /** Esta compu recuerda que la ocultaron, solo por hoy: mañana amanece abierta, para que no se olviden (Olmo 22-dic). */
+    function plegarSc(si) { if (si) ls.set(PLEGADA_KEY, diaDe(ahoraMs())); else ls.del(PLEGADA_KEY); pintaSc(); }
+    function programarSc(seg, fresco) { clearTimeout(scTimer); scTimer = setTimeout(function () { leerSc(fresco); }, Math.max(1, seg) * 1000); }
+    function pararSc() { clearTimeout(scTimer); clearTimeout(scOtra); sc = null; scIni = 0; scWix = {}; scVolvio = 0; scUi = { abierto: {}, envios: {} }; scQuienes = []; cerrarNoCobra(); pintarSinCanjear(doc, null, ahoraMs(), scUi, null); }
+    /** ¿Sigue pendiente alguna que se abrió en Wix hace menos de 15 min? */
+    function faltaVerSc() {
+      var hay = false, k;
+      for (k in scWix) if (tiene(scWix, k)) { if (Date.now() - scWix[k] > 900000) delete scWix[k]; else hay = true; }
+      return hay;
+    }
+    function alVolverSc() {
+      if (!faltaVerSc()) { if (sc && ahoraMs() - sc.leido > 300000) leerSc(); return; }
+      if (Date.now() - scVolvio < 5000) return;                  // foco y visibilidad llegan juntos
+      scVolvio = Date.now(); leerSc(true);
+      clearTimeout(scOtra); scOtra = setTimeout(function () { if (ls.get(TOKEN_KEY) && faltaVerSc()) leerSc(true); }, 20000);   // Wix puede tardar unos segundos en verla pagada
+    }
+    /** Guarda la lista. → false si no trae, o si Wix se leyó ANTES que la ya pintada (otra instancia con lo de hace 2 min): hay que
+     *  pedirla fresca. Un «no se guardó» se quita cuando su marca cambia o al minuto. */
+    function alLeerSc(j, fresca) {
+      var fs = leerSinCanjear(j && j.filas), t = Date.parse(j && j.ahora) || ahoraMs(), w = Date.parse(j && j.leido) || t, n = {}, id;
+      if (!fs) return false;
+      if (sc && !fresca && (w < sc.wix || t < sc.sello)) return false;   // más vieja que la pintada (la fresca ya viene ordenada por scIni)
+      fs.forEach(function (f) { n[f.id] = f.n; });
+      for (id in scWix) if (tiene(scWix, id) && !fs.some(function (f) { return f.id === id && f.grupo !== 'no-se-cobra'; })) delete scWix[id];
+      for (id in scUi.envios) if (tiene(scUi.envios, id) && !scUi.envios[id].enCurso && (n[id] !== scUi.envios[id].n || Date.now() - scUi.envios[id].ms > 60000)) delete scUi.envios[id];
+        else if (tiene(scUi.envios, id) && scUi.envios[id].visto) delete scUi.envios[id];   // ya se leyó con su marca
+        else if (tiene(scUi.envios, id) && scUi.envios[id].revisa) { scUi.envios[id].revisa = false; scUi.envios[id].texto = 'No se guardó. Vuelve a intentar.'; }
+      tomaQuienes(j.quienes);
+      sc = { filas: fs, leido: ahoraMs(), sello: t, wix: w, falla: false };
+      pintaSc();
+      return true;
+    }
+    /** Una lista vacía no borra la buena: solo quiere decir que esa vez no se pudo leer. */
+    function tomaQuienes(q) { var xs = Array.isArray(q) ? q.filter(function (x) { return typeof x === 'string' && x; }).slice(0, 30) : []; if (xs.length) scQuienes = xs; }
+    function leerSc(fresco) {
+      if (!ls.get(TOKEN_KEY)) return;
+      if (scIni && !fresco && Date.now() - scIni < TIEMPO_FETCH_MS + 5000) { programarSc(5); return; }
+      var ini = scIni = Date.now() + Math.random(), seg = 300, otra = false;   // único: una fresca puede salir en el mismo ms que otra
+      programarSc(90);                                           // red de seguridad: si la respuesta se pierde, sigue preguntando
+      api('sinCanjear', fresco ? { fresco: 1 } : null).then(function (x) {
+        if (scIni !== ini) return;                               // salió de la pantalla o hay una más nueva
+        if (x.s === 401) { scIni = 0; sesionPerdida(); return; }
+        if (x.s === 429) { scIni = 0; clearTimeout(scTimer); scTimer = setTimeout(function () { leerSc(fresco); }, ((x.j && x.j.espera) || 2) * 1000); return; }
+        if (x.s === 403 || x.s === 400) seg = 600;               // servidor aún sin publicar: la sección no sale
+        else if (x.s !== 200 || !x.j || !x.j.ok) throw new Error('sinCanjear');
+        else if (ini < scMarca) { seg = 1; otra = fresco; }      // se marcó una mientras venía: ya es vieja
+        else if (alLeerSc(x.j, fresco)) seg = Number(x.j.cadaSeg) || 300;
+        else if (leerSinCanjear(x.j.filas)) { seg = 1; otra = true; }   // de una instancia atrasada: se pide fresca
+        else throw new Error('sinCanjear sin lista');
+        scIni = 0; programarSc(seg, otra);
+      }).catch(function () {
+        if (scIni !== ini) return;
+        scIni = 0; sc = { filas: (sc && sc.filas) || [], leido: (sc && sc.leido) || 0, sello: (sc && sc.sello) || 0, wix: (sc && sc.wix) || 0, falla: true };
+        pintaSc(); programarSc(60, fresco);
+      });
+    }
+    function marcarSc(f, datos, intento) {
+      if (!intento && scUi.envios[f.id] && scUi.envios[f.id].enCurso) return;
+      var tk = ls.get(TOKEN_KEY), di = function (t) { if ($('vivoSinCanjear')) $('vivoSinCanjear').textContent = f.nombre + ': ' + t; };
+      var falla = function (t, revisa) {
+        var env = scUi.envios[f.id] = { enCurso: false, texto: t, n: f.n, ms: Date.now(), revisa: !!revisa }; di(t); pintaSc();
+        setTimeout(function () { if (scUi.envios[f.id] === env) { delete scUi.envios[f.id]; pintaSc(); } }, 61000);
+      };
+      // Ya quedó guardada, pero la lista que vino no sirve (instancia atrasada o sin lista): se dice y se pide fresca.
+      var pideOtra = function (t) { scUi.envios[f.id] = { enCurso: true, visto: t }; pintaSc(); leerSc(true); };
+      scUi.envios[f.id] = { enCurso: true }; pintaSc();
+      api('sinCanjearMarca', { id: f.id, n: f.n, lugares: entero(f.lugares) || 1, e: datos.e, motivo: datos.motivo, quien: datos.quien }).then(function (x) {
+        if (ls.get(TOKEN_KEY) !== tk) return;
+        if (x.s === 401) { sesionPerdida(); return; }
+        if (x.s === 429 && (intento || 0) < 3) { setTimeout(function () { if (ls.get(TOKEN_KEY) === tk) marcarSc(f, datos, (intento || 0) + 1); }, 700); return; }
+        scMarca = Date.now();
+        if (x.s === 200 && x.j && x.j.ok) { delete scUi.envios[f.id]; di(datos.e === 'pendiente' ? 'de vuelta en la lista' : 'guardado, no se cobra'); if (!alLeerSc(x.j)) pideOtra('Guardado…'); return; }
+        if (x.s === 409 && x.j && x.j.error === 'ya-marcada') { delete scUi.envios[f.id]; di('cambió mientras tanto: revisa cómo quedó'); if (!alLeerSc(x.j)) pideOtra('Revisando…'); return; }
+        if (x.s === 409) { falla('Ya tiene muchos cambios: avísale a Olmo.'); return; }
+        if (x.s === 404) { delete scUi.envios[f.id]; di('ya no está: Wix la ve pagada o cancelada'); pintaSc(); leerSc(true); return; }
+        if (x.s === 400 && x.j && x.j.error === 'quien') { tomaQuienes(x.j.quienes); falla('No se guardó: elige tu nombre de la lista.'); return; }
+        falla('No se guardó. Vuelve a intentar.'); leerSc(true);
+      }, function () { if (ls.get(TOKEN_KEY) !== tk) return; scMarca = Date.now(); falla('Sin conexión: no se sabe si se guardó. Se está revisando…', true); leerSc(true); });
+    }
+    // «No se cobra»: motivo y quién, los dos obligatorios. No recuerda quién fue la vez pasada: la compu la usan varias.
+    function abrirNoCobra(f) {
+      var d = $('dlgNoCobra'); if (!d || typeof d.showModal !== 'function') return;
+      scFila = f; scConLista = scQuienes.length > 0; $('ncQuien').textContent = String(f.nombre) + ' · ' + String(f.disciplina).replace(/^Pilates\s+/i, '') + ' · ' + cuandoClase(Date.parse(f.inicio), ahoraMs());
+      opcionesNc($('ncMotivos'), 'ncMotivo', Object.keys(MOTIVOS_SC).map(function (k) { return [k, MOTIVOS_SC[k]]; }));
+      opcionesNc($('ncNombres'), 'ncNombre', scQuienes.map(function (q) { return [q, q]; }));
+      $('ncEscribe').hidden = scConLista; $('ncTexto').value = ''; revisaNc(); d.showModal();
+    }
+    function cerrarNoCobra() { var d = $('dlgNoCobra'); if (d && d.open && d.close) d.close(); }
+    /** Al cerrar (botón, Guardar o Esc) el foco vuelve a su botón, aunque la lista se haya repintado con el diálogo abierto. */
+    function alCerrarNc() {
+      var f = scFila, n; scFila = null; if (!f || !sc) return;
+      n = (scUi.nodos || {})[f.id + '|no']; if (!n || n.disabled) n = $('tSinCanjear');
+      if (n && n.focus) try { n.focus({ preventScroll: true }); } catch (_) { /* sin foco */ }
+    }
+    function opcionesNc(caja, nombre, xs) {
+      vaciar(caja);
+      xs.forEach(function (x) { var l = el(doc, 'label', 'nc-op'), i = el(doc, 'input'); i.type = 'radio'; i.name = nombre; i.value = x[0]; i.addEventListener('change', revisaNc); l.appendChild(i); l.appendChild(el(doc, 'span', null, x[1])); caja.appendChild(l); });
+    }
+    function elegidaNc(nombre) { var r = doc.querySelector ? doc.querySelector('input[name="' + nombre + '"]:checked') : null; return r ? r.value : ''; }
+    function quienNc() { return scConLista ? elegidaNc('ncNombre') : String($('ncTexto').value || '').trim(); }
+    function revisaNc() { $('ncGuardar').disabled = !(elegidaNc('ncMotivo') && quienNc().length > 1); }
+    if ($('dlgNoCobra') && $('ncForm')) {
+      $('ncTexto').addEventListener('input', revisaNc);
+      $('ncCancelar').addEventListener('click', cerrarNoCobra); $('dlgNoCobra').addEventListener('close', alCerrarNc);
+      $('ncForm').addEventListener('submit', function (ev) {
+        ev.preventDefault(); var f = scFila, m = elegidaNc('ncMotivo'), q = quienNc(); if (!f || !m || !q) return;
+        cerrarNoCobra(); marcarSc(f, { e: 'no-se-cobra', motivo: m, quien: q });
+      });
+    }
     var menuAbierto = false;   // «Opciones» en celular; se cierra al entrar
-    function irLista() { $('vistaClave').hidden = true; $('vistaLista').hidden = false; alerta = ''; avisoSesion = false; ponerTitulo(); menuAbierto = false; menuUi(false); permisoUi(); sonidoUi(); avisosUi(); pintarMedicion(); programarEspera(1); }   // la lista de espera, 1 s después: las llegadas van primero
+    function irLista() { $('vistaClave').hidden = true; $('vistaLista').hidden = false; alerta = ''; avisoSesion = false; ponerTitulo(); menuAbierto = false; menuUi(false); permisoUi(); sonidoUi(); avisosUi(); pintarMedicion(); programarEspera(1); programarSc(2); }   // la lista de espera, 1 s después: las llegadas van primero
 
     function permisoUi() {
       var b = $('permiso'), nota = $('notaPermiso'), probar = $('probar');
@@ -2846,8 +3098,20 @@
       $('clasesEspera').addEventListener('pointerdown', function () { espPicando = Date.now(); });
       $('clasesEspera').addEventListener('click', function () { espPicando = 0; }, true);   // en captura: antes que el botón, para que «Guardando…» salga ya
     }
+    if ($('gruposSinCanjear')) {
+      $('gruposSinCanjear').addEventListener('pointerdown', function () { scPicando = Date.now(); });
+      $('gruposSinCanjear').addEventListener('click', function () { scPicando = 0; }, true);
+    }
+    if ($('btnSinCanjear')) $('btnSinCanjear').addEventListener('click', function () { plegarSc(!scUi.plegada); });
+    if ($('chipSinCanjear')) $('chipSinCanjear').addEventListener('click', function () {
+      if (scUi.plegada) plegarSc(false);   // el contador lleva a verlas
+      var s = $('secSinCanjear'), quieto = win.matchMedia && win.matchMedia('(prefers-reduced-motion:reduce)').matches;
+      if ($('barra') && s.style) s.style.scrollMarginTop = (($('barra').offsetHeight || 64) + 12) + 'px';   // la barra puede medir 1, 2 o 3 renglones
+      if (s.scrollIntoView) s.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' });
+      if ($('tSinCanjear').focus) $('tSinCanjear').focus({ preventScroll: true });
+    });
     if ($('menuBarra')) $('menuBarra').addEventListener('click', function () { menuAbierto = !menuAbierto; menuUi(menuAbierto); });
-    $('actualizar').addEventListener('click', function () { sonido.preparar(); leerEspera(true); cargar({ fresco: 1 }); });   // a mano: sin la caché de 10 s
+    $('actualizar').addEventListener('click', function () { sonido.preparar(); leerEspera(true); leerSc(true); cargar({ fresco: 1 }); });   // a mano: sin la caché de 10 s
     // Leyenda de íconos (Olmo 23-nov): plegable; esta compu recuerda si la dejaron abierta.
     var leyendaUi = function (abierta) {
       var b = $('btnLeyenda'), c = $('leyenda');
@@ -2869,6 +3133,7 @@
       sinVer = []; ponerTitulo(); permisoUi();   // por si cambiaron el permiso de avisos en los ajustes del navegador
       if (ls.get(TOKEN_KEY) && Date.now() - ultimaCarga > 10000) cargar();
       if (ls.get(TOKEN_KEY) && esp && ahoraMs() - esp.leido > 60000) leerEspera();
+      if (ls.get(TOKEN_KEY)) alVolverSc();                       // volvió de canjear: que se quite ya
     };
     doc.addEventListener('visibilitychange', alVolver);
     win.addEventListener('focus', alVolver);
@@ -2897,6 +3162,7 @@
     porConfirmarMarket: porConfirmarMarket, marketHecho: marketHecho, botonesMarket: botonesMarket, dondeMarket: dondeMarket,
     marketLocales: marketLocales, editandoMarket: editandoMarket, fijarAlMarcarMarket: function (f) { alMarcarMarket = f; }, esFitpass: esFitpass, FITPASS_ASISTENCIAS: FITPASS_ASISTENCIAS, ligaGHL: ligaGHL, ordenProximas: ordenProximas, porLlegarConTema: porLlegarConTema, ordenRecuadros: ordenRecuadros, RECUADRO_MS: RECUADRO_MS, RECUADROS_VISIBLES: RECUADROS_VISIBLES,
     leerClasesEspera: leerClasesEspera, pintarEspera: pintarEspera, nuevasEspera: nuevasEspera, avisoEspera: avisoEspera, textoPaso: textoPaso, ordenEspera: ordenEspera,
+    leerSinCanjear: leerSinCanjear, pintarSinCanjear: pintarSinCanjear, textoSinCanjear: textoSinCanjear, cuentaSinCanjear: cuentaSinCanjear,
     apiUrl: apiUrl, hora: hora, claseCorta: claseCorta, TEXTOS: TEXTOS, TOKEN_KEY: TOKEN_KEY, TAG_PENDIENTE: TAG_PENDIENTE, TAG_AVISO: TAG_AVISO };
   if (raiz.document && raiz.location && raiz.fetch && !raiz.HeraMostradorSinArranque) {
     if (raiz.document.readyState === 'loading') raiz.document.addEventListener('DOMContentLoaded', function () { arrancar(raiz); });

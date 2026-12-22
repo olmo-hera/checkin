@@ -339,6 +339,46 @@ a.le-nombre{text-decoration:underline;text-decoration-color:rgba(66,73,73,.4);te
 @media (max-width:1180px){.le-fila.con-btns{grid-template-columns:26px minmax(0,1fr)}.con-btns .le-btns{grid-column:2;justify-content:flex-start}}
 @media (max-width:640px){.toca .le-tit{font-size:27px}.le-clase.toca{padding:16px}.con-btns .le-btns{grid-column:1 / -1}.con-btns .le-btn:not(.liga){flex:1 1 40%}}
 @media (prefers-reduced-motion:reduce){.le-kicker::before{animation:none}.le-btn:active:not(:disabled){transform:none}}
+/* ---- clases sin canjear (Olmo 22-dic): mismas piezas de «Calma activa» que la lista de espera */
+.sc{scroll-margin-top:76px}
+.sc-cab{display:flex;align-items:baseline;justify-content:space-between;gap:4px 16px;flex-wrap:wrap}
+.sc-cab h2:focus{outline:none}
+.sc-der{display:flex;align-items:baseline;gap:4px 10px}
+.sc-plegar{margin:-8px -6px -8px 0}
+.sc-grupos{display:grid;gap:12px}
+.sc-num{display:flex;align-items:baseline;gap:6px;margin:0 2px;font-size:15px}
+.sc-num b{font-family:Jost,Helvetica,Arial,sans-serif;font-weight:600;font-size:34px;line-height:.9;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.sc-num b.tarde{color:var(--terracota)}
+.sc-caja.sc-ya{background:#EFE6DA;border:1px solid #E4D6C6}
+.sc-n{font-family:Jost,Helvetica,Arial,sans-serif;font-weight:500;font-size:.78em;margin-left:8px;font-variant-numeric:tabular-nums}
+.sc-fila{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) 348px;gap:6px 18px;align-items:center;padding:10px 0;border-top:1px solid #EFE6DA}
+.sc-ya .sc-fila{border-top-color:rgba(66,73,73,.18)}
+.le-lista>.sc-fila:last-child{padding-bottom:0}
+.sc-pie .le-lista>.sc-fila:first-child{border-top:0;padding-top:0}
+.sc-ya .le-paso:not(.ojo){color:var(--carbon)}
+.sc-que b{display:block;font-weight:400;font-size:16px;line-height:1.3;color:var(--carbon)}
+.sc-fila .le-btns{flex-wrap:nowrap}
+.sc-mas{margin:4px 0 -6px -8px}
+.sc-pie{display:grid;justify-items:start}
+.sc-pie .sc-mas{margin:0}
+.sc-pie .le-lista{width:100%;margin:0 0 8px}
+.chip-btn.sc-chip{margin-left:auto;font-variant-numeric:tabular-nums}
+.chip-btn.sc-chip.tarde{background:#9A2F18;border-color:#9A2F18;color:#fff}
+.nc-quien{font-size:16px;color:var(--carbon);margin-bottom:14px}
+.nc-grupo{border:0;margin:0 0 16px;padding:0}
+.nc-grupo legend{font-size:14px;color:var(--carbon);margin-bottom:8px;padding:0}
+.nc-ops{display:flex;flex-wrap:wrap;gap:8px}
+.nc-op{position:relative;display:inline-flex}
+.nc-op input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.nc-op span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(66,73,73,.6);background:#fff;font-size:15px;color:var(--carbon)}
+.nc-op input:checked+span{background:var(--carbon);border-color:var(--carbon);color:#fff}
+.nc-op input:focus-visible+span{outline:2px solid var(--terracota);outline-offset:2px}
+.nc-texto{width:100%;max-width:320px;height:48px;padding:0 14px;font:inherit;font-size:16px;border:1px solid rgba(66,73,73,.6);border-radius:12px;background:#fff;color:var(--texto)}
+.nc-pie{display:flex;gap:8px;justify-content:flex-end}
+@media (max-width:1180px){.sc-fila{grid-template-columns:minmax(0,1fr) auto}.sc-fila .sc-que{grid-row:2;grid-column:1}.sc-fila .le-btns{grid-row:1 / 3;grid-column:2;flex-direction:column;align-items:stretch;gap:0}}
+/* una sola columna: lo que pasa AHORA (llegadas y quién falta) va antes; el contador de la barra lleva a esta sección */
+@media (max-width:900px){.cuerpo>.col{display:contents}.cuerpo>.col>*,.cuerpo>aside{min-width:0}#secSinCanjear{order:2}.cuerpo>aside{order:1}}
+@media (max-width:640px){.sc-der{flex:1 0 100%;justify-content:space-between}.sc-fila{grid-template-columns:minmax(0,1fr);gap:4px}.sc-fila .sc-que,.sc-fila .le-btns{grid-row:auto;grid-column:1}.sc-fila .le-btns{flex-flow:row wrap;justify-content:flex-start;gap:0 8px;margin-top:2px}}
 /* ---- faltan por llegar: una tarjetita por clase, nombres en chips chicos */
 .proxima{background:#fff;border-radius:14px;box-shadow:var(--sombra);padding:10px 12px;display:flex;flex-direction:column;gap:7px}
 .proxima + .proxima{margin-top:10px}
@@ -477,6 +517,7 @@ a.px-clase:hover{border-bottom-style:solid}
         <span class="marca">Hera Zenter · Recepción</span>
         <span class="estado"><span class="punto" id="punto"></span><span id="estadoTxt">Conectando…</span></span>
       </div>
+      <button class="chip-btn sc-chip" id="chipSinCanjear" type="button" hidden></button>
       <button class="chip-btn menu-btn" id="menuBarra" type="button" aria-expanded="false" aria-controls="ctlBarra">Opciones ▾</button>
       <div class="ctl" id="ctlBarra">
         <button class="chip-btn primario" id="permiso" type="button" hidden>Activar avisos en esta compu</button>
@@ -520,6 +561,12 @@ a.px-clase:hover{border-bottom-style:solid}
         <p class="conteo-dia" id="conteo"></p>
         <p class="conteo-dia" id="notaHoras" hidden></p>
       </section>
+      <!-- Clases sin canjear (Olmo 22-dic): sección fija; una clase sale solo cuando Wix la ve pagada o canjeada. -->
+      <section class="le sc" id="secSinCanjear" aria-labelledby="tSinCanjear" hidden>
+        <div class="sc-cab"><h2 id="tSinCanjear" tabindex="-1">Clases <i>sin canjear</i></h2><div class="sc-der"><p class="sc-num" id="numSinCanjear"></p><button class="le-btn liga sc-plegar" id="btnSinCanjear" type="button" aria-expanded="true" aria-controls="gruposSinCanjear" hidden>Ocultar</button></div></div>
+        <p class="le-nota" id="notaSinCanjear" hidden></p>
+        <div class="sc-grupos" id="gruposSinCanjear"></div>
+      </section>
     </div>
     <aside class="seccion" aria-labelledby="tFaltan">
       <h2 id="tFaltan">Faltan por llegar</h2>
@@ -533,6 +580,7 @@ a.px-clase:hover{border-bottom-style:solid}
       <li><b>Por resolver:</b> arriba, quien ya hizo check-in y trae algo pendiente (sale al cerrarse en Wix o 45 min después de su clase; el 🎟️ marketplace, hasta confirmar su check-in en su plataforma); abajo y en gris, quien aún no llega y trae pendiente.</li>
       <li><b>Faltan por llegar:</b> todas las clases del turno (mañana o tarde). En verde, las que ya llegaron; con ✕, las que no vinieron («Contactar» abre su chat en GHL). Las clases que ya pasaron bajan y quedan en gris.</li>
       <li><b>Lista de espera:</b> las clases de los próximos 7 días con alguien esperando lugar, en el orden en que se apuntaron. Cuando hay lugar dice a quién le toca: escríbele, marca «Ya le avisé» y, si acepta, agrégala tú en Wix y marca «La agregué». Con «No pudo» le toca a la siguiente. La otra compu ve lo mismo.</li>
+      <li><b>Clases sin canjear:</b> las clases a las que ya vinieron y las reservas de los próximos 7 días que Wix ve sin pagar ni canjear. Cada una se queda hasta que la canjees o la cobres en Wix; al volver aquí se quita sola. Si su plan está en pausa, espera guardada hasta el día que regresa. «No se cobra» pide motivo y quién lo marcó. El número de arriba se pone rojo si alguna lleva más de un día.</li>
       <li><b>Recuadros arriba a la derecha:</b> cada check-in de la tablet por 45 s, del más nuevo arriba, con su hora. Punto verde = la última en llegar; naranja = la anterior.</li>
       <li><b>Ligas:</b> cada nombre abre su ficha en Wix, cada pastilla con «↗» abre dónde se resuelve y el nombre de la clase abre sus reservas de hoy.</li>
       <li><b>«panel aprox.»:</b> check-in marcado en el panel de Wix; la hora es cuando lo vio esta pantalla.</li>
@@ -590,6 +638,16 @@ a.px-clase:hover{border-bottom-style:solid}
 </section>
 </div>
 <!-- Accesos de coaches (Olmo 15-dic, docs/COACHES.md): quién entra a instructores.herazenter.com y con qué PIN. -->
+<dialog class="dlg" id="dlgNoCobra" aria-labelledby="tNoCobra">
+  <div class="dlg-cab"><h2 id="tNoCobra">No se cobra</h2></div>
+  <form id="ncForm">
+    <p class="nc-quien" id="ncQuien"></p>
+    <fieldset class="nc-grupo"><legend>¿Por qué?</legend><div class="nc-ops" id="ncMotivos"></div></fieldset>
+    <fieldset class="nc-grupo"><legend>¿Quién lo marca?</legend><div class="nc-ops" id="ncNombres"></div><label id="ncEscribe" hidden><input class="nc-texto" id="ncTexto" type="text" maxlength="40" autocomplete="off" placeholder="Tu nombre" aria-label="Tu nombre"></label></fieldset>
+    <p class="dlg-nota">Sale de los pendientes y queda en «No se cobran», para que Olmo lo revise.</p>
+    <div class="nc-pie"><button class="le-btn liga" id="ncCancelar" type="button">Cancelar</button><button class="le-btn pri" id="ncGuardar" type="submit" disabled>Guardar</button></div>
+  </form>
+</dialog>
 <dialog class="dlg" id="dlgAccesos" aria-labelledby="tAccesos">
   <div class="dlg-cab"><h2 id="tAccesos">Accesos de coaches</h2><button class="chip-btn" id="acCerrar" type="button">Cerrar</button></div>
   <p class="dlg-nota">Cada coach entra a <b>instructores.herazenter.com</b> con su correo y su PIN, y ve sus clases y quién viene. Su sesión no vence: si pierde el teléfono, usa «Cerrar sesión» (su PIN sigue igual). Si se va de Hera, quítale el acceso.</p>
@@ -608,6 +666,7 @@ a.px-clase:hover{border-bottom-style:solid}
 <div class="recuadros" id="recuadros" role="status" aria-live="polite" aria-label="Llegadas de la tablet"></div>
 <!-- Revisión 2 (4-dic): «Guardando…» y los errores de «¿Compró?» para lectores de pantalla (los botones se repintan). -->
 <div class="solo-lector" id="vivoEspera" role="status" aria-live="polite"></div>
+<div class="solo-lector" id="vivoSinCanjear" role="status" aria-live="polite"></div>
 <div class="solo-lector" id="vivoMuestra" role="status" aria-live="polite"></div>
 <script src="mostrador.js"></script>
 </body>
