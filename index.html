@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pm5GVWXJQ8Idgk/zPs74Vvvz6bJC84QYMQk7jysjX3U=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TWpyEO3yfXMV0baaxjnxq6b1P3G/kqmM9idPXji9r0w=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -170,6 +170,9 @@ main{flex:1;padding:8px 28px 28px;display:flex;flex-direction:column;width:100%;
 /* Revisión: el botón de salir siempre a la vista (en 1180×820 quedaba bajo el pliegue y el kiosco se trababa 60 s). */
 #rxCerrar{position:sticky;bottom:0;flex:none;box-shadow:0 -10px 0 10px #fff}
 .dato.racha .racha-ult{display:block;font-size:14px;color:var(--gris);margin-top:2px}
+/* Olmo 22-dic: «Recupera tu racha» (texto, no cifra). */
+.dato.racha.espera{max-width:470px}.dato.racha.espera.destacada{max-width:600px}
+.dato.racha-listo.espera .num,.dato.racha.espera:not(.destacada) .num{font-size:23px;line-height:1.2}
 .racha-prot{display:block;font-size:15px;color:var(--carbon);margin-top:4px}
 .iso-h{display:inline-block;width:.84em;height:1.25em;vertical-align:-.28em;fill:var(--terracota);margin-right:.3em}
 .rx-ico .iso-h{width:24px;height:32px;margin:0;vertical-align:middle}   /* mismo ancho que los emojis: el texto queda en su columna */
@@ -722,7 +725,8 @@ button.fila-r:active{background:var(--arena-suave)}
       <li style="--i:2"><span class="rx-ico">⚠️</span><div><b>Una falta la regresa a 0</b><span>Si reservas y no llegas, es falta (salvo que tengas protector <svg class="iso-h" aria-hidden="true" focusable="false"><use href="#isoH"/></svg>). Haz siempre check-in: sin check-in, el sistema te marca falta.</span></div></li>
       <li style="--i:3"><span class="rx-ico">⏳</span><div><b>No dejes pasar más de 14 días</b><span>Si pasan 14 días sin que vengas, tu racha empieza de nuevo.</span></div></li>
       <li style="--i:4"><span class="rx-ico"><svg class="iso-h" aria-hidden="true" focusable="false"><use href="#isoH"/></svg></span><div><b>Cada 30 días ganas un protector</b><span>Te cuida una falta o 14 días más sin venir (una gripa, un viaje). Guardas hasta 2 y se usan solos.</span></div></li>
-      <li style="--i:5"><span class="rx-ico">🏆</span><div><b>Sube en el ranking</b><span>Entre más días llevas, más arriba sales. Toca «¿En qué lugar voy?» para ver tu lugar.</span></div></li>
+      <li style="--i:5" id="rxRecupera" hidden><span class="rx-ico">🌱</span><div><b>¿Perdiste una racha de 5 días o más? Recupérala</b><span>Regresa en máximo 14 días y ven a clase 2 días en 7 días: vuelve completa. Otra falta en esos 7 días la cancela. Si la pierdes otra vez antes de 30 días, esa ya no se recupera.</span></div></li>
+      <li style="--i:6"><span class="rx-ico">🏆</span><div><b>Sube en el ranking</b><span>Entre más días llevas, más arriba sales. Toca «¿En qué lugar voy?» para ver tu lugar.</span></div></li>
     </ol>
     <button class="btn pri" id="rxCerrar" type="button">¡Va, a cuidar mi racha! 🔥</button>
   </div>
@@ -1156,6 +1160,18 @@ function txtProtector(pr) {
   const t = salvo ? [salvo, tiene && tiene.charAt(0).toLowerCase() + tiene.slice(1)].filter(Boolean).join(' · ') : tiene;
   return t ? ISO_H + esc(t) : '';
 }
+/* «Recupera tu racha» (Olmo 22-dic): la que perdió y todavía puede volver, o la que acaba de recuperar. → { tipo: 'espera'|'listo',
+   titulo, texto } o null (el servidor no manda `recupera` si la regla está apagada o no le toca). */
+function txtRecupera(x) {
+  const n = x && Number(x.dias), f = x && Number(x.faltan);
+  if (!(n >= 1)) return null;
+  if (f === 0) return Number.isInteger(x.hace) && x.hace >= 0 ? { tipo: 'listo', hace: x.hace, titulo: '¡Recuperaste tu racha!', texto: `Recuperaste tu racha ${x.hace === 0 ? 'hoy' : x.hace === 1 ? 'ayer' : `hace ${x.hace} días`}` } : null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(x.hasta || '') || !Number.isFinite(Date.parse(x.hasta))) return null;
+  const dia = new Date(x.hasta + 'T12:00:00Z').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(',', '');
+  const corto = dia.split(' de ')[0];                    // «lunes 28»: en el «¡Listo!» (6 s) cabe en un renglón
+  return { tipo: 'espera', corto: `Ven a clase un día más, a más tardar el ${corto}`, titulo: `Tu racha de ${n} días te espera`, texto: f === 1 ? `Ven a clase un día más, a más tardar el ${dia}, y la recuperas`
+    : `Regresa a más tardar el ${dia}: con 2 días de clase en 7 días la recuperas` };
+}
 function pintarPerfil(p){
   if (!p) { $('eDatos').innerHTML = ''; return; }
   // El número de clase del servidor manda: si ya tomó otra clase hoy, no se repite «primera clase» ni un hito viejo.
@@ -1168,8 +1184,14 @@ function pintarPerfil(p){
   // Olmo 24-nov: al hacer check-in, cómo va su racha (contando la clase de hoy) y en qué lugar del ranking.
   const ra = p.racha, rd = ra && Number(ra.dias), rl = ra && Number(ra.lugar), rde = ra && Number(ra.de);
   const rpr = txtProtector(ra && ra.protector);
-  if (rd >= 1) d.push(`<div class="dato racha-listo"><div><div class="num">🔥 ${rd}</div><span>${rd === 1 ? 'día de racha: ¡empezaste tu racha!' : 'días de racha'}${rl >= 1 && rde >= rl ? ` · vas en el lugar #${rl} de ${rde}` : ''}</span>${rpr ? `<span class="racha-prot">${rpr}</span>` : ''}</div></div>`);
-  if (p.numeroClase) d.push(`<div class="dato"><div><div class="num">#${p.numeroClase}</div><span>clase en Hera</span></div></div>`);
+  // 22-dic: con una racha por recuperar, ese renglón ocupa el lugar de «empezaste tu racha», el #lugar, el protector y «#N clase en Hera» (la tarjeta
+  // dura 6 s y ya está llena); el día en que la recupera, se queda el lugar y sale el protector.
+  // Si la racha viva (con videos) ya es más larga que la perdida, se dice la viva.
+  const rec = ra && ra.recupera && Number(ra.recupera.faltan) > 0 && rd >= Number(ra.recupera.dias) ? null : txtRecupera(ra && ra.recupera), deHoy = rec && rec.tipo === 'listo' && rec.hace === 0;
+  if (rd >= 1 && rec && rec.tipo === 'espera') d.push(`<div class="dato racha-listo espera"><div><div class="num">🔥 ${esc(rec.titulo)}</div><span>${esc(Number(ra.recupera.faltan) === 1 ? rec.corto : rec.texto)}</span></div></div>`);
+  else if (rd >= 1 && deHoy) d.push(`<div class="dato racha-listo"><div><div class="num">🔥 ${rd}</div><span>días: ${esc(rec.titulo.toLowerCase())}${rl >= 1 && rde >= rl ? ` · vas en el lugar #${rl} de ${rde}` : ''}</span></div></div>`);
+  else if (rd >= 1) d.push(`<div class="dato racha-listo"><div><div class="num">🔥 ${rd}</div><span>${rd === 1 ? 'día de racha: ¡empezaste tu racha!' : 'días de racha'}${rl >= 1 && rde >= rl ? ` · vas en el lugar #${rl} de ${rde}` : ''}</span>${rpr ? `<span class="racha-prot">${rpr}</span>` : ''}</div></div>`);
+  if (p.numeroClase && !(rec && rec.tipo === 'espera')) d.push(`<div class="dato"><div><div class="num">#${p.numeroClase}</div><span>clase en Hera</span></div></div>`);
   if (p.progreso) {
     const n = p.progreso.restantes, res = p.progreso.reservadas || 0;
     d.push(`<div class="dato">${svgAnillo(p.progreso, 52, col)}<div><div class="num">${n}</div><span>clase${n===1?'':'s'} por usar de ${p.progreso.total}${res ? ` · ${res} ya reservada${res===1?'':'s'}` : ''}</span></div></div>`);
@@ -1742,10 +1764,14 @@ function pintarCuenta(u, opc = {}){
     // Olmo 24-nov: «que te diga de cuánto fue tu última racha» (la más reciente que ya se cortó).
     const ult = Number.isInteger(pg.ultima) && pg.ultima >= 1 ? pg.ultima : null;
     const txtUlt = ult ? `tu última racha fue de ${ult} día${ult === 1 ? '' : 's'}` : '';
-    const racha = pg.racha >= 1 ? `<div class="dato racha${opc.lugar ? ' destacada' : ''}"><div><div class="num">🔥 ${esc(pg.racha)} día${pg.racha === 1 ? '' : 's'} de racha</div>`
-      + (lug ? `<span><b>Vas en el lugar #${esc(lug.lugar)} de ${esc(lug.de)}</b></span>` : '<span>días seguidos viniendo</span>')
-      + (txtProtector(pg.protector) ? `<span class="racha-prot">${txtProtector(pg.protector)}</span>` : '')
-      + (ult ? `<span class="racha-ult">Antes: ${txtUlt}</span>` : '') + '</div></div>'
+    // 22-dic, «Recupera tu racha»: mientras la pueda recuperar, eso va en lugar del protector y de «Antes: tu última racha…».
+    const rec = txtRecupera(pg.recupera), espera = rec && rec.tipo === 'espera';
+    const racha = espera && !(pg.racha >= 1) ? `<div class="dato racha espera${opc.lugar ? ' destacada texto' : ''}"><div><div class="num">🔥 ${esc(rec.titulo)}</div><span>${esc(rec.texto)}</span></div></div>`
+      : pg.racha >= 1 ? `<div class="dato racha${opc.lugar ? ' destacada' : ''}"><div><div class="num">🔥 ${esc(pg.racha)} día${pg.racha === 1 ? '' : 's'} de racha</div>`
+      + (lug ? `<span><b>Vas en el lugar #${esc(lug.lugar)} de ${esc(lug.de)}</b></span>` : espera ? '' : '<span>días seguidos viniendo</span>')
+      + (espera ? `<span class="racha-prot">${esc(rec.titulo)}. ${esc(rec.texto)}.</span>` : rec ? `<span class="racha-prot">${esc(rec.texto)}</span>` : '')
+      + (!espera && txtProtector(pg.protector) ? `<span class="racha-prot">${txtProtector(pg.protector)}</span>` : '')
+      + (ult && !espera ? `<span class="racha-ult">Antes: ${txtUlt}</span>` : '') + '</div></div>'
       : ult ? `<div class="dato racha${opc.lugar ? ' destacada' : ''}"><div><div class="num">🔥 ${txtUlt.charAt(0).toUpperCase() + txtUlt.slice(1)}</div><span>empieza otra en tu próxima clase · una falta o 14 días sin venir la reinician</span></div></div>` : '';
     if (racha && opc.lugar) d2.push(racha);
     if (pg.hito) d2.push(`<div class="dato">${svgEstrella(pg.hito.siguiente, 52)}<div><div class="num">${pg.hito.faltan}</div><span>clase${pg.hito.faltan === 1 ? '' : 's'} para tu estrella de ${pg.hito.siguiente}</span></div></div>`);
@@ -1870,6 +1896,7 @@ function cargarRachas(){
   if (rachasEnVuelo) return; rachasEnVuelo = true; rachasIntento = Date.now();   // revisión 2: el intento cuenta aunque falle
   api('ranking').then(j => {
     if (!j || !Array.isArray(j.top)) return;
+    $('rxRecupera').hidden = j.recupera !== true;   // 22-dic: solo con la regla prendida
     rachasTop = j.top.filter(x => x && Number.isInteger(x.lugar) && x.lugar >= 1 && Number.isInteger(x.dias) && x.dias >= 1 && typeof x.nombre === 'string').slice(0, 14);   // 10 + las empatadas con el 10.º (rachas.armarTop)
     rachasT = Date.now();
   }).catch(() => {}).finally(() => { rachasEnVuelo = false; pintarRachas(); });
