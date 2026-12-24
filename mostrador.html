@@ -192,6 +192,8 @@ a.pill-boton:focus-visible{outline:2px solid var(--terracota);outline-offset:2px
 .recuadro.r-pendiente{border-left-color:#C2452A}
 .recuadro.r-cumple{border-left-color:#C25A8A}
 .recuadro.r-equipo{border-left-color:#A7A9A6}
+.recuadro.r-coach{border-left-color:var(--pizarra)}
+.r-coach .r-extra{font-size:15px;line-height:1.3;color:var(--carbon)}
 .recuadro.entra{animation:recuadro .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes recuadro{from{opacity:0;transform:translateX(24px) scale(.98)}to{opacity:1;transform:none}}
 .circulo.grande{width:52px;height:52px;font-size:19px}
@@ -417,6 +419,7 @@ a.px-clase:hover{border-bottom-style:solid}
 .proxima.empezo{box-shadow:var(--sombra),inset 4px 0 0 var(--alerta)}
 /* ya empezó: la que falta SIN tema lleva solo el borde de alerta (el fondo naranja se confundía con 💵 y 💳) */
 .proxima.empezo .falta:not(.llego):not(.con-tema){border-color:var(--alerta);border-style:dashed}
+.px-coach{font-size:12.5px;color:var(--carbon);line-height:1.3;margin:0}
 .px-empezo{font-size:12.5px;color:var(--alerta);line-height:1.3}
 /* Olmo 23-nov: clase que ya pasó, abajo y en gris; quien no vino, con ✕ y «Contactar» (su chat en GHL) */
 .proxima.pasada{background:#F4F0EA;box-shadow:none;border:1px solid var(--crema)}

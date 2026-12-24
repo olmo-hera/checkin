@@ -84,7 +84,8 @@
   var GRACIA_VIGIA_MS = 60000;                 // si pasó 1 min de la hora en que tocaba el sondeo, la pantalla se pone en rojo
   var LATIDO_VIEJO_MS = 20 * 60000;            // Ideas v3: con clases en horario, la tablet lleva más de 20 min sin pedir datos
   var LIDER_VENCE_MS = 90000;                  // la pestaña que avisa debe renovar su candado cada 90 s
-  var TAG_AVISO = 'hera-mostrador', TAG_PENDIENTE = 'hera-mostrador-pend', TAG_ESPERA = 'hera-mostrador-espera';
+  var TAG_AVISO = 'hera-mostrador', TAG_PENDIENTE = 'hera-mostrador-pend', TAG_ESPERA = 'hera-mostrador-espera', TAG_COACH = 'hera-mostrador-coach';
+  var COACH_KEY = 'hera_mostrador_coach', COACH_ANTES_MS = 10 * 60000;   // Olmo 23-dic: 10 min antes de su clase, cuando va llegando
   var TEXTOS = {
     vacio: 'Todavía no llega nadie hoy.',
     sinProximas: 'Ninguna clase está por empezar.',
@@ -226,6 +227,7 @@
     var cambio = !!llegaron.length || siguenTodas !== antes || tarjetas.length !== antes;
     return { estado: { dia: resp.dia, cursor: resp.cursor || (cambioDia ? null : e.cursor), tarjetas: tarjetas, vistos: vistos, esperan: siguen, cargado: true,
       proximas: conMarcasPrevias(Array.isArray(resp.proximas) ? resp.proximas : [], cambioDia ? [] : e.proximas), horas: resp.horas !== false,
+      sinPagina: leerSinPagina(resp.sinPagina) || (cambioDia ? [] : (e.sinPagina || [])),
       total: Number(resp.total) > tarjetas.length ? Number(resp.total) : tarjetas.length, rezago: Number(resp.rezagoPanel) > 0,
       ahora: resp.ahora || null,
       // v3: conteo por clase (subtítulos), latido de la tablet (la lectura por la señal no lo trae: se conserva) y si hay clases.
@@ -914,7 +916,7 @@
   function haceCuanto(ms) { var s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? 'hace ' + s + ' s' : 'hace ' + Math.floor(s / 60) + ' min'; }
   /** Del check-in más nuevo arriba (Olmo 23-nov: «que se apilen por hora de check-in»); sin hora, como llegaron. */
   function ordenRecuadros(xs) {
-    return xs.map(function (r, i) { var h = Date.parse(r.hora || ''); return { r: r, i: i, h: isFinite(h) ? h : -Infinity }; })   // sin hora, al final
+    return xs.map(function (r, i) { var h = Date.parse(r.hora || ''); return { r: r, i: i, h: r.tipo === 'coach' ? Infinity : isFinite(h) ? h : -Infinity }; })   // sin hora, al final; el de la coach, arriba (no es una llegada: no va en el «+N»)
       .sort(function (a, b) { return (b.h === a.h ? 0 : b.h > a.h ? 1 : -1) || a.i - b.i; }).map(function (x) { return x.r; });
   }
   // «hace N s» con el reloj del servidor (la página lo estima; la compu puede ir adelantada): `relojRecuadros` lo fija la página.
@@ -1371,7 +1373,7 @@
     doc.getElementById('conteo').textContent = tx.conteo;
     var nota = doc.getElementById('notaHoras');
     if (nota) { nota.textContent = ts.length && estado && !estado.horas ? TEXTOS.sinHoras : ''; nota.hidden = !nota.textContent; }
-    pintarProximas(doc, (estado && estado.proximas) || [], ahora);
+    pintarProximas(doc, (estado && estado.proximas) || [], ahora, (estado && estado.sinPagina) || []);
     var at = doc.getElementById('avisoTablet');
     if (at) { at.textContent = avisoTablet(estado && estado.tablet, ahora, !!(estado && estado.activo)); at.hidden = !at.textContent; }
     if (!congelada) { restaurarFocoNota(); if (!notaConFoco()) restaurarFoco(focoAntes); }
@@ -1681,7 +1683,36 @@
     var pasadas = ps.filter(function (p) { return p.estado === 'pasada'; }).sort(function (a, b) { return ini(b) - ini(a); });
     return vivas.concat(pasadas);
   }
-  function pintarProximas(doc, ps, ahora) {
+  // ------------------------------------------------------------------ coach con PIN que no ha abierto su página (Olmo 23-dic, docs/COACHES.md)
+  // «Sin entrada registrada» y no «nunca ha entrado»: el registro empezó el 21-dic y la página, el 15.
+  var SIN_ENTRADA = 'Sin entrada registrada a su página de clases';
+  function leerSinPagina(v) {
+    return Array.isArray(v) ? v.filter(function (x) { return x && x.clase && typeof x.coach === 'string' && x.coach.trim(); })
+      .map(function (x) { return { clase: String(x.clase), coach: x.coach.trim().slice(0, 60) }; }) : null;
+  }
+  /** Quiénes dan esta clase y no tienen entrada registrada a su página, desde 10 min antes de la clase y hasta que termina. */
+  function coachesSinPagina(p, sin, ahoraMs) {
+    var i = Date.parse(p.inicio), f = Date.parse(p.fin);
+    if (!isFinite(i) || ahoraMs < i - COACH_ANTES_MS || (isFinite(f) && ahoraMs > f)) return [];
+    return (sin || []).filter(function (s) { return s.clase === p.id; }).map(function (s) { return s.coach; });
+  }
+  /** Los recuadros que tocan ahora: uno por coach al día (`vistas` = sus nombres), solo antes de que empiece su clase. */
+  function recuadrosCoach(ps, sin, ahoraMs, vistas) {
+    var ya = {}, out = [];
+    (vistas || []).forEach(function (n) { ya[n] = 1; });
+    (ps || []).slice().sort(function (a, b) { return Date.parse(a.inicio) - Date.parse(b.inicio); }).forEach(function (p) {
+      if (ahoraMs >= Date.parse(p.inicio)) return;
+      coachesSinPagina(p, sin, ahoraMs).forEach(function (n) {
+        var w = n.split(/\s+/);
+        if (ya[n]) return;
+        ya[n] = 1;
+        out.push({ id: 'coach|' + n, coach: n, tipo: 'coach', nombre: w[0], inicial: w.slice(1).join(' '), iniciales: (w[0].charAt(0) + (w[1] || '').charAt(0)).toUpperCase(),
+          linea: 'da ' + claseCorta(p), extra: SIN_ENTRADA + '. Ya tiene PIN: pídele que entre.', elemento: '', market: false });
+      });
+    });
+    return out;
+  }
+  function pintarProximas(doc, ps, ahora, sin) {
     var cont = doc.getElementById('proximas');
     vaciar(cont);
     doc.getElementById('sinProximas').hidden = !!ps.length;
@@ -1701,6 +1732,9 @@
       h.appendChild(cl);
       h.appendChild(el(doc, 'span', 'px-cuenta', (p.llegaron || 0) + ' de ' + (p.lugares || 0) + (pasada ? ' · terminó' : p.empezo ? ' · ya empezó' : '')));
       s.appendChild(h);
+      coachesSinPagina(p, sin, ahora).forEach(function (n) {
+        s.appendChild(el(doc, 'p', 'px-coach', n.split(/\s+/)[0] + ': sin entrada registrada a su página de clases. Ya tiene PIN: pídele que entre.'));
+      });
       // Ya empezó: la línea va ARRIBA de los nombres (revisión 21-nov: los tapaba, justo cuando hay que llamarlas). Cuenta
       // lugares, como «2 de 6»: una invitada y el «Fitpass ×2» cuentan lo que son.
       var nf = lugaresFaltan(fs);
@@ -2674,7 +2708,7 @@
       sinVer = sinVer.filter(function (t) { return t.id !== id; });
       if (sinVer.length === antes) return;
       ponerTitulo();
-      cerrarNotificaciones(function (tag) { return tag !== TAG_ESPERA; });   // la de la lista de espera no es de esta llegada
+      cerrarNotificaciones(function (tag) { return tag !== TAG_ESPERA && tag !== TAG_COACH; });   // la de la lista de espera y la de la coach no son de esta llegada
       if (sinVer.length && lider()) notificar(resumenNotificacion(sinVer, { detallado: detallado() }), true);
     }
     /** Notificación del sistema (solo en segundo plano) de lo que ya trae su detalle. El cuenco va aparte (`tanda`). */
@@ -2724,6 +2758,23 @@
       recuadros = ordenRecuadros(recuadros).slice(0, RECUADROS_TOPE);
       pintarRecuadros(doc, recuadros, cerrarRecuadro);
       recuadros.forEach(function (r) { r.entra = false; });
+    }
+    /** Olmo 23-dic: «una breve notificación cuando vaya un coach a clase que tenga PIN, pero no se haya metido a la página». Un recuadro
+     *  por coach al día en esta compu, sin sonido; con la pestaña detrás de Wix, también la notificación del sistema. Si nadie lo
+     *  puede ver (pestaña tapada sin permiso de avisos, o que no es la que avisa) no se gasta: espera a que la pantalla se vea. */
+    function avisarCoaches() {
+      if (!estado || $('vistaLista').hidden) return;
+      var hoy = diaDe(ahoraMs()), g = String(ls.get(COACH_KEY) || '').split('|'), vistas = g[0] === hoy ? g.slice(1) : [];
+      var xs = recuadrosCoach(estado.proximas, estado.sinPagina, ahoraMs(), vistas);
+      if (!xs.length) return;
+      var avisa = enSegundoPlano(doc) && !!Notif && Notif.permission === 'granted' && lider();
+      if ((doc.hidden || doc.visibilityState === 'hidden') && !avisa) return;
+      ls.set(COACH_KEY, [hoy].concat(vistas, xs.map(function (r) { return r.coach; })).join('|'));
+      xs.forEach(function (r) { r.hasta = Date.now() + RECUADRO_MS; r.entra = true; });
+      recuadros = ordenRecuadros(recuadros.concat(xs)).slice(0, RECUADROS_TOPE);
+      pintarRecuadros(doc, recuadros, cerrarRecuadro);
+      recuadros.forEach(function (r) { r.entra = false; });
+      if (avisa) notificar({ titulo: xs.map(function (r) { return r.coach; }).join(' y '), cuerpo: SIN_ENTRADA + '. ' + xs.map(function (r) { return r.nombre + ' ' + r.linea; }).join(' · '), tag: TAG_COACH }, true);
     }
     /** El detalle llegó después (o se revisó): el recuadro que sigue a la vista dice ya si trae pendiente. */
     function refrescarRecuadros(ts) {
@@ -3011,6 +3062,7 @@
           avisarNuevas(r.nuevas);
           tanda(conRecuadro.map(function (t) { return t.id; }).concat(enSegundoPlano(doc) ? r.nuevas.map(function (t) { return t.id; }) : []));
           pintar(doc, estado, ahoraMs(), listaProv(), listaRecientes());
+          avisarCoaches();
           // Tras la señal: si todavía no se ve a nadie nuevo (el ATTENDED de Wix va detrás de la señal), otra vez en 2.1 s.
           if (fresco) siguienteFresco(r.cambio);
           var s = x.j.sondeo || { activo: true, esperaSeg: 15 };
@@ -3053,7 +3105,7 @@
       }
     }, 30000);
     // Cuando una clase termina, sus pendientes pasan solos de «Van llegando» a «Se van yendo» (y a los 45 min salen).
-    setInterval(function () { if (estado && !$('vistaLista').hidden) { limpiarProvisionales(); pintar(doc, estado, ahoraMs(), listaProv(), listaRecientes()); } if (esp) pintaEspera(); }, 15000);
+    setInterval(function () { if (estado && !$('vistaLista').hidden) { limpiarProvisionales(); pintar(doc, estado, ahoraMs(), listaProv(), listaRecientes()); avisarCoaches(); } if (esp) pintaEspera(); }, 15000);
 
     $('formClave').addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -3162,6 +3214,7 @@
     porConfirmarMarket: porConfirmarMarket, marketHecho: marketHecho, botonesMarket: botonesMarket, dondeMarket: dondeMarket,
     marketLocales: marketLocales, editandoMarket: editandoMarket, fijarAlMarcarMarket: function (f) { alMarcarMarket = f; }, esFitpass: esFitpass, FITPASS_ASISTENCIAS: FITPASS_ASISTENCIAS, ligaGHL: ligaGHL, ordenProximas: ordenProximas, porLlegarConTema: porLlegarConTema, ordenRecuadros: ordenRecuadros, RECUADRO_MS: RECUADRO_MS, RECUADROS_VISIBLES: RECUADROS_VISIBLES,
     leerClasesEspera: leerClasesEspera, pintarEspera: pintarEspera, nuevasEspera: nuevasEspera, avisoEspera: avisoEspera, textoPaso: textoPaso, ordenEspera: ordenEspera,
+    leerSinPagina: leerSinPagina, coachesSinPagina: coachesSinPagina, recuadrosCoach: recuadrosCoach, pintarProximas: pintarProximas, COACH_KEY: COACH_KEY,
     leerSinCanjear: leerSinCanjear, pintarSinCanjear: pintarSinCanjear, textoSinCanjear: textoSinCanjear, cuentaSinCanjear: cuentaSinCanjear,
     apiUrl: apiUrl, hora: hora, claseCorta: claseCorta, TEXTOS: TEXTOS, TOKEN_KEY: TOKEN_KEY, TAG_PENDIENTE: TAG_PENDIENTE, TAG_AVISO: TAG_AVISO };
   if (raiz.document && raiz.location && raiz.fetch && !raiz.HeraMostradorSinArranque) {
