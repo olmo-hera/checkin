@@ -20,7 +20,6 @@ Disallow: /index.html
 Disallow: /alta
 Disallow: /mostrador
 Disallow: /clase
-Disallow: /top3
 Disallow: /app
 Disallow: /promo.json
 Disallow: /manifest.json
