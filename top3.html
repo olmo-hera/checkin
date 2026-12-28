@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F6F1EA">
 <title>Rachas · Hera Zenter</title>
-<!-- Olmo 28-dic: la abre el banner del inicio de Fit by Wix. El top 3 es público ('podio': «Nombre A.» y días, sin ids). La lista
+<!-- Olmo 28-dic: la abre el banner del inicio de Fit by Wix. El top 10 es público ('podio': «Nombre A.» y días, sin ids). La lista
      completa pide correo + 4 dígitos del celular ('rachaEntrar') y luego su pase firmado de 30 días ('rachaLista'). Comparte origen
      con el kiosco: por eso CSP estricta, JS aparte, nada de innerHTML y una sola llave propia de almacenamiento (solo el pase).
      Estilo: «Calma activa» clara (skill hera-calma-activa). -->
@@ -33,7 +33,8 @@ header{display:flex;align-items:center;justify-content:space-between;min-height:
 .marca{display:flex;align-items:center;gap:11px}
 .marca svg{height:36px;width:70px;fill:currentColor}
 .marca em{font:italic 24px/1 var(--serif);padding-left:12px;border-left:1px solid var(--linea-fuerte)}
-#salir{min-height:44px;padding:0 4px 0 16px;font-size:15px;color:var(--gris);text-decoration:underline;text-underline-offset:3px}
+.cabeza{display:flex;align-items:center;justify-content:space-between;margin:-10px 0}
+:is(#salir,.liga){min-height:44px;padding:0 4px 0 16px;font-size:15px;color:var(--gris);text-decoration:underline;text-underline-offset:3px}
 .protagonista{position:relative;overflow:hidden;border-radius:var(--radio);background:var(--lino);color:var(--carbon);min-height:158px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:18px 36% 18px 20px;box-shadow:var(--sombra-prota)}
 .protagonista img{position:absolute;top:0;right:0;width:52%;height:100%;object-fit:cover;object-position:72% 30%}
 .protagonista::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--lino) 58%,rgba(239,230,218,.55) 74%,rgba(239,230,218,0) 92%)}
@@ -45,7 +46,7 @@ h2{font:italic 400 21px/1.2 var(--serif);color:var(--carbon);font-variant-numeri
 h2+.sub{margin-top:5px}
 .tarjeta{background:var(--blanco);border-radius:var(--radio);box-shadow:var(--sombra);padding:18px}
 .sub{font-size:15px;line-height:1.5;color:var(--gris)}
-/* Listas: el top 3 y la completa comparten renglón */
+/* Listas: el top 10 y la completa comparten renglón */
 ol{list-style:none}
 li{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:12px;min-height:46px;border-bottom:1px solid var(--lino);font-size:17px}
 li:last-child{border-bottom:0}
@@ -57,8 +58,8 @@ li:last-child{border-bottom:0}
 .dias{font:600 19px var(--num);color:var(--carbon);font-variant-numeric:tabular-nums;white-space:nowrap}
 .dias small{margin-left:4px;font:italic 400 16px var(--serif)}
 #lista{margin-top:6px}
-#lista li{min-height:58px;font-size:19px}
-#lista .dias{font-size:25px}
+#lista li.alto{min-height:58px;font-size:19px}
+#lista .alto .dias{font-size:25px}
 #aviso{padding:12px 0 4px}
 /* Acceso */
 form{display:flex;flex-direction:column;gap:14px;margin-top:14px}
@@ -108,8 +109,8 @@ input[aria-invalid=true]{border-color:var(--terracota)}
     <h1>Las rachas <em>de Hera</em></h1>
   </section>
   <section class="tarjeta" id="podioT">
-    <h2>Top 3</h2>
-    <div id="aviso" role="status"><p id="avisoTxt" class="sub">Cargando el top 3…</p><button id="otra" class="btn sec" type="button" hidden>Intentar otra vez</button></div>
+    <div class="cabeza"><h2>Top 10</h2><button id="irAcceso" class="liga" type="button" hidden>Ver mi racha</button></div>
+    <div id="aviso" role="status"><p id="avisoTxt" class="sub">Cargando el top 10…</p><button id="otra" class="btn sec" type="button" hidden>Intentar otra vez</button></div>
     <ol id="lista" hidden></ol>
   </section>
   <section class="tarjeta" id="acceso" hidden>

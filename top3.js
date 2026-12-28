@@ -1,4 +1,4 @@
-// Rachas (Olmo 28-dic): página que abre el banner del inicio de Fit by Wix. El top 3 es público ('podio'). Con correo y los 4 últimos
+// Rachas (Olmo 28-dic): página que abre el banner del inicio de Fit by Wix. El top 10 es público ('podio'; la dirección sigue siendo /top3). Con correo y los 4 últimos
 // del celular ('rachaEntrar') se ve la lista completa con su renglón marcado ('rachaLista'). Pinta solo con textContent. Lo único
 // que guarda es el pase firmado, en su propia llave; ni correo, ni dígitos, ni nombres.
 'use strict';
@@ -33,7 +33,7 @@
     $('fecha').textContent = !t || isNaN(d) ? '' : 'Al ' + new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Mexico_City' }).format(d).replace(',', '');
   }
 
-  // ---------------------------------------------------------------- top 3 (público)
+  // ---------------------------------------------------------------- top 10 (público)
   function avisar(txt, conBoton) { $('avisoTxt').textContent = txt; $('otra').hidden = !conBoton; $('aviso').hidden = false; $('lista').hidden = true; }
   async function cargarTop() {
     if (enVuelo) return;
@@ -41,20 +41,20 @@
     const [s, j] = await pedir({ accion: 'podio' });
     enVuelo = false;
     if (s === 200 && j.ok && Array.isArray(j.top)) {
-      const top = j.top.filter(x => valida(x) && x.lugar <= 3);
+      const top = j.top.filter(x => valida(x) && x.lugar <= 10);
       hay = top.length > 0;
-      if (!hay) return avisar('Hoy no hay top 3 para mostrar. Vuelve a entrar más tarde.', false);
+      if (!hay) return avisar('Hoy no hay top 10 para mostrar. Vuelve a entrar más tarde.', false);
       $('lista').replaceChildren(...top.map(renglon));
       if ($('mia').hidden) fecha(j.t);
       $('aviso').hidden = true; $('lista').hidden = false;
-    } else if (!hay) avisar('No pudimos cargar el top 3. Revisa tu internet e inténtalo otra vez.', true);   // si ya había uno, se queda con su fecha
+    } else if (!hay) avisar('No pudimos cargar el top 10. Revisa tu internet e inténtalo otra vez.', true);   // si ya había uno, se queda con su fecha
   }
 
   // ---------------------------------------------------------------- mi racha y la lista completa
-  /** Qué se ve: 'acceso' (top 3 + formulario), 'espera' (top 3 + aviso) o 'mia' (la lista completa, que ya trae el top 3). */
+  /** Qué se ve: 'acceso' (top 10 + formulario), 'espera' (top 10 + aviso) o 'mia' (la lista completa, que ya trae el top 10). */
   function ver(que) {
     $('acceso').hidden = que !== 'acceso'; $('esperaT').hidden = que !== 'espera'; $('mia').hidden = que !== 'mia';
-    $('podioT').hidden = que === 'mia'; $('salir').hidden = !pase;
+    $('podioT').hidden = que === 'mia'; $('irAcceso').hidden = que !== 'acceso'; $('salir').hidden = !pase;
   }
   function esperar(txt, conBoton) { $('esperaTxt').textContent = txt; $('reintentar').hidden = !conBoton; ver('espera'); }
   function error(txt, campo) {
@@ -130,7 +130,8 @@
   $('ult4').addEventListener('input', () => { const v = $('ult4').value.replace(/\D/g, '').slice(0, 4); if (v !== $('ult4').value) $('ult4').value = v; });
   $('salir').addEventListener('click', () => { turno++; guardar(null); limpiar(); error(''); ver('acceso'); cargarTop(); });
   $('reintentar').addEventListener('click', () => cargarMia(true));
-  $('otra').addEventListener('click', () => { avisar('Cargando el top 3…', false); cargarTop(); });
+  $('otra').addEventListener('click', () => { avisar('Cargando el top 10…', false); cargarTop(); });
+  $('irAcceso').addEventListener('click', () => { $('acceso').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); $('correo').focus({ preventScroll: true }); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - pedido > CADA) { if (pase) cargarMia(false); else cargarTop(); } });
   if (pase) { cargarTop(); cargarMia(true); } else { ver('acceso'); cargarTop(); }
 })();
