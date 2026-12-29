@@ -2056,7 +2056,7 @@
     var antes = !hasta ? '' : f.paso ? 'su periodo terminó el ' + hasta + ' y sigue activa' : 'hazlo antes del ' + hasta + ', que se cobra otra vez';
     if (f.grupo === 'cerrada') return { t: f.marca === 'ya-no' ? (f.que === 'preguntar' ? 'Se queda' : 'Ya no quiere') : 'Ya quedó', d: plan + ' · lo marcó ' + String(f.quien || 'recepción').slice(0, 40) + (isFinite(Date.parse(f.marcada)) ? ', ' + cuandoClase(Date.parse(f.marcada), ahora) : '') };
     if (f.que === 'confirmar') {
-      t = 'Confírmale su baja por ' + (f.porCorreo ? 'correo' : 'WhatsApp'); d.push('ya se canceló ' + plan);
+      t = 'Confírmale su baja por ' + (f.porCorreo ? 'correo' : 'WhatsApp'); d.push('recepción canceló ' + plan + ' a mano');
       if (hasta) d.push(f.termino ? 'terminó el ' + hasta : 'conserva sus clases hasta el ' + hasta);
     } else if (f.que === 'cancelar') {
       t = (f.cargo === 'falta' ? 'Cobrar su cargo y cancelar' : f.cargo === 'incompleto' ? 'Cobrar lo que falta y cancelar' : 'Cancelar') + ' en Wix al final del periodo';
@@ -2071,7 +2071,7 @@
       d.push(f.porque === 'sin-pagar' ? 'pidió cancelar ' + plan + ' y no pagó su cargo a tiempo' : 'pidió cancelar ' + plan + ' y después eligió quedarse o pausar'); if (antes) u.push(antes);
     } else if (f.que === 'pausar') { t = 'Pausar en Wix hasta el ' + el_; d.push('pidió pausar ' + plan + ' y la pausa automática no quedó'); }
     else if (f.que === 'reanudar') { t = 'Reanudar en Wix'; d.push('terminó su pausa de ' + plan); u.push(f.el === diaDe(ahora) ? 'regresa hoy' : 'debía regresar el ' + el_); }
-    else if (f.que === 'avisar-regreso') { t = 'Avísale que regresa el ' + el_; d.push('ese día termina su pausa de ' + plan + ' y se retoma su cobro'); }
+    else if (f.que === 'avisar-regreso') { t = 'Avísale que regresa el ' + el_; d.push('no salió su correo de aviso'); d.push('ese día termina su pausa de ' + plan + ' y se retoma su cobro'); }
     else if (f.que === 'cambio') {
       if (f.falta === 'cancelar') { t = 'Cancelar su plan anterior en Wix'; d.push('ya tiene el nuevo'); d.push('falta cancelar ' + plan + ' al final del periodo'); }
       else if (f.falta === 'vender') { t = 'Venderle ' + nuevo; d.push('ya se canceló ' + plan + ' y quiere cambiarse'); }
