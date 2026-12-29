@@ -381,6 +381,10 @@ a.le-nombre{text-decoration:underline;text-decoration-color:rgba(66,73,73,.4);te
 /* una sola columna: lo que pasa AHORA (llegadas y quién falta) va antes; el contador de la barra lleva a esta sección */
 @media (max-width:900px){.cuerpo>.col{display:contents}.cuerpo>.col>*,.cuerpo>aside{min-width:0}#secSinCanjear{order:2}.cuerpo>aside{order:1}}
 @media (max-width:640px){.sc-der{flex:1 0 100%;justify-content:space-between}.sc-fila{grid-template-columns:minmax(0,1fr);gap:4px}.sc-fila .sc-que,.sc-fila .le-btns{grid-row:auto;grid-column:1}.sc-fila .le-btns{flex-flow:row wrap;justify-content:flex-start;gap:0 8px;margin-top:2px}}
+/* ---- bajas y cambios (O6, 29-dic): último bloque de «Por resolver», con las filas de «sin canjear» */
+.sep-bajas{padding-top:12px;border-top:2px dashed var(--crema)} .sep-bajas::before{background:var(--carbon)} .sep-bajas:focus{outline:none}
+.bj-grupos{display:grid;justify-items:start;gap:4px;font-family:Questrial,Jost,Helvetica,Arial,sans-serif;color:var(--carbon)}
+.bj-grupos .le-lista{width:100%;margin:0}.bj-grupos .sc-fila:first-child{border-top:0;padding-top:0}.bj-pie{display:flex;flex-wrap:wrap;gap:0 12px}.bj-grupos .sc-mas{margin:0}
 /* ---- faltan por llegar: una tarjetita por clase, nombres en chips chicos */
 .proxima{background:#fff;border-radius:14px;box-shadow:var(--sombra);padding:10px 12px;display:flex;flex-direction:column;gap:7px}
 .proxima + .proxima{margin-top:10px}
@@ -561,6 +565,11 @@ a.px-clase:hover{border-bottom-style:solid}
           <h3 class="sep sep-market">🎟️ Marketplace sin confirmar <span class="cuenta" id="cuentaMarket"></span> <small>su clase terminó hace más de 45 min: falta hacer su check-in en su plataforma (se queda hasta confirmarlo)</small></h3>
           <ul class="filas" id="market" hidden></ul>
         </div>
+        <div class="bloque bajas" id="bloqueBajas" hidden>
+          <h3 class="sep sep-bajas" id="tBajas" tabindex="-1">Bajas y cambios <span class="cuenta" id="cuentaBajas"></span> <small>lo que pidieron en la página de bajas y te toca a ti: al hacerlo en Wix se quita sola</small></h3>
+          <p class="le-nota mal" id="notaBajas" hidden></p>
+          <div class="bj-grupos" id="gruposBajas"></div>
+        </div>
         <p class="conteo-dia" id="conteo"></p>
         <p class="conteo-dia" id="notaHoras" hidden></p>
       </section>
@@ -584,6 +593,7 @@ a.px-clase:hover{border-bottom-style:solid}
       <li><b>Faltan por llegar:</b> todas las clases del turno (mañana o tarde). En verde, las que ya llegaron; con ✕, las que no vinieron («Contactar» abre su chat en GHL). Las clases que ya pasaron bajan y quedan en gris.</li>
       <li><b>Lista de espera:</b> las clases de los próximos 7 días con alguien esperando lugar, en el orden en que se apuntaron. Cuando hay lugar dice a quién le toca: escríbele, marca «Ya le avisé» y, si acepta, agrégala tú en Wix y marca «La agregué». Con «No pudo» le toca a la siguiente. La otra compu ve lo mismo.</li>
       <li><b>Clases sin canjear:</b> las clases a las que ya vinieron y las reservas de los próximos 7 días que Wix ve sin pagar ni canjear. Cada una se queda hasta que la canjees o la cobres en Wix; al volver aquí se quita sola. Si su plan está en pausa, espera guardada hasta el día que regresa. «No se cobra» pide motivo y quién lo marcó. El número de arriba se pone rojo si alguna lleva más de un día.</li>
+      <li><b>Bajas y cambios:</b> lo que las clientas pidieron en la página de bajas y le toca a recepción: confirmar, cancelar, pausar, reanudar o vender otro plan. Lo que se hace en Wix se quita solo cuando Wix lo muestra; lo demás se cierra con «Ya quedó» y tu nombre. «Ya no quiere» es solo si te lo dijo. El motivo de la baja no sale aquí: la pantalla está a la vista.</li>
       <li><b>Recuadros arriba a la derecha:</b> cada check-in de la tablet por 45 s, del más nuevo arriba, con su hora. Punto verde = la última en llegar; naranja = la anterior.</li>
       <li><b>Ligas:</b> cada nombre abre su ficha en Wix, cada pastilla con «↗» abre dónde se resuelve y el nombre de la clase abre sus reservas de hoy.</li>
       <li><b>«panel aprox.»:</b> check-in marcado en el panel de Wix; la hora es cuando lo vio esta pantalla.</li>
@@ -641,6 +651,15 @@ a.px-clase:hover{border-bottom-style:solid}
 </section>
 </div>
 <!-- Accesos de coaches (Olmo 15-dic, docs/COACHES.md): quién entra a instructores.herazenter.com y con qué PIN. -->
+<dialog class="dlg" id="dlgBaja" aria-labelledby="tBaja">
+  <div class="dlg-cab"><h2 id="tBaja">Ya quedó</h2></div>
+  <form id="bjForm">
+    <p class="nc-quien" id="bjQuien"></p>
+    <fieldset class="nc-grupo"><legend>¿Quién lo marca?</legend><div class="nc-ops" id="bjNombres"></div><label id="bjEscribe" hidden><input class="nc-texto" id="bjTexto" type="text" maxlength="40" autocomplete="off" placeholder="Tu nombre" aria-label="Tu nombre"></label></fieldset>
+    <p class="dlg-nota" id="bjNota"></p>
+    <div class="nc-pie"><button class="le-btn liga" id="bjCancelar" type="button">Cancelar</button><button class="le-btn pri" id="bjGuardar" type="submit" disabled>Guardar</button></div>
+  </form>
+</dialog>
 <dialog class="dlg" id="dlgNoCobra" aria-labelledby="tNoCobra">
   <div class="dlg-cab"><h2 id="tNoCobra">No se cobra</h2></div>
   <form id="ncForm">
@@ -669,6 +688,7 @@ a.px-clase:hover{border-bottom-style:solid}
 <div class="recuadros" id="recuadros" role="status" aria-live="polite" aria-label="Llegadas de la tablet"></div>
 <!-- Revisión 2 (4-dic): «Guardando…» y los errores de «¿Compró?» para lectores de pantalla (los botones se repintan). -->
 <div class="solo-lector" id="vivoEspera" role="status" aria-live="polite"></div>
+<div class="solo-lector" id="vivoBajas" role="status" aria-live="polite"></div>
 <div class="solo-lector" id="vivoSinCanjear" role="status" aria-live="polite"></div>
 <div class="solo-lector" id="vivoMuestra" role="status" aria-live="polite"></div>
 <script src="mostrador.js"></script>

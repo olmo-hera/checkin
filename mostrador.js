@@ -1367,9 +1367,8 @@
     if (cm) cm.textContent = b.market.length ? '(' + b.market.length + ')' : '';
     var sr = doc.getElementById('sinResolver');
     sr.hidden = !!hay || conChips;
-    sr.textContent = tx.vacio;
     sr.className = 'vacio-mini' + (tx.ok ? '' : ' espera');
-    doc.getElementById('conteoResolver').textContent = hay ? '(' + hay + ')' : '';
+    conBajas(doc, hay, tx);
     doc.getElementById('conteo').textContent = tx.conteo;
     var nota = doc.getElementById('notaHoras');
     if (nota) { nota.textContent = ts.length && estado && !estado.horas ? TEXTOS.sinHoras : ''; nota.hidden = !nota.textContent; }
@@ -2041,6 +2040,119 @@
     }
   }
 
+  // ------------------------------------------------------------------ bajas y cambios (O6, 29-dic, docs/MOSTRADOR.md)
+  // Lo que la página de bajas avisa en Slack y le toca a recepción. El motivo de la baja nunca llega aquí: el servidor no lo manda.
+  var QUE_BJ = { confirmar: 1, cancelar: 1, verificar: 1, preguntar: 1, pausar: 1, reanudar: 1, 'avisar-regreso': 1, cambio: 1, opciones: 1, 'sin-encuesta': 1, 'cobro-doble': 1, reembolso: 1 };
+  var EN_WIX_BJ = { cancelar: 1, verificar: 1, pausar: 1, reanudar: 1, cambio: 1, 'cobro-doble': 1, reembolso: 1 }, TOPE_BJ = 4;
+  function leerBajas(v) {
+    if (!Array.isArray(v)) return null;
+    return v.filter(function (f) { return f && /^b[0-9a-f]{20}$/.test(String(f.id)) && typeof f.n === 'number' && tiene(QUE_BJ, f.que) && (f.grupo === 'abierta' || f.grupo === 'cerrada'); });
+  }
+  /** Cómo se llama cerrarla a mano; '' = se cierra sola cuando Wix muestra que ya se hizo. */
+  function manoBaja(f) { return f.mano === 'listo' ? 'Ya quedó' : f.mano === 'ya-no' ? (f.que === 'preguntar' ? 'Se queda' : 'Ya no quiere') : ''; }
+  /** Qué hacer con ella: { t: la instrucción, d: qué pasó, u: el plazo (en su línea; en rojo si urge) }. */
+  function textoBaja(f, ahora) {
+    var plan = String(f.plan || 'su plan').slice(0, 60), el_ = fechaLargaSc(f.el), hasta = fechaLargaSc(f.hasta), nuevo = f.nuevo ? String(f.nuevo).slice(0, 60) : 'un plan más chico', t, d = [], u = [];
+    var antes = !hasta ? '' : f.paso ? 'su periodo terminó el ' + hasta + ' y sigue activa' : 'hazlo antes del ' + hasta + ', que se cobra otra vez';
+    if (f.grupo === 'cerrada') return { t: f.marca === 'ya-no' ? (f.que === 'preguntar' ? 'Se queda' : 'Ya no quiere') : 'Ya quedó', d: plan + ' · lo marcó ' + String(f.quien || 'recepción').slice(0, 40) + (isFinite(Date.parse(f.marcada)) ? ', ' + cuandoClase(Date.parse(f.marcada), ahora) : '') };
+    if (f.que === 'confirmar') {
+      t = 'Confírmale su baja por ' + (f.porCorreo ? 'correo' : 'WhatsApp'); d.push('ya se canceló ' + plan);
+      if (hasta) d.push(f.termino ? 'terminó el ' + hasta : 'conserva sus clases hasta el ' + hasta);
+    } else if (f.que === 'cancelar') {
+      t = (f.cargo === 'falta' ? 'Cobrar su cargo y cancelar' : f.cargo === 'incompleto' ? 'Cobrar lo que falta y cancelar' : 'Cancelar') + ' en Wix al final del periodo';
+      d.push('pidió cancelar ' + plan);
+      if (f.fallo) d.push('la cancelación automática falló');
+      if (f.cargo === 'falta') d.push('aplica cargo por cancelación anticipada'); else if (f.cargo === 'incompleto') d.push('su cargo se pagó incompleto'); else if (f.cargo === 'pagado') d.push('su cargo ya está pagado');
+      if (antes) u.push(antes);
+      if (f.fallo) u.push('si ya no quiere cancelar, avísale a Olmo hoy');
+    } else if (f.que === 'verificar') { t = 'Revisar en Wix si ya quedó cancelada'; d.push('la baja de ' + plan + ' se mandó y todavía no aparece'); d.push('no la canceles otra vez'); }
+    else if (f.que === 'preguntar') {
+      t = 'Preguntarle si cancela o se queda';
+      d.push(f.porque === 'sin-pagar' ? 'pidió cancelar ' + plan + ' y no pagó su cargo a tiempo' : 'pidió cancelar ' + plan + ' y después eligió quedarse o pausar'); if (antes) u.push(antes);
+    } else if (f.que === 'pausar') { t = 'Pausar en Wix hasta el ' + el_; d.push('pidió pausar ' + plan + ' y la pausa automática no quedó'); }
+    else if (f.que === 'reanudar') { t = 'Reanudar en Wix'; d.push('terminó su pausa de ' + plan); u.push(f.el === diaDe(ahora) ? 'regresa hoy' : 'debía regresar el ' + el_); }
+    else if (f.que === 'avisar-regreso') { t = 'Avísale que regresa el ' + el_; d.push('ese día termina su pausa de ' + plan + ' y se retoma su cobro'); }
+    else if (f.que === 'cambio') {
+      if (f.falta === 'cancelar') { t = 'Cancelar su plan anterior en Wix'; d.push('ya tiene el nuevo'); d.push('falta cancelar ' + plan + ' al final del periodo'); }
+      else if (f.falta === 'vender') { t = 'Venderle ' + nuevo; d.push('ya se canceló ' + plan + ' y quiere cambiarse'); }
+      else { t = 'Venderle ' + nuevo + ' y cancelar el actual'; d.push('se queda, pero cambia ' + plan); }
+      if (antes) u.push(antes);
+    } else if (f.que === 'opciones') { t = 'Mándale opciones de horario o disciplina'; d.push('se queda con ' + plan + ' si algo le acomoda'); }
+    else if (f.que === 'sin-encuesta') { t = 'Escríbele para despedirla'; d.push(plan + ' se canceló en Wix sin pasar por la página de bajas'); }
+    else if (f.que === 'cobro-doble') { t = 'Revisar si pagó dos veces su cargo'; d.push('lo pagó en línea cuando su baja ya estaba cerrada'); d.push('si fue doble, reembolsa uno'); }
+    else { t = 'Revisar si hay que reembolsarle su cargo'; d.push('lo pagó en línea, pero ' + plan + ' ya no aparece en Wix'); }
+    var frase = function (xs) { var x = xs.join(' · '); return x.charAt(0).toUpperCase() + x.slice(1); };
+    return { t: t, d: frase(d), u: frase(u) };
+  }
+  /** «Por resolver» cuenta también las bajas, y «Nadie con pendiente» no las contradice. */
+  function conBajas(doc, hay, tx) {
+    var b = doc.getElementById('bloqueBajas'), n = (b && !b.hidden && b.abiertas) || 0, sr = doc.getElementById('sinResolver'), c = doc.getElementById('conteoResolver');
+    if (b) b.llegadas = { hay: hay, tx: tx };
+    sr.textContent = n && tx.ok && tx.vacio ? 'De las que ya llegaron, nadie con pendiente ✓' : tx.vacio;
+    c.textContent = hay + n ? '(' + (hay + n) + ')' : '';
+  }
+  /** `est` = { filas, leido, falla } o null; `ui` = { todas, cerradas, envios: id → { enCurso, texto } }; `manos` = { marcar(f), corregir(f), aWix(f), repinta() }. */
+  function pintarBajas(doc, est, ahora, ui, manos) {
+    var blo = doc.getElementById('bloqueBajas'), cont = doc.getElementById('gruposBajas'), nota = doc.getElementById('notaBajas');
+    if (!blo || !cont) return;
+    var fs = (est && est.filas) || [], ab = fs.filter(function (f) { return f.grupo === 'abierta'; }), ce = fs.filter(function (f) { return f.grupo === 'cerrada'; });
+    blo.hidden = !est || (!fs.length && !est.falla); blo.abiertas = ab.length;
+    if (blo.llegadas) conBajas(doc, blo.llegadas.hay, blo.llegadas.tx);
+    var act = doc.activeElement, foco = act && act.claveBj, nodos = {}; vaciar(cont); ui.nodos = nodos;
+    if (blo.hidden) return;
+    var clave = function (n, k) { n.claveBj = k; nodos[k] = n; return n; };
+    doc.getElementById('cuentaBajas').textContent = ab.length ? '(' + ab.length + ')' : '';
+    nota.textContent = !est.falla ? '' : est.leido ? 'No se pudo actualizar. Esto es de las ' + hora(new Date(est.leido).toISOString()) + '; se vuelve a intentar sola.' : 'No se pudo leer si hay bajas o cambios por atender. Se vuelve a intentar sola.';
+    nota.hidden = !nota.textContent;
+    var fila = function (f) {
+      var x = textoBaja(f, ahora), nombre = String(f.nombre || 'Clienta').slice(0, 80), env = ui.envios && tiene(ui.envios, f.id) ? ui.envios[f.id] : null, abierta = f.grupo === 'abierta';
+      var li = el(doc, 'li', 'sc-fila'), q = el(doc, 'div', 'sc-quien'), h = el(doc, 'div', 'sc-que'), g = el(doc, 'div', 'le-btns');
+      var sale = function (n) { if (n.addEventListener) ['click', 'auxclick'].forEach(function (e) { n.addEventListener(e, function () { if (manos) manos.aWix(f); }); }); return n; };
+      q.appendChild(sale(clave(nombreNodo(doc, nombre, f.ficha, 'le-nombre'), f.id + '|ficha')));
+      if (abierta) q.appendChild(el(doc, 'span', 'le-paso', (f.folio ? 'Folio ' + String(f.folio).slice(0, 12) + ' · ' : '') + cuandoClase(Date.parse(f.pedida), ahora)));
+      h.appendChild(el(doc, 'b', null, x.t)); h.appendChild(el(doc, 'span', 'le-paso', x.d)); if (x.u) h.appendChild(el(doc, 'span', 'le-paso' + (f.urge ? ' ojo' : ''), x.u));
+      if (env && !env.enCurso && env.texto) h.appendChild(el(doc, 'span', 'le-paso ojo', env.texto));
+      var liga = function (texto, url, cls, titulo, k, wix) {
+        if (!url) return;
+        var a = clave(el(doc, 'a', 'le-btn ' + cls, texto), f.id + '|' + k);
+        a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.setAttribute('title', titulo); a.setAttribute('aria-label', texto.replace(' ↗', '') + ': ' + nombre + ' (abre otra pestaña)');
+        g.appendChild(wix ? sale(a) : a);
+      };
+      if (abierta) {
+        var enWix = tiene(EN_WIX_BJ, f.que), chat = f.porCorreo ? null : ligaGHL(f.tel), plan = ligaDe({ destino: 'suscripciones' }, { nombre: nombre, detalle: { ficha: f.ficha } });
+        if (enWix) liga('Ver su plan ↗', plan, '', 'Sus suscripciones en Wix', 'plan', true);
+        liga('Su chat ↗', chat, enWix ? 'liga' : '', 'Abre su chat en GHL: tú le escribes', 'chat');
+        if (!enWix && !chat) liga('Ver su ficha ↗', RE_FICHA.test(String(f.ficha || '')) ? f.ficha : null, '', 'Su ficha en Wix: ahí están sus datos', 'datos');
+      }
+      var mano = abierta ? manoBaja(f) : 'Corregir';
+      if (mano || (env && env.enCurso)) {
+        var b = clave(el(doc, 'button', 'le-btn liga', env && env.enCurso ? env.visto || 'Guardando…' : mano), f.id + '|mano');
+        b.type = 'button'; b.disabled = !!(env && env.enCurso); b.setAttribute('aria-label', mano + ': ' + nombre);
+        if (b.addEventListener) b.addEventListener('click', function () { if (manos) (abierta ? manos.marcar : manos.corregir)(f); });
+        g.appendChild(b);
+      }
+      li.appendChild(q); li.appendChild(h); li.appendChild(g);
+      return li;
+    };
+    var lista = function (xs) { var ul = el(doc, 'ul', 'le-lista le-clase sc-caja'); xs.forEach(function (f) { ul.appendChild(fila(f)); }); cont.appendChild(ul); };
+    var pie = el(doc, 'div', 'bj-pie');
+    var interruptor = function (k, texto) {
+      var b = clave(el(doc, 'button', 'le-btn liga sc-mas', texto), 'g|' + k); b.type = 'button'; b.setAttribute('aria-expanded', ui[k] ? 'true' : 'false');
+      if (b.addEventListener) b.addEventListener('click', function () { ui[k] = !ui[k]; if (manos) manos.repinta(); });
+      pie.appendChild(b);
+    };
+    var dobla = ab.length > TOPE_BJ + 1;
+    if (ab.length) lista(dobla && !ui.todas ? ab.slice(0, TOPE_BJ) : ab);
+    if (dobla) interruptor('todas', ui.todas ? 'Ver menos' : 'Ver las ' + ab.length);
+    if (ce.length) { interruptor('cerradas', 'Atendidas esta semana (' + ce.length + ')' + (ui.cerradas ? ' · ocultar' : '')); }
+    if (dobla || ce.length) cont.appendChild(pie);
+    if (ui.cerradas && ce.length) lista(ce);
+    if (foco) {   // el repintado no tira el foco del teclado
+      var n = nodos[foco] && !nodos[foco].disabled ? nodos[foco] : nodos[String(foco).split('|')[0] + '|ficha'] || doc.getElementById('tBajas');
+      if (n && n.focus) try { n.focus({ preventScroll: true }); } catch (_) { /* sin foco */ }
+    }
+  }
+
   // ------------------------------------------------------------------ almacenamiento (solo las llaves de esta pantalla)
   function almacen(win) {
     var mem = {}, ok = false;
@@ -2422,7 +2534,7 @@
       alerta = ok ? '' : 'Sin conexión'; ponerTitulo();
     }
     function irClave(msg) {
-      pararEspera(); pararSc();
+      pararEspera(); pararSc(); pararBj();
       clearTimeout(timer); if (worker) worker.postMessage(0); tocaba = 0; estado = null; senalSeg = 0; senalVista = null; pideFresco = false; inicioSenal = 0;
       recuadros = []; pintarRecuadros(doc, recuadros, null); provisionales = {}; confirmadas = {};
       $('vistaLista').hidden = true; $('vistaClave').hidden = false;
@@ -2625,9 +2737,9 @@
       n = (scUi.nodos || {})[f.id + '|no']; if (!n || n.disabled) n = $('tSinCanjear');
       if (n && n.focus) try { n.focus({ preventScroll: true }); } catch (_) { /* sin foco */ }
     }
-    function opcionesNc(caja, nombre, xs) {
+    function opcionesNc(caja, nombre, xs, alCambiar) {
       vaciar(caja);
-      xs.forEach(function (x) { var l = el(doc, 'label', 'nc-op'), i = el(doc, 'input'); i.type = 'radio'; i.name = nombre; i.value = x[0]; i.addEventListener('change', revisaNc); l.appendChild(i); l.appendChild(el(doc, 'span', null, x[1])); caja.appendChild(l); });
+      xs.forEach(function (x) { var l = el(doc, 'label', 'nc-op'), i = el(doc, 'input'); i.type = 'radio'; i.name = nombre; i.value = x[0]; i.addEventListener('change', alCambiar || revisaNc); l.appendChild(i); l.appendChild(el(doc, 'span', null, x[1])); caja.appendChild(l); });
     }
     function elegidaNc(nombre) { var r = doc.querySelector ? doc.querySelector('input[name="' + nombre + '"]:checked') : null; return r ? r.value : ''; }
     function quienNc() { return scConLista ? elegidaNc('ncNombre') : String($('ncTexto').value || '').trim(); }
@@ -2640,8 +2752,96 @@
         cerrarNoCobra(); marcarSc(f, { e: 'no-se-cobra', motivo: m, quien: q });
       });
     }
+    // ---- bajas y cambios (O6, 29-dic): su propio sondeo, cada 5 min; al volver de Wix se lee fresca. Mismas reglas que «sin canjear».
+    var bj = null, bjTimer = null, bjOtra = null, bjIni = 0, bjMarca = 0, bjWix = {}, bjVolvio = 0, bjPicando = 0, bjFila = null, bjConLista = false, bjUi = { envios: {} };
+    var bjManos = { marcar: abrirBaja, corregir: function (f) { marcarBj(f, 'pendiente'); }, aWix: function (f) { bjWix[f.id] = Date.now(); }, repinta: pintaBj };
+    function pintaBj() { if (Date.now() - bjPicando < 1500) { setTimeout(pintaBj, 1600); return; } if (!$('vistaLista').hidden) pintarBajas(doc, bj, ahoraMs(), bjUi, bjManos); }
+    function programarBj(seg, fresco) { clearTimeout(bjTimer); bjTimer = setTimeout(function () { leerBj(fresco); }, Math.max(1, seg) * 1000); }
+    function pararBj() { clearTimeout(bjTimer); clearTimeout(bjOtra); bj = null; bjIni = 0; bjWix = {}; bjVolvio = 0; bjUi = { envios: {} }; cerrarBaja(); pintarBajas(doc, null, ahoraMs(), bjUi, null); }
+    function faltaVerBj() { var hay = false, k; for (k in bjWix) if (tiene(bjWix, k)) { if (Date.now() - bjWix[k] > 900000) delete bjWix[k]; else hay = true; } return hay; }
+    function alVolverBj() {
+      if (!faltaVerBj()) { if (bj && ahoraMs() - bj.leido > 300000) leerBj(); return; }
+      if (Date.now() - bjVolvio < 5000) return;                  // foco y visibilidad llegan juntos
+      bjVolvio = Date.now(); leerBj(true);
+      clearTimeout(bjOtra); bjOtra = setTimeout(function () { if (ls.get(TOKEN_KEY) && faltaVerBj()) leerBj(true); }, 20000);
+    }
+    /** → false si no trae lista o si Wix se leyó ANTES que la ya pintada (otra instancia atrasada): hay que pedirla fresca. */
+    function alLeerBj(j, fresca) {
+      var fs = leerBajas(j && j.filas), t = Date.parse(j && j.ahora) || ahoraMs(), w = Date.parse(j && j.leido) || t, id;
+      if (!fs || (bj && !fresca && (w < bj.wix || t < bj.sello))) return false;
+      for (id in bjWix) if (tiene(bjWix, id) && !fs.some(function (f) { return f.id === id && f.grupo === 'abierta'; })) delete bjWix[id];
+      for (id in bjUi.envios) if (tiene(bjUi.envios, id) && bjUi.envios[id].visto) delete bjUi.envios[id];   // ya se leyó con su marca
+        else if (tiene(bjUi.envios, id) && bjUi.envios[id].revisa) { bjUi.envios[id].revisa = false; if (fs.some(function (f) { return f.id === id && f.n === bjUi.envios[id].n; })) bjUi.envios[id].texto = 'No se guardó. Vuelve a intentar.'; else delete bjUi.envios[id]; }
+      tomaQuienes(j.quienes);
+      bj = { filas: fs, leido: ahoraMs(), sello: t, wix: w, falla: false }; pintaBj();
+      return true;
+    }
+    function leerBj(fresco) {
+      if (!ls.get(TOKEN_KEY)) return;
+      if (bjIni && !fresco && Date.now() - bjIni < TIEMPO_FETCH_MS + 5000) { programarBj(5); return; }
+      var ini = bjIni = Date.now() + Math.random(), seg = 300, otra = false;
+      programarBj(90);                                           // red de seguridad: si la respuesta se pierde, sigue preguntando
+      api('bajasMostrador', fresco ? { fresco: 1 } : null).then(function (x) {
+        if (bjIni !== ini) return;                               // salió de la pantalla o hay una más nueva
+        if (x.s === 401) { bjIni = 0; sesionPerdida(); return; }
+        if (x.s === 429) { bjIni = 0; programarBj((x.j && x.j.espera) || 2, fresco); return; }
+        if (x.s === 403 || x.s === 400) seg = 600;               // servidor aún sin publicar: el bloque no sale
+        else if (x.s !== 200 || !x.j || !x.j.ok) throw new Error('bajasMostrador');
+        else if (ini < bjMarca) { seg = 1; otra = fresco; }      // se marcó una mientras venía: ya es vieja
+        else if (alLeerBj(x.j, fresco)) seg = Number(x.j.cadaSeg) || 300;
+        else if (leerBajas(x.j.filas)) { seg = 1; otra = true; }
+        else throw new Error('bajasMostrador sin lista');
+        bjIni = 0; programarBj(seg, otra);
+      }).catch(function () {
+        if (bjIni !== ini) return;
+        bjIni = 0; bj = { filas: (bj && bj.filas) || [], leido: (bj && bj.leido) || 0, sello: (bj && bj.sello) || 0, wix: (bj && bj.wix) || 0, falla: true };
+        pintaBj(); programarBj(60, fresco);
+      });
+    }
+    function marcarBj(f, e, quien, intento) {
+      if (!intento && bjUi.envios[f.id] && bjUi.envios[f.id].enCurso) return;
+      var tk = ls.get(TOKEN_KEY), di = function (t) { if ($('vivoBajas')) $('vivoBajas').textContent = f.nombre + ': ' + t; };
+      var falla = function (t, revisa) {
+        var env = bjUi.envios[f.id] = { enCurso: false, texto: t, n: f.n, revisa: !!revisa }; di(t); pintaBj();
+        setTimeout(function () { if (bjUi.envios[f.id] === env) { delete bjUi.envios[f.id]; pintaBj(); } }, 61000);
+      };
+      var pideOtra = function (t) { bjUi.envios[f.id] = { enCurso: true, visto: t }; pintaBj(); leerBj(true); };
+      bjUi.envios[f.id] = { enCurso: true }; pintaBj();
+      api('bajasMostradorMarca', { id: f.id, n: f.n, e: e, quien: quien }).then(function (x) {
+        if (ls.get(TOKEN_KEY) !== tk) return;
+        if (x.s === 401) { sesionPerdida(); return; }
+        if (x.s === 429 && (intento || 0) < 3) { setTimeout(function () { if (ls.get(TOKEN_KEY) === tk) marcarBj(f, e, quien, (intento || 0) + 1); }, 700); return; }
+        bjMarca = Date.now();
+        if (x.s === 200 && x.j && x.j.ok) { delete bjUi.envios[f.id]; di(e === 'pendiente' ? 'de vuelta en la lista' : 'guardado'); if (!alLeerBj(x.j)) pideOtra('Guardado…'); return; }
+        if (x.s === 409 && x.j && x.j.error === 'ya-marcada') { delete bjUi.envios[f.id]; di('ya la marcaron en otra compu: revisa cómo quedó'); if (!alLeerBj(x.j)) pideOtra('Revisando…'); return; }
+        if (x.s === 409) { falla('Ya tiene muchos cambios: avísale a Olmo.'); return; }
+        if (x.s === 404) { delete bjUi.envios[f.id]; di('ya no está pendiente'); pintaBj(); leerBj(true); return; }
+        if (x.s === 400 && x.j && x.j.error === 'quien') { tomaQuienes(x.j.quienes); falla('No se guardó: elige tu nombre de la lista.'); return; }
+        falla('No se guardó. Vuelve a intentar.'); leerBj(true);
+      }, function () { if (ls.get(TOKEN_KEY) !== tk) return; bjMarca = Date.now(); falla('Sin conexión: no se sabe si se guardó. Se está revisando…', true); leerBj(true); });
+    }
+    // «Ya quedó» / «Ya no quiere»: pide quién. No recuerda quién fue la vez pasada: la compu la usan varias.
+    function abrirBaja(f) {
+      var d = $('dlgBaja'); if (!d || typeof d.showModal !== 'function') return;
+      bjFila = f; bjConLista = scQuienes.length > 0; $('tBaja').textContent = manoBaja(f); $('bjQuien').textContent = String(f.nombre) + ' · ' + textoBaja(f, ahoraMs()).t;
+      $('bjNota').textContent = f.mano === 'ya-no' ? 'Márcalo solo si te lo dijo. Aquí no cambia nada en Wix.' : 'Sale de los pendientes en las dos compus. Queda una semana en «Atendidas», por si hay que corregir.';
+      opcionesNc($('bjNombres'), 'bjNombre', scQuienes.map(function (q) { return [q, q]; }), revisaBj);
+      $('bjEscribe').hidden = bjConLista; $('bjTexto').value = ''; revisaBj(); d.showModal();
+    }
+    function cerrarBaja() { var d = $('dlgBaja'); if (d && d.open && d.close) d.close(); }
+    function quienBj() { return bjConLista ? elegidaNc('bjNombre') : String($('bjTexto').value || '').trim(); }
+    function revisaBj() { $('bjGuardar').disabled = quienBj().length < 2; }
+    if ($('dlgBaja') && $('bjForm')) {
+      $('bjTexto').addEventListener('input', revisaBj); $('bjCancelar').addEventListener('click', cerrarBaja);
+      $('dlgBaja').addEventListener('close', function () {   // el foco vuelve a su botón o, si ya no está, al título
+        var f = bjFila, n; bjFila = null; if (!f || !bj) return;
+        n = (bjUi.nodos || {})[f.id + '|mano']; if (!n || n.disabled) n = $('tBajas');
+        if (n && n.focus) try { n.focus({ preventScroll: true }); } catch (_) { /* sin foco */ }
+      });
+      $('bjForm').addEventListener('submit', function (ev) { ev.preventDefault(); var f = bjFila, q = quienBj(); if (!f || q.length < 2) return; cerrarBaja(); marcarBj(f, f.mano, q); });
+    }
     var menuAbierto = false;   // «Opciones» en celular; se cierra al entrar
-    function irLista() { $('vistaClave').hidden = true; $('vistaLista').hidden = false; alerta = ''; avisoSesion = false; ponerTitulo(); menuAbierto = false; menuUi(false); permisoUi(); sonidoUi(); avisosUi(); pintarMedicion(); programarEspera(1); programarSc(2); }   // la lista de espera, 1 s después: las llegadas van primero
+    function irLista() { $('vistaClave').hidden = true; $('vistaLista').hidden = false; alerta = ''; avisoSesion = false; ponerTitulo(); menuAbierto = false; menuUi(false); permisoUi(); sonidoUi(); avisosUi(); pintarMedicion(); programarEspera(1); programarSc(2); programarBj(3); }   // la lista de espera, 1 s después: las llegadas van primero
 
     function permisoUi() {
       var b = $('permiso'), nota = $('notaPermiso'), probar = $('probar');
@@ -3154,6 +3354,10 @@
       $('gruposSinCanjear').addEventListener('pointerdown', function () { scPicando = Date.now(); });
       $('gruposSinCanjear').addEventListener('click', function () { scPicando = 0; }, true);
     }
+    if ($('gruposBajas')) {
+      $('gruposBajas').addEventListener('pointerdown', function () { bjPicando = Date.now(); });
+      $('gruposBajas').addEventListener('click', function () { bjPicando = 0; }, true);
+    }
     if ($('btnSinCanjear')) $('btnSinCanjear').addEventListener('click', function () { plegarSc(!scUi.plegada); });
     if ($('chipSinCanjear')) $('chipSinCanjear').addEventListener('click', function () {
       if (scUi.plegada) plegarSc(false);   // el contador lleva a verlas
@@ -3163,7 +3367,7 @@
       if ($('tSinCanjear').focus) $('tSinCanjear').focus({ preventScroll: true });
     });
     if ($('menuBarra')) $('menuBarra').addEventListener('click', function () { menuAbierto = !menuAbierto; menuUi(menuAbierto); });
-    $('actualizar').addEventListener('click', function () { sonido.preparar(); leerEspera(true); leerSc(true); cargar({ fresco: 1 }); });   // a mano: sin la caché de 10 s
+    $('actualizar').addEventListener('click', function () { sonido.preparar(); leerEspera(true); leerSc(true); leerBj(true); cargar({ fresco: 1 }); });   // a mano: sin la caché de 10 s
     // Leyenda de íconos (Olmo 23-nov): plegable; esta compu recuerda si la dejaron abierta.
     var leyendaUi = function (abierta) {
       var b = $('btnLeyenda'), c = $('leyenda');
@@ -3185,6 +3389,7 @@
       sinVer = []; ponerTitulo(); permisoUi();   // por si cambiaron el permiso de avisos en los ajustes del navegador
       if (ls.get(TOKEN_KEY) && Date.now() - ultimaCarga > 10000) cargar();
       if (ls.get(TOKEN_KEY) && esp && ahoraMs() - esp.leido > 60000) leerEspera();
+      if (ls.get(TOKEN_KEY)) alVolverBj();
       if (ls.get(TOKEN_KEY)) alVolverSc();                       // volvió de canjear: que se quite ya
     };
     doc.addEventListener('visibilitychange', alVolver);
@@ -3216,6 +3421,7 @@
     leerClasesEspera: leerClasesEspera, pintarEspera: pintarEspera, nuevasEspera: nuevasEspera, avisoEspera: avisoEspera, textoPaso: textoPaso, ordenEspera: ordenEspera,
     leerSinPagina: leerSinPagina, coachesSinPagina: coachesSinPagina, recuadrosCoach: recuadrosCoach, pintarProximas: pintarProximas, COACH_KEY: COACH_KEY,
     leerSinCanjear: leerSinCanjear, pintarSinCanjear: pintarSinCanjear, textoSinCanjear: textoSinCanjear, cuentaSinCanjear: cuentaSinCanjear,
+    leerBajas: leerBajas, pintarBajas: pintarBajas, textoBaja: textoBaja,
     apiUrl: apiUrl, hora: hora, claseCorta: claseCorta, TEXTOS: TEXTOS, TOKEN_KEY: TOKEN_KEY, TAG_PENDIENTE: TAG_PENDIENTE, TAG_AVISO: TAG_AVISO };
   if (raiz.document && raiz.location && raiz.fetch && !raiz.HeraMostradorSinArranque) {
     if (raiz.document.readyState === 'loading') raiz.document.addEventListener('DOMContentLoaded', function () { arrancar(raiz); });
