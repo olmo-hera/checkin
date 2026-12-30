@@ -2053,16 +2053,18 @@
   /** Qué hacer con ella: { t: la instrucción, d: qué pasó, u: el plazo (en su línea; en rojo si urge) }. */
   function textoBaja(f, ahora) {
     var plan = String(f.plan || 'su plan').slice(0, 60), el_ = fechaLargaSc(f.el), hasta = fechaLargaSc(f.hasta), nuevo = f.nuevo ? String(f.nuevo).slice(0, 60) : 'un plan más chico', t, d = [], u = [];
-    var antes = !hasta ? '' : f.paso ? 'su periodo terminó el ' + hasta + ' y sigue activa' : 'hazlo antes del ' + hasta + ', que se cobra otra vez';
+    // Su renovación no se cobró y su periodo ya terminó: en Wix se cancela de inmediato (29-dic).
+    var antes = !hasta ? '' : f.inmediata ? 'su periodo terminó el ' + hasta + ' y su renovación no se cobró' : f.paso ? 'su periodo terminó el ' + hasta + ' y sigue activa' : 'hazlo antes del ' + hasta + ', que se cobra otra vez';
     if (f.grupo === 'cerrada') return { t: f.marca === 'ya-no' ? (f.que === 'preguntar' ? 'Se queda' : 'Ya no quiere') : 'Ya quedó', d: plan + ' · lo marcó ' + String(f.quien || 'recepción').slice(0, 40) + (isFinite(Date.parse(f.marcada)) ? ', ' + cuandoClase(Date.parse(f.marcada), ahora) : '') };
     if (f.que === 'confirmar') {
       t = 'Confírmale su baja por ' + (f.porCorreo ? 'correo' : 'WhatsApp'); d.push('recepción canceló ' + plan + ' a mano');
       if (hasta) d.push(f.termino ? 'terminó el ' + hasta : 'conserva sus clases hasta el ' + hasta);
     } else if (f.que === 'cancelar') {
-      t = 'Cancelar en Wix al final del periodo';
+      t = 'Cancelar en Wix ' + (f.inmediata ? 'de inmediato' : 'al final del periodo');
       d.push('pidió cancelar ' + plan);
       if (f.fallo) d.push('la cancelación automática falló');
       if (f.cargo === 'incompleto') { d.push('pagó parte de un cargo que ya no se cobra'); d.push('revisa si se le reembolsa'); } else if (f.cargo === 'pagado') d.push('su cargo ya está pagado');
+      if (f.inmediata) d.push('si tiene clases reservadas, revísalas con ella: Wix no las cancela solo');
       if (antes) u.push(antes);
       if (f.fallo) u.push('si ya no quiere cancelar, avísale a Olmo hoy');
     } else if (f.que === 'verificar') { t = 'Revisar en Wix si ya quedó cancelada'; d.push('la baja de ' + plan + ' se mandó y todavía no aparece'); d.push('no la canceles otra vez'); }
@@ -2073,7 +2075,7 @@
     else if (f.que === 'reanudar') { t = 'Reanudar en Wix'; d.push('terminó su pausa de ' + plan); u.push(f.el === diaDe(ahora) ? 'regresa hoy' : 'debía regresar el ' + el_); }
     else if (f.que === 'avisar-regreso') { t = 'Avísale que regresa el ' + el_; d.push('no salió su correo de aviso'); d.push('ese día termina su pausa de ' + plan + ' y se retoma su cobro'); }
     else if (f.que === 'cambio') {
-      if (f.falta === 'cancelar') { t = 'Cancelar su plan anterior en Wix'; d.push('ya tiene el nuevo'); d.push('falta cancelar ' + plan + ' al final del periodo'); }
+      if (f.falta === 'cancelar') { t = 'Cancelar su plan anterior en Wix'; d.push('ya tiene el nuevo'); d.push('falta cancelar ' + plan + (f.inmediata ? ' de inmediato' : ' al final del periodo')); }
       else if (f.falta === 'vender') { t = 'Venderle ' + nuevo; d.push('ya se canceló ' + plan + ' y quiere cambiarse'); }
       else { t = 'Venderle ' + nuevo + ' y cancelar el actual'; d.push('se queda, pero cambia ' + plan); }
       if (antes) u.push(antes);
