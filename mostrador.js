@@ -2059,16 +2059,16 @@
       t = 'Confírmale su baja por ' + (f.porCorreo ? 'correo' : 'WhatsApp'); d.push('recepción canceló ' + plan + ' a mano');
       if (hasta) d.push(f.termino ? 'terminó el ' + hasta : 'conserva sus clases hasta el ' + hasta);
     } else if (f.que === 'cancelar') {
-      t = (f.cargo === 'falta' ? 'Cobrar su cargo y cancelar' : f.cargo === 'incompleto' ? 'Cobrar lo que falta y cancelar' : 'Cancelar') + ' en Wix al final del periodo';
+      t = 'Cancelar en Wix al final del periodo';
       d.push('pidió cancelar ' + plan);
       if (f.fallo) d.push('la cancelación automática falló');
-      if (f.cargo === 'falta') d.push('aplica cargo por cancelación anticipada'); else if (f.cargo === 'incompleto') d.push('su cargo se pagó incompleto'); else if (f.cargo === 'pagado') d.push('su cargo ya está pagado');
+      if (f.cargo === 'incompleto') { d.push('pagó parte de un cargo que ya no se cobra'); d.push('revisa si se le reembolsa'); } else if (f.cargo === 'pagado') d.push('su cargo ya está pagado');
       if (antes) u.push(antes);
       if (f.fallo) u.push('si ya no quiere cancelar, avísale a Olmo hoy');
     } else if (f.que === 'verificar') { t = 'Revisar en Wix si ya quedó cancelada'; d.push('la baja de ' + plan + ' se mandó y todavía no aparece'); d.push('no la canceles otra vez'); }
     else if (f.que === 'preguntar') {
       t = 'Preguntarle si cancela o se queda';
-      d.push(f.porque === 'sin-pagar' ? 'pidió cancelar ' + plan + ' y no pagó su cargo a tiempo' : 'pidió cancelar ' + plan + ' y después eligió quedarse o pausar'); if (antes) u.push(antes);
+      d.push(f.porque === 'sin-pagar' ? 'pidió cancelar ' + plan + ' cuando había un cargo que ya no se cobra' : 'pidió cancelar ' + plan + ' y después eligió quedarse o pausar'); if (antes) u.push(antes);
     } else if (f.que === 'pausar') { t = 'Pausar en Wix hasta el ' + el_; d.push('pidió pausar ' + plan + ' y la pausa automática no quedó'); }
     else if (f.que === 'reanudar') { t = 'Reanudar en Wix'; d.push('terminó su pausa de ' + plan); u.push(f.el === diaDe(ahora) ? 'regresa hoy' : 'debía regresar el ' + el_); }
     else if (f.que === 'avisar-regreso') { t = 'Avísale que regresa el ' + el_; d.push('no salió su correo de aviso'); d.push('ese día termina su pausa de ' + plan + ' y se retoma su cobro'); }
@@ -2079,7 +2079,7 @@
       if (antes) u.push(antes);
     } else if (f.que === 'opciones') { t = 'Mándale opciones de horario o disciplina'; d.push('se queda con ' + plan + ' si algo le acomoda'); }
     else if (f.que === 'sin-encuesta') { t = 'Escríbele para despedirla'; d.push(plan + ' se canceló en Wix sin pasar por la página de bajas'); }
-    else if (f.que === 'cobro-doble') { t = 'Revisar si pagó dos veces su cargo'; d.push('lo pagó en línea cuando su baja ya estaba cerrada'); d.push('si fue doble, reembolsa uno'); }
+    else if (f.que === 'cobro-doble') { t = 'Revisar si hay que reembolsarle su cargo'; d.push('lo pagó en línea cuando su baja ya estaba cerrada'); d.push('el cargo ya no se cobra'); }
     else { t = 'Revisar si hay que reembolsarle su cargo'; d.push('lo pagó en línea, pero ' + plan + ' ya no aparece en Wix'); }
     var frase = function (xs) { var x = xs.join(' · '); return x.charAt(0).toUpperCase() + x.slice(1); };
     return { t: t, d: frase(d), u: frase(u) };

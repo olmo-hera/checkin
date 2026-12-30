@@ -2,7 +2,7 @@
 
 Estudio boutique de Pilates en Chapalita, Guadalajara: Pilates Reformer, Barre, Pilates Mat y Yoga en grupos de 6 a 7 personas, con coaches certificadas.
 
-Precios al 28 de diciembre de 2026, en pesos mexicanos (MXN). Página: https://checkin.herazenter.com/membresias
+Precios al 29 de diciembre de 2026, en pesos mexicanos (MXN). Página: https://checkin.herazenter.com/membresias
 
 ## Primera visita
 
@@ -145,7 +145,7 @@ Reservas hasta 31 días antes. Cancelas o cambias tu clase sin costo hasta 8 hor
 
 ### ¿Puedo pausar mi membresía?
 
-Sí, si surge un imprevisto: la mensual, 1 semana una vez cada 12 meses; la trimestral, 1 semana; la semestral, hasta 2 semanas; y la anual, hasta 1 mes (una vez en cada periodo). Los paquetes no se pausan. También puedes cambiar de plan. Cancelar antes de 2 ciclos de pago tiene un cargo (está en la letra chica).
+Sí, si surge un imprevisto: la mensual, 1 semana una vez cada 12 meses; la trimestral, 1 semana; la semestral, hasta 2 semanas; y la anual, hasta 1 mes (una vez en cada periodo). Los paquetes no se pausan. También puedes cambiar de plan. Cancelar no tiene costo: conservas tus clases hasta que termine tu periodo pagado.
 
 ### ¿Y si quiero más clases de las de mi plan?
 
@@ -165,7 +165,6 @@ Al pagar puedes aceptar recibir información: solo te escribimos para invitarte 
 
 ## Condiciones
 
-- En caso de cancelar una membresía activa antes de concluir 2 ciclos de pago, se aplicará un cargo de cancelación anticipada de $500.
 - Reserva hasta 31 días antes (paquetes).
 - Los paquetes no se pausan.
 

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sKwsnalp4fvCq0m6cB4fRkjjfv51VCIDVIDASc3vmZQ=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EQ8SGfSI1A+1RVCbC6BNCse3srkqf5bU2QZQ17lS2mw=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -1083,7 +1083,6 @@ const TEXTOS_ALTA = {
       familias: { mensual: 'mensuales y de 45 días', trimestral: 'trimestrales', semestral: 'semestrales', anual: 'anuales' },
       // En las fichas de beneficio (chips): a qué membresías aplica el que no traen todas.
       chipSolo: 'solo {familias}',
-      letraChica: 'Letra chica',
       boton: 'Quiero membresía'
     },
     paquete: {
@@ -1235,9 +1234,6 @@ const TEXTOS_ALTA = {
     contra: { vsMensual: 'vs. la mensual', vsPaquete: 'vs. el paquete' },
     condiciones: 'Condiciones',
     comparacion: 'Contra qué se compara',
-    cancelacion: 'Letra chica',
-    // Wix dice «2 ciclos de pago»; en una trimestral son 6 meses y en una semestral 12 (que nadie entienda «2 meses»).
-    compromiso: 'En este plan, 2 ciclos de pago = {meses}.',
     elegir: 'Elegir este plan'
   },
 
@@ -1398,7 +1394,6 @@ const TEXTOS_ALTA = {
     ahorroSoloClase: 'Ahorras {ahorroClase} en cada clase',
     cobro: 'Se cobra sola: *{precio} {cada}* con tu tarjeta.',
     // En «ⓘ Condiciones»:
-    letraChica: 'Letra chica',
     letra: 'Cálculo con los precios de hoy. Supone que tomas {clasesM} clases {frecuenciaM} y que con paquetes comprarías esas mismas clases en cada ciclo. Un año = {ciclosAnio} cobros.',
     cambiar: 'Cambiar a membresía',
     seguir: 'Seguir con el paquete'
@@ -2305,7 +2300,6 @@ function irTipo(){
     const extra = CFG.precioClaseExtra > 0 ? Tt('tipo.membresia.claseExtraLinea', { precio: pesos(CFG.precioClaseExtra) }) : '';
     if ((BM.todas || []).length || extra) cuerpo += `<h3>${T('tipo.membresia.todas')}</h3>${perksLista([...(extra ? [extra] : []), ...(BM.todas || [])].map(x => ({ x })))}`;
     for (const g of BM.grupos || []) if ((g.perks || []).length) cuerpo += `<h3>${T('tipo.membresia.solo', { familias: fam(g) })}</h3>${famPerks(g)}`;
-    if (BM.cancelacion) cuerpo += `<h3>${T('tipo.membresia.letraChica')}</h3><p>${esc(BM.cancelacion)}</p>`;
     // El ejemplo concreto del «hasta X%» (el plan donde pasa), para que no parezca contradecir los «desde».
     const ej = pct > 0 ? baseAh.find(m => ahorroHasta([m]) === pct) : null;
     const ejTxt = ej ? T('tipo.membresia.ahorroEjemplo', { elemento: EL[ej.elemento] ? EL[ej.elemento][1] : ej.elemento, clases: ej.clases,
@@ -2425,10 +2419,8 @@ function irLargo(el, pestanas = false){
   // de membresía, en sus condiciones y en el resumen antes de pagar. Aquí solo lo propio de cada plan (semanas de gracia, pase).
   const comunes = new Set(((CAT.beneficios || {}).membresia || {}).todas || []);
   const carta = p => {
-    const canc = (p.letraChica || []).find(l => /cancelaci[oó]n anticipada/i.test(l));
     const comp = [p.largo.mensual && frase(p, p.largo.mensual, 'vsMensual'), p.largo.paquete && frase(p, p.largo.paquete, 'vsPaquete')].filter(Boolean);
-    const letra = (comp.length ? `<h3>${T('largo.comparacion')}</h3>${ul(comp.map(esc))}` : '')
-      + (canc ? `<h3>${T('largo.cancelacion')}</h3><p>${esc(canc)}</p>${p.largo.compromiso ? `<p>${T('largo.compromiso', { meses: p.largo.compromiso })}</p>` : ''}` : '');
+    const letra = (comp.length ? `<h3>${T('largo.comparacion')}</h3>${ul(comp.map(esc))}` : '');
     return `<div class="carta plan elegible lg-carta" data-id="${esc(p.planId)}" role="button" tabindex="0" aria-label="${esc(p.nombre)}">
       <span class="lg-fam">${esc(p.etiquetaDuracion)}</span>
       <div class="lg-nums">${p.precioPorClase ? `<div class="lg-n ppc"><small>${T('largo.porClaseEt')}</small><b>${esc(pesos(p.precioPorClase))}</b></div>` : ''}
@@ -2719,9 +2711,8 @@ function irEmpuje(){
     ahorroCobro: pesosC(c.ahorroCobro), ahorroAnio: pesosC(c.ahorroAnio), porClasePaquete: pesosC(c.porClasePaquete),
     clasesM: m.clases, frecuenciaM: m.frecuencia, ciclosAnio: String(e.ciclosAnio) };
   $('empTitulo').textContent = Tt('empuje.titulo');
-  // Antes de «Cambiar a membresía» se ve qué se cobra y cada cuándo; el cargo si cancela, en «ⓘ Condiciones» y en el resumen.
-  const canc = (m.letraChica || []).find(l => /cancelaci[oó]n anticipada/i.test(l));
-  const cond = (e.conMesAnio ? `<p>${T('empuje.letra', d)}</p>` : '') + (canc ? `<h3>${T('empuje.letraChica')}</h3><p>${esc(canc)}</p>` : '');
+  // Antes de «Cambiar a membresía» se ve qué se cobra y cada cuándo.
+  const cond = (e.conMesAnio ? `<p>${T('empuje.letra', d)}</p>` : '');
   $('empCarta').innerHTML = `<div class="emp-vs">
       <div class="emp-lado emp-paq"><span class="emp-et">${T('empuje.tuPaquete')}</span><span class="emp-nom">${esc(d.paquete)}</span><span class="emp-pc">${T('empuje.porClase', d)}</span></div>
       <span class="emp-flecha" aria-hidden="true">→</span>
@@ -2788,8 +2779,7 @@ function irResumen(){
   $('resCorreo').textContent = A.email; $('resCambiar').hidden = A.existe;
   const perksRes = [...(p.perks || []), ...(p.tipo === 'membresia' ? [Tt('tipo.membresia.conmigoLinea')] : []), ...(p.tipo === 'membresia' && CFG.precioClaseExtra > 0 ? [Tt('tipo.membresia.claseExtraLinea', { precio: pesos(CFG.precioClaseExtra) })] : [])];
   $('resLetra').innerHTML = [perksRes.length ? `<b>${T('resumen.beneficios')}</b>${ul(perksRes.map(esc))}` : '',
-    (p.letraChica || []).length ? `<b>${T('resumen.letraChica')}</b>${ul(p.letraChica.map(esc))}` : '',
-    p.largo && p.largo.compromiso ? `<p class="chica">${T('largo.compromiso', { meses: p.largo.compromiso })}</p>` : ''].join('');   // trimestral / semestral
+    (p.letraChica || []).length ? `<b>${T('resumen.letraChica')}</b>${ul(p.letraChica.map(esc))}` : ''].join('');
   $('resLetra').hidden = !$('resLetra').innerHTML;
   $('resSeguro').textContent = Tt('resumen.seguro'); $('pagar').textContent = Tt('resumen.pagar');
   $('resError').textContent = ''; $('pagar').disabled = false;
@@ -3251,7 +3241,7 @@ function demoApi(accion, datos){
     const planes = []; let n = 1;
     const base = { AIRE: 100, TIERRA: 120, FUEGO: 150, AGUA: 170 }, disc = { AIRE: ['Yoga', 'Pilates Mat'], TIERRA: ['Barre', 'Yoga', 'Pilates Mat'],
       FUEGO: ['Pilates Reformer', 'Barre', 'Pilates Mat'], AGUA: ['Pilates Reformer', 'Barre', 'Yoga', 'Pilates Mat'] };
-    const letraM = ['En caso de cancelar una membresía activa antes de concluir 2 ciclos de pago, se aplicará un cargo de cancelación anticipada de $500. (ejemplo)'];
+    const letraM = ['Una vez hecho el pago, no hay reembolsos ni cancelaciones. (ejemplo)'];
     const letraP = ['Las cancelaciones fuera de tiempo y las inasistencias no son reembolsables ni canjeables. (ejemplo)'];
     for (const el of ORDEN_EL) for (const c of [4, 8, 12]) {
       const m = { planId: id(n++), nombre: `${el} - Membresia ${c} Clases`, tipo: 'membresia', elemento: el, clases: c, duracion: 'mensual', etiquetaDuracion: 'Mensual', frecuencia: 'al mes',
@@ -3271,13 +3261,12 @@ function demoApi(accion, datos){
       const vs = o => { const pp = t.precio / (c * 3), po = o.precio / c, si = pp < po;
         return { planId: o.planId, nombre: o.nombre, precio: o.precio, porClase: Math.round(pp), porClaseOtro: Math.round(po), veces: 3, masBarato: si,
           ahorroClase: si ? Math.round(po) - Math.round(pp) : null, ahorroPeriodo: si ? Math.round(o.precio * 3 - t.precio) : null }; };
-      if (t) t.largo = { mensual: vs(m), paquete: vs(p), compromiso: '6 meses' };
+      if (t) t.largo = { mensual: vs(m), paquete: vs(p) };
       m.regalo = { 4: 2, 8: 3, 12: 4 }[c]; p.regalo = { 4: 1, 8: 2, 12: 3 }[c];   // promos: lo que pondría regaloBienvenida
       planes.push(m, p); if (t) planes.push(t);
     }
     const elementos = Object.fromEntries(ORDEN_EL.map(el => [el, { disciplinas: disc[el], incompletos: [], fuente: 'bookings' }]));
-    const beneficios = { membresia: { todas: ['Beneficio de ejemplo para todas'], grupos: [{ familias: ['mensual'], perks: ['Beneficio de ejemplo mensual'] }, { familias: ['trimestral'], perks: ['Beneficio de ejemplo trimestral'] }],
-      cancelacion: letraM[0], variantesCancelacion: 1 }, paquete: { todas: ['Pago único (ejemplo)'], vigencias: ['1 mes'] } };
+    const beneficios = { membresia: { todas: ['Beneficio de ejemplo para todas'], grupos: [{ familias: ['mensual'], perks: ['Beneficio de ejemplo mensual'] }, { familias: ['trimestral'], perks: ['Beneficio de ejemplo trimestral'] }] }, paquete: { todas: ['Pago único (ejemplo)'], vigencias: ['1 mes'] } };
     const largos = planes.filter(x => x.largo), barato = xs => xs.length > 0 && xs.every(x => x.largo.mensual.masBarato && x.largo.paquete.masBarato);
     const largo = { n: largos.length, masBarato: barato(largos), elementos: Object.fromEntries(ORDEN_EL.map(el => { const xs = largos.filter(x => x.elemento === el); return [el, { n: xs.length, masBarato: barato(xs) }]; })) };
     // Con ?prueba en la URL, el demo enseña también la sección del plan de prueba (?prueba=recurrente: el de cobro cada mes).
