@@ -1331,6 +1331,38 @@
     });
     ul.hidden = !ts.length && !(chips || []).length && !(porLlegar || []).length;
   }
+  // Primeras clases sin marcar (Olmo, 30-dic): { filas, leido, falla } de la acción `primerasPendientes`; null = no se ha leído.
+  var primerasPend = null;
+  function leerPrimeras(v) {
+    if (!Array.isArray(v)) return null;
+    return v.filter(function (f) { return f && /^[A-Za-z0-9_-]{4,60}$/.test(String(f.id)) && isFinite(Date.parse(f.inicio)); }).map(function (f) {
+      return { id: String(f.id), nombre: String(f.nombre || 'Clienta').slice(0, 80), inicio: f.inicio, ficha: f.ficha, disciplina: String(f.disciplina || 'Clase').slice(0, 40), coach: f.coach ? String(f.coach).slice(0, 40) : '',
+        muestra: f.muestra, muestraEn: f.muestraEn, muestraRazon: f.muestraRazon, muestraDescartada: f.muestraDescartada, detalle: { insignias: [{ tipo: 'primera' }] } };
+    });
+  }
+  function filaPrimera(doc, t, ahora) {
+    var li = el(doc, 'li', 'pp-fila'), q = el(doc, 'div', 'pp-quien');
+    q.appendChild(nombreNodo(doc, t.nombre, t.ficha, 'le-nombre'));
+    q.appendChild(el(doc, 'span', 'le-paso', cuandoClase(Date.parse(t.inicio), ahora) + ' · ' + t.disciplina + (t.coach ? ' · ' + t.coach : '')));
+    li.appendChild(q);
+    li.appendChild(porMarcarMuestra(t) ? botonesMuestra(doc, t) : marcaMuestraNodo(doc, t));
+    return li;
+  }
+  /** Va dentro de `pintar`: comparte con la lista los botones, el foco y la nota de «No compró». `yaSalen` = las que ya están arriba. */
+  function pintarPrimeras(doc, ahora, yaSalen) {
+    var blo = doc.getElementById('bloquePrimeras'), ul = doc.getElementById('listaPrimeras'), nota = doc.getElementById('notaPrimeras');
+    if (!blo || !ul) return;
+    var est = primerasPend, fs = ((est && est.filas) || []).filter(function (t) { return !yaSalen.some(function (y) { return y.id === t.id; }); });
+    vaciar(ul);
+    fs.forEach(function (t) { ul.appendChild(filaPrimera(doc, t, ahora)); });
+    blo.abiertas = fs.filter(porMarcarMuestra).length;
+    doc.getElementById('cuentaPrimeras').textContent = blo.abiertas ? '(' + blo.abiertas + ')' : '';
+    nota.textContent = !est || !est.falla ? '' : est.leido ? 'No se pudo actualizar. Esto es de las ' + hora(new Date(est.leido).toISOString()) + '; se vuelve a intentar sola.' : 'No se pudo leer si quedaron primeras clases sin marcar. Se vuelve a intentar sola.';
+    nota.hidden = !nota.textContent;
+    ul.hidden = !fs.length;
+    blo.hidden = !fs.length && nota.hidden;
+  }
+
   function pintar(doc, estado, ahoraMs, provs, recientes, forzar) {
     // Revisión 2 (4-dic): escribiendo la nota, un repintado de fondo no toca la lista (notaEnUso); uno de recepción, sí.
     // Revisión 3 (4-dic): `forzar` = true (un clic de recepción) o el id de la tarjeta cuya respuesta llegó (guardado,
@@ -1368,6 +1400,7 @@
     var sr = doc.getElementById('sinResolver');
     sr.hidden = !!hay || conChips;
     sr.className = 'vacio-mini' + (tx.ok ? '' : ' espera');
+    if (!congelada) pintarPrimeras(doc, ahora, b.van.concat(b.yendo));
     conBajas(doc, hay, tx);
     doc.getElementById('conteo').textContent = tx.conteo;
     var nota = doc.getElementById('notaHoras');
@@ -2088,7 +2121,7 @@
   }
   /** «Por resolver» cuenta también las bajas, y «Nadie con pendiente» no las contradice. */
   function conBajas(doc, hay, tx) {
-    var b = doc.getElementById('bloqueBajas'), n = (b && !b.hidden && b.abiertas) || 0, sr = doc.getElementById('sinResolver'), c = doc.getElementById('conteoResolver');
+    var b = doc.getElementById('bloqueBajas'), pp = doc.getElementById('bloquePrimeras'), n = ((b && !b.hidden && b.abiertas) || 0) + ((pp && !pp.hidden && pp.abiertas) || 0), sr = doc.getElementById('sinResolver'), c = doc.getElementById('conteoResolver');
     if (b) b.llegadas = { hay: hay, tx: tx };
     sr.textContent = n && tx.ok && tx.vacio ? 'De las que ya llegaron, nadie con pendiente ✓' : tx.vacio;
     c.textContent = hay + n ? '(' + (hay + n) + ')' : '';
@@ -2459,7 +2492,7 @@
     alEditarMuestra = function () { repintar(true); };
     /** Revisión 2 (4-dic): «Guardando…», el error o «guardado» de una tarjeta, en una región aria-live que NO se repinta. */
     function vivoMuestra(id, texto) {
-      var v = $('vivoMuestra'), t = estado && (estado.tarjetas || []).filter(function (y) { return y.id === id; })[0];
+      var v = $('vivoMuestra'), t = ((estado && estado.tarjetas) || []).concat((primerasPend && primerasPend.filas) || []).filter(function (y) { return y.id === id; })[0];
       if (v) v.textContent = (t && t.nombre ? t.nombre + ': ' : '') + texto;
     }
     // Olmo 24-nov: «✓ Ya hice su check-in en Fitpass» (o «Aún no», al corregir) se guarda en el servidor (la otra compu lo ve).
@@ -2536,7 +2569,7 @@
       alerta = ok ? '' : 'Sin conexión'; ponerTitulo();
     }
     function irClave(msg) {
-      pararEspera(); pararSc(); pararBj();
+      pararEspera(); pararSc(); pararBj(); pararPp();
       clearTimeout(timer); if (worker) worker.postMessage(0); tocaba = 0; estado = null; senalSeg = 0; senalVista = null; pideFresco = false; inicioSenal = 0;
       recuadros = []; pintarRecuadros(doc, recuadros, null); provisionales = {}; confirmadas = {};
       $('vistaLista').hidden = true; $('vistaClave').hidden = false;
@@ -2754,6 +2787,29 @@
         cerrarNoCobra(); marcarSc(f, { e: 'no-se-cobra', motivo: m, quien: q });
       });
     }
+    // ---- primeras clases sin marcar (30-dic): su propio sondeo, cada 5 min; se pinta junto con la lista.
+    var ppTimer = null, ppPide = 0;
+    function programarPp(seg) { clearTimeout(ppTimer); ppTimer = setTimeout(leerPp, Math.max(1, seg) * 1000); }
+    function pararPp() { clearTimeout(ppTimer); ppPide++; primerasPend = null; }
+    function leerPp(fresco) {
+      if (!ls.get(TOKEN_KEY)) return;
+      var pide = ++ppPide;
+      programarPp(90);
+      api('primerasPendientes', fresco === true ? { fresco: 1 } : null).then(function (x) {
+        if (ppPide !== pide) return;
+        if (x.s === 401) { sesionPerdida(); return; }
+        if (x.s === 429) { programarPp((x.j && x.j.espera) || 2); return; }
+        if (x.s === 403 || x.s === 400) { programarPp(600); return; }   // servidor sin publicar: el bloque no sale
+        var fs = x.s === 200 && x.j && x.j.ok ? leerPrimeras(x.j.filas) : null;
+        if (!fs) throw new Error('primerasPendientes');
+        primerasPend = { filas: fs, leido: ahoraMs(), falla: false };
+        repintar(); programarPp(Number(x.j.cadaSeg) || 300);
+      }).catch(function () {
+        if (ppPide !== pide) return;
+        primerasPend = { filas: (primerasPend && primerasPend.filas) || [], leido: (primerasPend && primerasPend.leido) || 0, falla: true };
+        repintar(); programarPp(60);
+      });
+    }
     // ---- bajas y cambios (O6, 29-dic): su propio sondeo, cada 5 min; al volver de Wix se lee fresca. Mismas reglas que «sin canjear».
     var bj = null, bjTimer = null, bjOtra = null, bjIni = 0, bjMarca = 0, bjWix = {}, bjVolvio = 0, bjPicando = 0, bjFila = null, bjConLista = false, bjUi = { envios: {} };
     var bjManos = { marcar: abrirBaja, corregir: function (f) { marcarBj(f, 'pendiente'); }, aWix: function (f) { bjWix[f.id] = Date.now(); }, repinta: pintaBj };
@@ -2843,7 +2899,7 @@
       $('bjForm').addEventListener('submit', function (ev) { ev.preventDefault(); var f = bjFila, q = quienBj(); if (!f || q.length < 2) return; cerrarBaja(); marcarBj(f, f.mano, q); });
     }
     var menuAbierto = false;   // «Opciones» en celular; se cierra al entrar
-    function irLista() { $('vistaClave').hidden = true; $('vistaLista').hidden = false; alerta = ''; avisoSesion = false; ponerTitulo(); menuAbierto = false; menuUi(false); permisoUi(); sonidoUi(); avisosUi(); pintarMedicion(); programarEspera(1); programarSc(2); programarBj(3); }   // la lista de espera, 1 s después: las llegadas van primero
+    function irLista() { $('vistaClave').hidden = true; $('vistaLista').hidden = false; alerta = ''; avisoSesion = false; ponerTitulo(); menuAbierto = false; menuUi(false); permisoUi(); sonidoUi(); avisosUi(); pintarMedicion(); programarEspera(1); programarSc(2); programarBj(3); programarPp(4); }   // la lista de espera, 1 s después: las llegadas van primero
 
     function permisoUi() {
       var b = $('permiso'), nota = $('notaPermiso'), probar = $('probar');
@@ -3369,7 +3425,7 @@
       if ($('tSinCanjear').focus) $('tSinCanjear').focus({ preventScroll: true });
     });
     if ($('menuBarra')) $('menuBarra').addEventListener('click', function () { menuAbierto = !menuAbierto; menuUi(menuAbierto); });
-    $('actualizar').addEventListener('click', function () { sonido.preparar(); leerEspera(true); leerSc(true); leerBj(true); cargar({ fresco: 1 }); });   // a mano: sin la caché de 10 s
+    $('actualizar').addEventListener('click', function () { sonido.preparar(); leerEspera(true); leerSc(true); leerBj(true); leerPp(true); cargar({ fresco: 1 }); });   // a mano: sin la caché de 10 s
     // Leyenda de íconos (Olmo 23-nov): plegable; esta compu recuerda si la dejaron abierta.
     var leyendaUi = function (abierta) {
       var b = $('btnLeyenda'), c = $('leyenda');
@@ -3392,6 +3448,7 @@
       if (ls.get(TOKEN_KEY) && Date.now() - ultimaCarga > 10000) cargar();
       if (ls.get(TOKEN_KEY) && esp && ahoraMs() - esp.leido > 60000) leerEspera();
       if (ls.get(TOKEN_KEY)) alVolverBj();
+      if (ls.get(TOKEN_KEY) && primerasPend && ahoraMs() - primerasPend.leido > 300000) leerPp();
       if (ls.get(TOKEN_KEY)) alVolverSc();                       // volvió de canjear: que se quite ya
     };
     doc.addEventListener('visibilitychange', alVolver);
