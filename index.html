@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TWpyEO3yfXMV0baaxjnxq6b1P3G/kqmM9idPXji9r0w=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-59cyOxh8ItbxtmXXhzPT8pCODijmYcJT1p3OAwXOF0Q=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2366,7 +2366,7 @@ function demoDatos(){
         { numeroClase: visitas + 1, hito: aviso === 'hito' ? 50 : null, cumple: aviso === 'cumple', tipo, elemento: el, miembro, progreso,
           vigencia: el ? { fecha: new Date(ahora.getTime() + (aviso === 'vence' ? 3 : 15) * 864e5).toISOString(), tipo: miembro ? 'renueva' : 'vence' } : null,
           aviso: aviso ? { tipo: aviso, texto: textos[aviso] } : null,
-          qr: ['ultima','pocas','vence'].includes(aviso) ? { url:'https://www.herazenter.com/pricing-plans/plans-pricing', texto:'Escanea para renovar desde tu celular' } : null,
+          qr: ['ultima','pocas','vence'].includes(aviso) ? { url:'https://checkin.herazenter.com/membresias', texto:'Escanea para renovar desde tu celular' } : null,
           racha: visitas >= 2 ? { dias: visitas, lugar: 1 + (visitas % 9), de: 42, protector: visitas >= 30 ? { tiene: visitas >= 60 ? 2 : 1, proximo: visitas >= 60 ? 0 : 60 - visitas, salvadaHace: visitas % 2 ? 3 : null } : { tiene: 0, proximo: 30 - visitas, salvadaHace: null } } : null };
       return { id, nombre, ult4: market ? '' : String(1000 + (i + 1) * (j + 3) * 137 % 9000).slice(-4), llego: min < 0 && j === 0,
         ins: market ? null : { elemento: el, miembro, estrella: visitas >= 100 ? 100 : visitas >= 50 ? 50 : visitas >= 25 ? 25 : null, anios: visitas >= 100 ? 2 : visitas >= 40 ? 1 : null } };
@@ -2379,7 +2379,7 @@ function demoDatos(){
       plan: { nombre: 'FUEGO - Paquete 8 Clases', tipo: 'paquete', elemento: 'FUEGO', miembro: false,
         progreso: { usadas: 6, total: 8, restantes: 2, reservadas: 1 }, vigencia: { fecha: h(5, 12), tipo: 'vence' } },
       aviso: { tipo: 'pocas', texto: 'Te quedan 2 clases por usar. Renueva cuando quieras desde tu celular.' },
-      qr: { url: 'https://www.herazenter.com/pricing-plans/plans-pricing', texto: 'Escanea para renovar desde tu celular' },
+      qr: { url: 'https://checkin.herazenter.com/membresias', texto: 'Escanea para renovar desde tu celular' },
       anterior: { titulo: 'Pilates Reformer', disciplina: 'Reformer', coach: 'Coach A', inicio: h(-2, 8), asistio: true },
       futuras: [{ id: 'f1', disciplina: 'Barre', titulo: 'Barre', coach: 'Coach B', inicio: h(1, 19), checkin: false }],
       masFuturas: 0, reservar: 'https://www.herazenter.com/classes',

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EQ8SGfSI1A+1RVCbC6BNCse3srkqf5bU2QZQ17lS2mw=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wGjWwr6xW4Eytm9iKNsZezjf5Xffuf3NThIcFPhRDXw=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -298,6 +298,7 @@ main{flex:1;padding:12px 24px 28px;display:flex;flex-direction:column;width:100%
 .tile-sep{width:44px;height:2px;background:var(--crema);margin:10px 0 8px}
 .tile-ppc{font-size:20px;color:var(--carbon);font-weight:400}
 .tile-ppc b{font-family:Poppins;font-weight:600;font-size:26px;color:var(--terracota)}
+.tile-ppc.vig b{color:var(--carbon)}
 .op.tile small{font-size:17px;color:var(--gris)}
 .op.tile.destacada{border-color:#D9B25E;background:#FFFBF2;padding-top:40px}
 .op.tile.sello2{padding-top:58px}
@@ -375,6 +376,7 @@ main{flex:1;padding:12px 24px 28px;display:flex;flex-direction:column;width:100%
 .empuje .chica{font-size:16px;color:var(--texto)}
 .empuje .chica.canc{font-size:17px}
 #resPrecio{color:var(--terracota);font-size:48px;line-height:1.1}
+#resInscripcion{font-size:18px;line-height:1.35;color:var(--carbon);margin-top:4px}
 #resPrecio .res-cada{font-family:Jost;font-weight:400;font-size:20px;color:var(--carbon);margin-left:8px}
 .letra{font-size:17px;color:var(--texto)}
 .letra b{font-size:17px}
@@ -846,6 +848,7 @@ body.sin-scroll{overflow:hidden}
     <button class="atras" data-atras>‹ Atrás</button>
     <h1 id="resNombre"></h1>
     <div class="precio" id="resPrecio"></div>
+    <p id="resInscripcion" hidden></p>
     <div class="aviso-prueba" id="resPrueba" hidden></div>
     <div class="refuerzo" id="resRefuerzo" hidden></div>
     <div class="bien-caja" id="resBien" hidden></div><!-- promos: el regalo, arriba (lo decide el servidor) -->
@@ -1421,6 +1424,14 @@ const TEXTOS_ALTA = {
     // sin el precio por clase del paquete al lado (con pesos cerrados, restar y multiplicar no cuadraba por unos pesos).
     refuerzoLargo: '¡Buena elección! Contra *{paquete}*: ahorras *{ahorroPeriodo}* en {periodo} (*{porClase}* por clase).',
     inicio: '¿Desde qué día empieza?',
+    // Inscripción 2027 (Olmo, 29-dic): solo clientas nuevas o con más de 6 meses sin plan. Los renglones salen únicamente si el
+    // plan ya trae su cuota en Wix; antes, nada cambia. {monto} y {total} se calculan con el plan elegido.
+    inscripcion: 'Inscripción (una sola vez)', primerPago: 'Primer pago',
+    inscripcionNo: 'Sin inscripción', inscripcionNoNota: 'ya eres clienta',
+    inscripcionDuda: 'Si eres nueva o llevas más de 6 meses sin plan: + {monto} de inscripción = {total} en tu primer pago. Si ya eres clienta: {precio}.',
+    inscripcionLetra: 'La cuota de inscripción de $300 MXN se cobra una sola vez a clientas nuevas y a quienes reingresen después de más de seis meses sin un plan activo. No es reembolsable una vez iniciado el servicio, salvo en los casos previstos por la Ley Federal de Protección al Consumidor.',
+    inscripcionCriterio: 'Los seis meses se cuentan desde el último día de vigencia de tu último plan. Plan activo es una membresía, un paquete o un Ritmo pagado. No cuentan la primera clase, las clases sueltas, las cortesías, Esencia ni las visitas por Fitpass, TotalPass o Wellhub.',
+    masInscripcion: '+ {monto} de inscripción = {total} en tu primer pago',
     seguro: 'Pagas tú con tu tarjeta en la ventana segura de Wix. Recepción no ve ni teclea tu tarjeta.',
     pagar: 'Pagar con mi tarjeta'
   },
@@ -1601,6 +1612,60 @@ const TEXTOS_ALTA = {
     reintentar: 'Intentar otra vez', listo: 'Ya la cerré', confirmar: '¿Ya abriste herazenter.com en esta tablet y cerraste la sesión de la clienta?' }
 };
 
+/* ------------------------------------------------------------------ Ritmo 2027 (en lugar de los paquetes)
+ * Lo que cambia cuando el catálogo ya trae los Ritmo públicos (Olmo, 29-dic). No hay fecha aquí: la tablet y la página usan
+ * estos textos solo si alta.js dice `ritmo: true`, y ese dato sale de los planes públicos de Wix. Solo va lo que cambia; el
+ * resto sigue siendo TEXTOS_ALTA. Las llaves «paquete» se quedan (es el tipo de plan); lo que se lee dice Ritmo. */
+const TEXTOS_RITMO = {
+  metodo: {
+    pasos: { formas: { titulo: '¿Membresía o Ritmo? Tú decides', sub: 'La membresía se renueva sola. *Ritmo* es un solo pago y abre todas las disciplinas.' } },
+    // Sin «mejor precio»: Agua 4 sale a $223 por clase y Ritmo 50 a $218, así que ya no siempre es cierto.
+    membresia: { puntos: ['Pagas menos por clase entre más vienes', ...TEXTOS_ALTA.metodo.membresia.puntos.slice(1)],
+      ideal: '*Ideal si…* vas a venir cada semana.' },
+    paquete: { nombre: 'Ritmo', lema: 'Tus clases, a tu ritmo',
+      puntos: ['Eliges cuántas clases y pagas una vez', 'Todas las disciplinas, sin cargos automáticos'],
+      ideal: '*Ideal si…* tu semana cambia mucho, viajas seguido o vienes por temporadas.' },
+    regaloNotas: ['Las clases de regalo se suman a tu plan y se usan en los próximos 2 meses.',
+      'Es una sola vez: en tu primer mes de membresía.',
+      'Solo el día de tu clase muestra. Ritmo no trae clases de regalo.']
+  },
+  tipo: {
+    paquete: { nombre: 'Ritmo', lema: 'Un solo pago, sin cargos automáticos.',
+      puntos: ['Todas las disciplinas', 'Cada Ritmo con su vigencia'], doce: 'con Ritmo {clases}',
+      vigencias: 'Cada Ritmo tiene su vigencia: {vigencias}.',
+      unaVez: 'Pagas una vez y listo: no se renueva. Las clases que no uses no se acumulan ni pasan a otro plan.',
+      boton: 'Quiero Ritmo' }
+  },
+  clases: { tituloRitmo: 'Ritmo: ¿cuántas clases?', subRitmo: 'Un solo pago, todas las disciplinas. Úsalas dentro de su vigencia: no se acumulan.', paquete: 'Ritmo',
+    vigenciaRitmo: '*{vigencia}* para usarlas', pagoRitmo: '{precio} en un solo pago' },
+  adelantado: { sub: 'Membresías trimestrales y semestrales: cada clase sale más barata que en la mensual de las mismas clases, pero pagas varios meses de golpe.' },
+  largo: {
+    botonSub: 'Más baratos por clase que la mensual de las mismas clases.',
+    sub: 'Pagas varios meses por adelantado y cada clase te sale más barata que en la mensual de las mismas clases.',
+    letra: 'Cálculo con los precios de hoy y las mismas clases al mes: el ahorro «en 3 meses» o «en 6 meses» compara con pagar la mensual cada mes durante ese tiempo.'
+  },
+  bienvenida: {
+    colPaquete: 'Ritmo',
+    intro: 'Si te inscribes el mismo día de tu clase muestra, te regalamos clases *una sola vez*, en tu primer mes de membresía:',
+    unaVez: 'Es un regalo único: solo en tu primer mes de membresía. No se repite cada mes: del segundo mes en adelante tu membresía trae sus clases de siempre.',
+    noAplica: 'No aplica en Ritmo ni en planes trimestrales, semestrales, ilimitados ni de 24 clases.'
+  },
+  grupo: {
+    noAplica: 'En membresías de 4 clases, Ritmo, clases sueltas, TotalPass, Wellhub, Fitpass ni planes de 3, 6 o 12 meses.',
+    claves: TEXTOS_ALTA.grupo.claves.map(k => (k.ico === '8+' ? { ...k, txt: 'Cada una con su membresía mensual: no aplica en Ritmo ni en la de 4 clases.' } : k))
+  },
+  resumen: { renuevaPaquete: 'No se renueva. Vence {vigencia} después de pagar; lo que no uses no se acumula' }
+};
+/** Los textos que tocan: los de siempre o, con `ritmo`, con los cambios de arriba encima (las listas se cambian completas). */
+function textosAltaPara(ritmo) {
+  const junta = (a, b) => { const o = { ...a }; for (const k of Object.keys(b)) o[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) ? junta(a[k] || {}, b[k]) : b[k]; return o; };
+  return ritmo ? junta(TEXTOS_ALTA, TEXTOS_RITMO) : TEXTOS_ALTA;
+}
+/** El plan anual con el mismo regalo dicho sin «paquete» (ya no se vende con ese nombre). */
+function anualesAltaPara(ritmo) {
+  return ritmo ? { ...ANUALES_ALTA, beneficios: ANUALES_ALTA.beneficios.map(b => b.replace(/^\+ Paquete Agua (\d+) clases$/, '+ $1 clases Agua')) } : ANUALES_ALTA;
+}
+
 // Errores de dedo en el dominio del correo: «¿Quisiste decir …?» (alta en mostrador v3, Olmo 8/9-nov).
 // Va DENTRO del único <script> de alta.html (lo mete scripts/empaquetar.mjs, por la CSP). Solo sugiere: la clienta
 // decide. Los dominios van sin arroba a propósito (empaquetar.mjs frena cualquier cosa que parezca un correo).
@@ -1709,7 +1774,7 @@ const pesosC = c => '$' + (Number(c || 0) / 100).toLocaleString('es-MX', { minim
 const lista = xs => { const v = (xs || []).filter(Boolean); return v.length < 2 ? (v[0] || '') : v.slice(0, -1).join(', ') + ' y ' + v[v.length - 1]; };
 
 /* --------------------------------------------------------------- textos (textos-alta.js) */
-const TX = typeof TEXTOS_ALTA !== 'undefined' ? TEXTOS_ALTA : {};
+let TX = typeof TEXTOS_ALTA !== 'undefined' ? TEXTOS_ALTA : {};   // con los Ritmo a la venta, cargarCatalogo pone los suyos
 const CFG = typeof CONFIG_ALTA !== 'undefined' ? CONFIG_ALTA : { appNombre: 'Fit by Wix', appCodigo: '', appLiga: 'https://www.herazenter.com' };
 const leerTx = ruta => ruta.split('.').reduce((o, k) => (o == null ? o : o[k]), TX);
 /** Texto con {marcadores} y *negritas*, ya escapado (listo para innerHTML). */
@@ -1928,7 +1993,8 @@ async function cargarCatalogo(){
   $('cargandoTxt').textContent = Tt('cargando.planes'); ir('vCargando', { apilar: false });
   try {
     const j = await api('altaCatalogo');
-    CAT = { planes: j.planes || [], elementos: j.elementos || {}, beneficios: j.beneficios || {}, largo: j.largo || null, prueba: j.prueba || null };
+    CAT = { planes: j.planes || [], elementos: j.elementos || {}, beneficios: j.beneficios || {}, largo: j.largo || null, prueba: j.prueba || null, ritmo: !!j.ritmo };
+    if (typeof textosAltaPara === 'function') { TX = textosAltaPara(CAT.ritmo); ANU = anualesAltaPara(CAT.ritmo); }   // Ritmo 2027: lo decide el catálogo de Wix
     if (j.vendedora) A.vendedora = j.vendedora;
   } catch (e) {
     if (e.auth) return;
@@ -2026,7 +2092,7 @@ async function verificarCel(){
   try {
     // `previo`: el «verif» que se venció (si se registró aquí, sus notas para recepción no se pierden).
     const j = await api('altaVerificar', { reto: A.reto, ult4, ...(A.verifViejo ? { previo: A.verifViejo } : {}) });
-    A.verif = j.verif; A.existe = !j.nueva; A.nombreV = j.nombre || ''; A.planes = j.planes || []; A.pideColonia = !!j.pideColonia; A.bienvenida = j.bienvenida || null;
+    A.verif = j.verif; A.existe = !j.nueva; A.nombreV = j.nombre || ''; A.planes = j.planes || []; A.pideColonia = !!j.pideColonia; A.bienvenida = j.bienvenida || null; A.inscripcion = j.inscripcion || 'duda';
     A.reto = null; A.ult4 = ''; A.verifViejo = null;
     sinCorreoEnPila();                                 // «Atrás» desde el resumen regresa al plan, no al correo
     if (j.nueva) irResumen(); else irHola();           // recién registrada: de regreso a su resumen
@@ -2117,7 +2183,7 @@ async function registroOk(){
   registrando = true; $('regOk').disabled = true; $('regError').textContent = '';
   try {
     const j = await api('altaRegistro', { reto: A.reto, correoConfirmado: true, nombre, apellido, telefono: tel, colonia, cumple, ...(A.corrige ? { corrige: A.corrige } : {}) });
-    A.verif = j.verif; A.existe = false; A.nombreV = j.nombre || `${nombre} ${apellido}`; A.planes = []; A.reto = null; A.corrige = null; A.bienvenida = j.bienvenida || null;
+    A.verif = j.verif; A.existe = false; A.nombreV = j.nombre || `${nombre} ${apellido}`; A.planes = []; A.reto = null; A.corrige = null; A.bienvenida = j.bienvenida || null; A.inscripcion = j.inscripcion || 'duda';
     sinCorreoEnPila(); irResumen();
   } catch (e) {
     if (e.auth) return;
@@ -2255,7 +2321,7 @@ function pasosMetodo(){
       <ul>${regalo.filter(([, f]) => f[k] > 0).map(([c, f]) => `<li><span>${T('bienvenida.filaClases', { clases: c })}</span><b>${T('bienvenida.celda', { n: f[k] })}</b></li>`).join('')}</ul></div>`;
     // Olmo 5-dic: el regalo va en la misma pantalla que paquete/membresía (3 pantallas, no 4): ahí se ve que la membresía regala más.
     pasos[2].cuerpo += `<div class="met-regalo"><h3>${T('metodo.pasos.regalo.titulo')}</h3><p>${T('metodo.pasos.regalo.sub')}</p>
-      <div class="met-regs">${col('paquete')}${col('membresia')}</div>${ul((M.regaloNotas || []).map((_, i) => T('metodo.regaloNotas.' + i)))}</div>`;
+      <div class="met-regs">${regalo.some(([, f]) => f.paquete > 0) ? col('paquete') : ''}${col('membresia')}</div>${ul((M.regaloNotas || []).map((_, i) => T('metodo.regaloNotas.' + i)))}</div>`;
   }
   return pasos;
 }
@@ -2333,7 +2399,9 @@ function irTipo(){
       <button class="btn sec" data-t="paquete">${T('tipo.paquete.boton')}</button></div>`);
   }
   $('tipoLista').innerHTML = cartas.join('');
-  $('tipoLista').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { A.tipo = b.dataset.t; irElemento(); });
+  $('tipoLista').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { A.tipo = b.dataset.t;
+    // Ritmo es de todas las disciplinas (AGUA): no se pregunta el elemento.
+    if (CAT.ritmo && A.tipo === 'paquete') { A.elemento = 'AGUA'; irClases(); } else irElemento(); });
   // v4: el botón aparte de trimestrales y semestrales (de todos los elementos: aún no elige) y, si existe, el plan de prueba.
   const pr = CAT.prueba;
   $('tipoExtra').innerHTML = botonLargo(null) + bloquePromos() + (pr ? `<div class="carta prueba"><div class="grupo">${T('prueba.seccion')}</div><h2>${esc(pr.nombre)}</h2>
@@ -2454,7 +2522,7 @@ function irLargo(el, pestanas = false){
    No existen en Wix: la tabla vive en textos-alta.js (ANUALES_ALTA). Se enseñan junto a la trimestral y la semestral, pero la
    tablet no los cobra: tocarlos abre una hoja que dice que se contratan en recepción. El ahorro se calcula contra la mensual
    de las mismas clases del catálogo de Wix (12 cobros), solo si es cierto. */
-const ANU = typeof ANUALES_ALTA !== 'undefined' ? ANUALES_ALTA : { precios: {}, beneficios: [], msi: null };
+let ANU = typeof ANUALES_ALTA !== 'undefined' ? ANUALES_ALTA : { precios: {}, beneficios: [], msi: null };
 function anualDe(el, g){
   const total = ((ANU.precios || {})[el] || {})[g]; if (!total || !(+g > 0)) return null;
   const n = +g, porClase = total / (n * 12), clave = `anual-${el}-${n}`;
@@ -2625,8 +2693,9 @@ const notaFaltan = xs => {
 const precioCon = p => (p.tipo === 'membresia' ? Tt('duracion.precio', { precio: pesos(p.precio), cada: cadaDe(p.cicloTexto) }) : `${pesos(p.precio)} · ${p.etiquetaDuracion}`);
 function irClases(navegar = true){
   const ps = deLaCasilla(), grupos = [...new Set(ps.map(claveClases))];
-  $('clasesTitulo').textContent = Tt('clases.titulo', { elemento: EL[A.elemento][1], tipo: Tt('clases.' + A.tipo) });
-  $('clasesSub').textContent = Tt('clases.sub');
+  const ritmo = CAT.ritmo && A.tipo === 'paquete';
+  $('clasesTitulo').textContent = ritmo ? Tt('clases.tituloRitmo') : Tt('clases.titulo', { elemento: EL[A.elemento][1], tipo: Tt('clases.' + A.tipo) });
+  $('clasesSub').textContent = Tt(ritmo ? 'clases.subRitmo' : 'clases.sub');
   interruptorRegalo($('clasesRegalo'), ps, () => irClases(false));
   // v6: el sello «El más barato por clase de esta lista» sigue al número GRANDE que se ve en cada ficha (en membresía con
   // mensual, el de la mensual; antes caía en la ficha con la semestral más barata aunque otra enseñara un número menor).
@@ -2643,7 +2712,8 @@ function irClases(navegar = true){
   const mejor = Math.min(...fichas.map(f => (hayLargo ? f.corto : f.grande)));
   const sello = hayLargo ? `${T('clases.mejorSinLargo')} <small>${T('clases.mejorSinLargoNota')}</small>` : T('clases.mejor');
   $('clasesLista').innerHTML = fichas.map(({ g, xs, d, m, grande, corto }) => {
-    const top = Number.isFinite(mejor) && (hayLargo ? corto : grande) === mejor;
+    // Ritmo va sin sello: no se empuja el más grande (coordinación, 29-dic).
+    const top = !(CAT.ritmo && A.tipo === 'paquete') && Number.isFinite(mejor) && (hayLargo ? corto : grande) === mejor;
     // v5: el número de clases en grande; debajo el precio por clase y el precio del ciclo (o cuántas formas de pagar hay).
     const fr = [...new Set(xs.map(p => p.frecuencia || ''))], unidad = Tt('clases.unidad', { frecuencia: fr.length === 1 ? fr[0] : '' }).trim();
     const num = g === 'ilimitada' ? `<span class="tile-num txt">${T('clases.ilimitadas')}</span>` : `<span class="tile-num">${esc(g)}</span><span class="tile-unidad">${esc(unidad)}</span>`;
@@ -2654,6 +2724,11 @@ function irClases(navegar = true){
     if (m) {
       if (Number.isFinite(ppc(m))) porClase = `<span class="tile-ppc">${T('clases.porClase', { porClase: pesos(ppc(m)) })}</span>`;
       precio = `<small>${esc(precioCon(m))}</small>`;
+    }
+    // Ritmo: la vigencia se lee igual de grande que el precio por clase (25 y 50 cuestan un poco más por clase y duran más).
+    if (ritmo && xs.length === 1 && xs[0].vigenciaTexto) {
+      porClase += `<span class="tile-ppc vig">${T('clases.vigenciaRitmo', { vigencia: xs[0].vigenciaTexto })}</span>`;
+      precio = `<small>${esc(Tt('clases.pagoRitmo', { precio: pesos(xs[0].precio) }))}</small>`;
     }
     // v9 (Olmo, 9-nov): la cinta es «★ El más elegido» en la de 12 clases; «el más barato por clase» baja a una etiqueta
     // dentro de su ficha (una sola cinta: no dos peleando).
@@ -2670,6 +2745,7 @@ function irClases(navegar = true){
   const filas = filasAdelantado(CAT.planes.filter(p => p.tipo === 'membresia' && p.elemento === A.elemento), p => p.planId)
     .sort((a, b) => (a.ilimitada - b.ilimitada) || (a.clases - b.clases) || (a.diasCiclo - b.diasCiclo));
   $('clasesExtra').innerHTML = bloqueAdelantado(filas, A.elemento, false); conectarLargo($('clasesExtra'));
+  if (ritmo) $('clasesExtra').innerHTML = '';   // Ritmo no se compara con las trimestrales de Agua
   if (navegar) ir('vClases');
 }
 // Si los planes de la casilla no se llaman igual (fuera de la palabra de duración), se enseña el nombre (p. ej. «AGUA Serena»).
@@ -2737,11 +2813,16 @@ function filaEmpieza(){
   if (p.tipo !== 'membresia' || $('resInicio').hidden || !$('inicio').value || $('inicio').value === ymdGDL(new Date())) return Tt('resumen.empiezaHoy');
   const [y, m, d] = $('inicio').value.split('-'); return Tt('resumen.empiezaDia', { fecha: `${d}/${m}/${y}` });
 }
+/** Inscripción de ESTA venta: { cuota, estado: 'paga' | 'no' | 'duda' } o null si el plan no la cobra (antes del 1-ene). */
+const inscripcionDe = p => (p && p.inscripcion > 0 ? { cuota: p.inscripcion, estado: A.inscripcion || 'duda' } : null);
 function pintarFilas(){
-  const p = A.plan, mem = p.tipo === 'membresia';
+  const p = A.plan, mem = p.tipo === 'membresia', ins = inscripcionDe(p);
   const filas = [
     [Tt('resumen.plan'), nombreLimpio(p.nombre)],
     [Tt('resumen.precio'), p.largo ? Tt('resumen.precioLargo', { precio: pesos(p.precio), cada: cadaDe(p.cicloTexto) }) : pesos(p.precio) + (mem ? ' ' + cadaDe(p.cicloTexto) : '')],
+    ins && ins.estado === 'paga' ? [Tt('resumen.inscripcion'), pesos(ins.cuota)] : null,
+    ins && ins.estado === 'paga' ? [Tt('resumen.primerPago'), pesos(p.precio + ins.cuota)] : null,
+    ins && ins.estado === 'no' ? [Tt('resumen.inscripcionNo'), Tt('resumen.inscripcionNoNota')] : null,
     p.precioPorClase ? [Tt('resumen.porClase'), pesos(p.precioPorClase)] : null,
     p.prueba && !p.clases ? null : [Tt('resumen.clases'), mem ? Tt('resumen.clasesMembresia', { clases: p.clases, frecuencia: p.frecuencia }) : Tt('resumen.clasesPaquete', { clases: p.clases, vigencia: p.vigenciaTexto || p.etiquetaDuracion })],
     (p.disciplinas || []).length ? [Tt('resumen.incluye'), lista(p.disciplinas)] : null,
@@ -2756,6 +2837,8 @@ function irResumen(){
   const p = A.plan, e = p.equivalente; A.repetido = false;
   $('resNombre').textContent = nombreLimpio(p.nombre);   // revisión v6: el mismo nombre que la tarjeta de empuje
   $('resPrecio').innerHTML = esc(pesos(p.precio)) + (p.tipo === 'membresia' && p.cicloTexto ? `<span class="res-cada">${esc(cadaDe(p.cicloTexto))}</span>` : '');
+  const ins = inscripcionDe(p), dice = ins && { paga: 'resumen.masInscripcion', duda: 'resumen.inscripcionDuda' }[ins.estado];
+  $('resInscripcion').hidden = !dice; $('resInscripcion').textContent = dice ? Tt(dice, { monto: pesos(ins.cuota), total: pesos(p.precio + ins.cuota), precio: pesos(p.precio) }) : '';
   $('resPrueba').hidden = !p.prueba; $('resPrueba').textContent = p.prueba ? Tt(p.recurrente ? 'prueba.resumenRecurrente' : 'prueba.resumen') : '';
   const refuerzo = p.tipo === 'membresia' && e;
   $('resRefuerzo').hidden = !refuerzo;
@@ -2779,6 +2862,7 @@ function irResumen(){
   $('resCorreo').textContent = A.email; $('resCambiar').hidden = A.existe;
   const perksRes = [...(p.perks || []), ...(p.tipo === 'membresia' ? [Tt('tipo.membresia.conmigoLinea')] : []), ...(p.tipo === 'membresia' && CFG.precioClaseExtra > 0 ? [Tt('tipo.membresia.claseExtraLinea', { precio: pesos(CFG.precioClaseExtra) })] : [])];
   $('resLetra').innerHTML = [perksRes.length ? `<b>${T('resumen.beneficios')}</b>${ul(perksRes.map(esc))}` : '',
+    ins && ins.estado !== 'no' ? `<b>${T('resumen.inscripcion')}</b>${ul([T('resumen.inscripcionLetra'), T('resumen.inscripcionCriterio')])}` : '',
     (p.letraChica || []).length ? `<b>${T('resumen.letraChica')}</b>${ul(p.letraChica.map(esc))}` : ''].join('');
   $('resLetra').hidden = !$('resLetra').innerHTML;
   $('resSeguro').textContent = Tt('resumen.seguro'); $('pagar').textContent = Tt('resumen.pagar');
@@ -2789,7 +2873,7 @@ function irResumen(){
 $('inicio').addEventListener('change', () => { if (A && A.plan) pintarFilas(); });
 $('resCambiar').onclick = () => {
   if (!A || A.existe) return;
-  A.corrige = A.verifViejo = A.verif || A.corrige; A.verif = null; A.bienvenida = null;   // si vuelve a poner el mismo correo, sus notas siguen
+  A.corrige = A.verifViejo = A.verif || A.corrige; A.verif = null; A.bienvenida = null; A.inscripcion = null;   // si vuelve a poner el mismo correo, sus notas siguen
   irCorreo(); pila = pila.filter(v => v !== 'vResumen');            // «Atrás» no regresa a un resumen sin verificación
 };
 async function pagar(){
@@ -2871,9 +2955,10 @@ function hojasPromos(){
   const tabla = tablaRegalo();
   if (tabla.length) {
     const celda = n => (n ? `<b>${T('bienvenida.celda', { n })}</b>` : T('bienvenida.sinRegalo'));
+    const paq = tabla.some(([, f]) => f.paquete > 0);   // Ritmo no regala: sin su columna
     HOJAS.set('bienvenida', { titulo: Tt('bienvenida.titulo'), cuerpo: `<p>${T('bienvenida.intro')}</p>
-      <table><thead><tr><th>${T('bienvenida.colClases')}</th><th>${T('bienvenida.colPaquete')}</th><th>${T('bienvenida.colMembresia')}</th></tr></thead>
-      <tbody>${tabla.map(([c, f]) => `<tr><td>${T('bienvenida.filaClases', { clases: c })}</td><td>${celda(f.paquete)}</td><td>${celda(f.membresia)}</td></tr>`).join('')}</tbody></table>
+      <table><thead><tr><th>${T('bienvenida.colClases')}</th>${paq ? `<th>${T('bienvenida.colPaquete')}</th>` : ''}<th>${T('bienvenida.colMembresia')}</th></tr></thead>
+      <tbody>${tabla.map(([c, f]) => `<tr><td>${T('bienvenida.filaClases', { clases: c })}</td>${paq ? `<td>${celda(f.paquete)}</td>` : ''}<td>${celda(f.membresia)}</td></tr>`).join('')}</tbody></table>
       ${ul([T('bienvenida.unaVez'), T('bienvenida.usar'), T('bienvenida.soloHoy'), T('bienvenida.aplica', { cantidades: lista(tabla.map(x => String(x[0]))) }), T('bienvenida.noAplica')])}` });
   }
   // v9 (Olmo, 9-nov: «más sencilla de entender, no solo texto»): 4 diapositivas en carrusel (se deslizan con el dedo, flechas o
@@ -2893,7 +2978,7 @@ function hojasPromos(){
 const VISTAS_BIEN = ['vMetodo', 'vTipo', 'vElemento', 'vClases', 'vLargo', 'vDuracion', 'vEmpuje'];
 function pintarBienFija(v){
   const b = $('bienFija'); if (!b) return;
-  if (!CAT || !VISTAS_BIEN.includes(v)) { b.hidden = true; return; }
+  if (!CAT || !VISTAS_BIEN.includes(v) || (CAT.ritmo && v === 'vClases' && A && A.tipo === 'paquete')) { b.hidden = true; return; }   // Ritmo no regala
   if (!HOJAS.has('bienvenida')) hojasPromos();
   const max = Math.max(0, ...tablaRegalo().map(([, f]) => Math.max(f.paquete || 0, f.membresia || 0)));
   b.hidden = !(max > 0 && HOJAS.has('bienvenida'));

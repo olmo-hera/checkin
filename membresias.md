@@ -2,7 +2,7 @@
 
 Estudio boutique de Pilates en Chapalita, Guadalajara: Pilates Reformer, Barre, Pilates Mat y Yoga en grupos de 6 a 7 personas, con coaches certificadas.
 
-Precios al 29 de diciembre de 2026, en pesos mexicanos (MXN). Página: https://checkin.herazenter.com/membresias
+Precios al 31 de diciembre de 2026, en pesos mexicanos (MXN). Página: https://checkin.herazenter.com/membresias
 
 ## Primera visita
 
@@ -112,7 +112,7 @@ Vigencia amplia: compras una vez y vienes a tu ritmo.
 
 ## Inscripción
 
-Sin costo hasta el 31 de diciembre de 2026. Desde el 1 de enero de 2027: $300.
+Sin costo hasta el 31 de diciembre de 2026. Desde el 1 de enero de 2027: $300 una sola vez, solo para clientas nuevas o con más de 6 meses sin plan activo.
 
 ## Beneficios de la membresía
 
